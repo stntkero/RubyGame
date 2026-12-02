@@ -151,15 +151,15 @@ const ASSETS = {
   chain_b1: { emoji: '🥚', img: 'assets/game/party/chain_b1.webp' }, chain_b2: { emoji: '🐣', img: 'assets/game/party/chain_b2.webp' }, chain_b3: { emoji: '🐥', img: 'assets/game/party/chain_b3.webp' }, chain_b4: { emoji: '🐤', img: 'assets/game/party/chain_b4.webp' },
   chain_b5: { emoji: '🐔', img: 'assets/game/party/chain_b5.webp' }, chain_b6: { emoji: '🏠', img: 'assets/game/party/chain_b6.webp' }, chain_c1: { emoji: '🫓', img: 'assets/game/party/chain_c1.webp' }, chain_c2: { emoji: '🍪', img: 'assets/game/party/chain_c2.webp' },
   chain_c3: { emoji: '🧁', img: 'assets/game/party/chain_c3.webp' }, chain_c4: { emoji: '🍰', img: 'assets/game/party/chain_c4.webp' }, chain_c5: { emoji: '🎂', img: 'assets/game/party/chain_c5.webp' }, chain_c6: { emoji: '🏰', img: 'assets/game/party/chain_c6.webp' },
-  chain_d1: { emoji: '🧶' }, chain_d2: { emoji: '🧤' }, chain_d3: { emoji: '🧣' }, chain_d4: { emoji: '👚' },
-  chain_d5: { emoji: '🧸' }, chain_d6: { emoji: '🧺' }, sea_octopus: { emoji: '🐙', img: 'assets/game/party/sea_octopus.webp' }, sea_crab: { emoji: '🦀', img: 'assets/game/party/sea_crab.webp' },
+  chain_d1: { emoji: '🧶', img: 'assets/game/party/chain_d1.webp' }, chain_d2: { emoji: '🧤', img: 'assets/game/party/chain_d2.webp' }, chain_d3: { emoji: '🧣', img: 'assets/game/party/chain_d3.webp' }, chain_d4: { emoji: '👚', img: 'assets/game/party/chain_d4.webp' },
+  chain_d5: { emoji: '🧸', img: 'assets/game/party/chain_d5.webp' }, chain_d6: { emoji: '🧺', img: 'assets/game/party/chain_d6.webp' }, sea_octopus: { emoji: '🐙', img: 'assets/game/party/sea_octopus.webp' }, sea_crab: { emoji: '🦀', img: 'assets/game/party/sea_crab.webp' },
   sea_seahorse: { emoji: '🐠', img: 'assets/game/party/sea_seahorse.webp' }, sea_starfish: { emoji: '⭐', img: 'assets/game/party/sea_starfish.webp' }, sea_dolphin: { emoji: '🐬', img: 'assets/game/party/sea_dolphin.webp' }, sea_jelly: { emoji: '🪼', img: 'assets/game/party/sea_jelly.webp' },
   sea_clam: { emoji: '🐚', img: 'assets/game/party/sea_clam.webp' }, sea_chest: { emoji: '🧰', img: 'assets/game/party/sea_chest.webp' }, sea_bubble: { emoji: '🫧', img: 'assets/game/party/sea_bubble.webp' }, ruby_rocket: { emoji: '🚀', img: 'assets/game/party/ruby_rocket.webp' },
   space_rock: { emoji: '🪨', img: 'assets/game/party/space_rock.webp' }, space_rock2: { emoji: '☄️', img: 'assets/game/party/space_rock2.webp' }, planet_pink: { emoji: '🪐', img: 'assets/game/party/planet_pink.webp' }, planet_blue: { emoji: '🌍', img: 'assets/game/party/planet_blue.webp' },
   space_ufo: { emoji: '🛸', img: 'assets/game/party/space_ufo.webp' }, space_gem: { emoji: '💎', img: 'assets/game/party/space_gem.webp' }, sleep_orange: { emoji: '🐱', img: 'assets/game/party/sleep_orange.webp' }, sleep_white: { emoji: '🐱', img: 'assets/game/party/sleep_white.webp' },
   sleep_gray: { emoji: '🐱', img: 'assets/game/party/sleep_gray.webp' }, sleep_black: { emoji: '🐱', img: 'assets/game/party/sleep_black.webp' }, sleep_calico: { emoji: '🐱', img: 'assets/game/party/sleep_calico.webp' }, sleep_pink: { emoji: '🐱', img: 'assets/game/party/sleep_pink.webp' },
-  cat_bed: { emoji: '🛏️', img: 'assets/game/party/cat_bed.webp' }, paw_no: { emoji: '🐾', img: 'assets/game/party/paw_no.webp' }, slide_1: { emoji: '🐹' }, slide_2: { emoji: '🐱' },
-  slide_3: { emoji: '🐶' }, slide_4: { emoji: '🐊' },
+  cat_bed: { emoji: '🛏️', img: 'assets/game/party/cat_bed.webp' }, paw_no: { emoji: '🐾', img: 'assets/game/party/paw_no.webp' }, slide_1: { emoji: '🐹', img: 'assets/game/wide/slide_1.webp' }, slide_2: { emoji: '🐱', img: 'assets/game/wide/slide_2.webp' },
+  slide_3: { emoji: '🐶', img: 'assets/game/wide/slide_3.webp' }, slide_4: { emoji: '🐊', img: 'assets/game/wide/slide_4.webp' },
 };
 // Legacy sticker saves contain emoji strings. Keep their storage format intact.
 // Aliases (Ruby shares cat's fallback) keep the original sticker id.

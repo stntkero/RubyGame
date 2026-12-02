@@ -46,7 +46,7 @@ export async function launch({width = 375, height = 667, dark = false, reduced =
     if (m.id) { const w = waits.get(m.id); waits.delete(m.id); if (w) m.error ? w[1](new Error(m.error.message)) : w[0](m.result); return; }
     if (m.method === 'Runtime.exceptionThrown') errors.push((m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text).slice(0, 400));
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map(a => a.value ?? a.description).join(' ').slice(0, 300));
-    if (m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !/favicon|party-.*portrait/.test(m.params.response.url)) errors.push(m.params.response.status + ' ' + m.params.response.url);
+    if (m.method === 'Network.responseReceived' && m.params.response.status >= 400 && !/favicon/.test(m.params.response.url)) errors.push(m.params.response.status + ' ' + m.params.response.url);
     handlers.forEach(h => h(m));
   };
   const send = (method, params = {}) => new Promise((ok, no) => { const n = ++id; waits.set(n, [ok, no]); ws.send(JSON.stringify({id: n, method, params})); });
