@@ -1,0 +1,20 @@
+/* ---------- 救護車貼 OK 繃 ---------- */
+.bandage-game{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-around}
+.bandage-patient{position:relative;width:var(--pet,300px);height:var(--pet,300px);touch-action:none}
+.bandage-patient>.bandage-animal{width:100%;height:100%;font-size:calc(var(--pet,300px)*.8)}
+.bandage-patient.healed-all>.bandage-animal{animation:boing .7s}
+/* 傷口：中心對準算好的位置（用 margin 置中，動畫的 transform 才不會把它推歪） */
+.bandage-cut{position:absolute;width:calc(var(--pet,300px)*.2);height:calc(var(--pet,300px)*.2);margin:calc(var(--pet,300px)*-.1) 0 0 calc(var(--pet,300px)*-.1);
+  display:grid;place-items:center;pointer-events:none}
+.bandage-cut>.art,.bandage-cut>.emoji{width:100%;height:100%;font-size:calc(var(--pet,300px)*.15);animation:cut-throb 1.6s ease-in-out infinite}
+@keyframes cut-throb{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.bandage-cut.healed>.art,.bandage-cut.healed>.emoji{width:150%;height:150%;max-width:none;flex:none;rotate:var(--r,0deg);animation:pop .35s}
+.bandage-fly{position:fixed;z-index:60;pointer-events:none;transition:transform .4s cubic-bezier(.3,.8,.4,1)}
+.bandage-fly>.art,.bandage-fly>.emoji{width:100%;height:100%;font-size:calc(var(--s)*.6)}
+.bandage-heart{position:absolute;left:35%;top:2%;width:30%;height:30%;animation:boing .8s;pointer-events:none}
+.bandage-heart .art{width:100%;height:100%}
+.bandage-bay{gap:12px;align-items:flex-end;flex-wrap:nowrap}
+.bandage-amb,.bandage-kit{width:var(--s);height:var(--s);display:grid;place-items:center;flex:none}
+.bandage-amb .art,.bandage-amb .emoji,.bandage-kit .art,.bandage-kit .emoji{width:100%;height:100%;font-size:calc(var(--s)*.8)}
+.bandage-kit{width:calc(var(--s)*1.15);height:calc(var(--s)*1.15)}
+.bandage-pad{border-radius:24%}

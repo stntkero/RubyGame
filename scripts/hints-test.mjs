@@ -79,10 +79,10 @@ for(const reduced of [false,true]){
   const t=setup(),screens=Object.fromEntries(['home','game','house','progress','cheer','cheerEmoji','starCount'].map(k=>['#'+k,new Element()]));
   Object.assign(t.ctx,{$:s=>s==='#stage'?t.stage:screens[s],resetHomeRubyIdle(){},stopRoomRuby(){},paintHomeRuby(){},
     renderStaticArt(){},stars:0,store:{set(){}},say(){},hushVoice(){},sfx:{win(){}},pick:a=>a.slice(0,1),PRAISE:['yay'],
-    PROMPTS:{},PROMPT_EVERY_ROUND:{},document:{body:t.body,createElement:()=>new Element()},
+    gameInfo:()=>({cat:'brain'}),remember(){},endParty(){},hideEnd(){},showEnd(){},partyNext(){},buildLobby(){},party:null,FX:{sweep(){}},document:{body:t.body,createElement:()=>new Element()},
     requestAnimationFrame:fn=>t.setTimeout(fn,16),art:()=>'',confetti(){}});
   const main=read('js/main.js');
-  vm.runInContext(main.slice(main.indexOf('/* ---------- 流程'),main.indexOf("document.querySelectorAll('.game-btn")),t.ctx);
+  vm.runInContext(main.slice(main.indexOf('/* ---------- 流程'),main.indexOf("document.querySelectorAll('.home-btn")),t.ctx);
   vm.runInContext(`GAMES={test(stage,L,done){stage.append(new Element());idleHint(()=>{hintCalls++;return {tap:stage.firstElementChild}});return ()=>{}}}`,Object.assign(t.ctx,{Element,hintCalls:0}));
   t.ctx.startGame('test');t.advance(16);t.ctx.roundDone();t.advance(3000);assert.equal(t.ctx.hintCalls,0);
   t.advance(5000);assert.equal(t.ctx.hintCalls,1,'Next round gets a fresh timer');

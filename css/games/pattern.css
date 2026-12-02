@@ -1,0 +1,8 @@
+/* 規律 */
+.seq{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:8px;max-width:100%}
+.cell{width:var(--c);height:var(--c);border-radius:24%;background:var(--tile);border:3px solid var(--tile-edge);display:grid;place-items:center}
+.cell .emoji,
+.cell .art{font-size:calc(var(--c)*.66)}
+.cell.q{background:#FFF3C4;color:#2F3A68;border:4px dashed #E0A21B;font-size:calc(var(--c)*.6);animation:q-pulse 1.3s ease-in-out infinite}
+@keyframes q-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.cell.q.filled{background:var(--sun);border:3px solid var(--tile-edge);animation:pop .4s}

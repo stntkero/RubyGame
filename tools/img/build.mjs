@@ -29,6 +29,13 @@ for (const f of walk(SRC).filter(f => f.endsWith('.png') && !f.includes('-previe
     console.log(relative(root, out), 'inset %', (FIT_PAD * s / 512 * 100).toFixed(2));
     continue;
   }
+  // 長條動物（wide/slide_N）：N 格寬，保持比例不補方形
+  const wide = /wide[\\/]slide_(\d)\.png$/.exec(f);
+  if (wide) {
+    await sharp(f).trim({threshold: 1}).resize(256 * +wide[1], 256, {fit: 'fill'}).webp({quality: 84, alphaQuality: 90}).toFile(out);
+    console.log(relative(root, out), Math.round(statSync(out).size / 1024) + 'KB');
+    continue;
+  }
   const isWalk = /walk-\d\.png$/.test(f);
   await (isWalk ? sharp(f).extract(mainBox) : sharp(f).trim({threshold: 1})).resize(512, 512, {fit: 'contain', background: {r: 0, g: 0, b: 0, alpha: 0}})
     .webp({quality: 82, alphaQuality: 90}).toFile(out);

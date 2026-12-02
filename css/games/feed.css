@@ -1,0 +1,34 @@
+/* Feed Ruby: visual request, generous bowl target, and a stable two-row pile. */
+.feed-game{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:10px}
+.feed-top{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
+.feed-ruby{width:calc(var(--s)*1.6);height:calc(var(--s)*1.6);flex-shrink:0;display:grid;place-items:center}
+.feed-ruby .emoji,.feed-ruby .art{font-size:calc(var(--s)*1.45)}
+.feed-request{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:10px;
+  max-width:calc(var(--s)*1.7);min-width:54px;min-height:54px}
+.feed-request::before{content:'';position:absolute;left:-11px;top:40%;width:16px;height:16px;
+  background:var(--tile);border-left:3px solid var(--tile-edge);border-bottom:3px solid var(--tile-edge);transform:rotate(45deg)}
+.feed-request .emoji,.feed-request .art{font-size:calc(var(--s)*.34)}
+.feed-mid{display:flex;align-items:center;justify-content:center;gap:4px;width:100%}
+/* 鈴鐺放在碗旁邊、沒有底框：放好魚 → 按旁邊的鈴 */
+.feed-bell{flex-shrink:0;width:calc(var(--s)*1.05);height:calc(var(--s)*1.05);min-width:64px;min-height:64px;display:grid;place-items:center;background:none;border:0;padding:0}
+.feed-bell .art,.feed-bell .emoji{font-size:calc(var(--s)*.95)}
+.feed-bell:active{transform:scale(.9)}
+.feed-bowl{position:relative;display:grid;place-items:center;width:min(100%,calc(var(--s)*3.8));min-height:calc(var(--s)*1.9)}
+.feed-bowl-art{position:absolute;inset:0;width:100%;height:100%;font-size:calc(var(--s)*1.9);object-fit:contain;margin:auto}
+.feed-bowl-fish{transform:translateY(-6%)}
+.feed-bowl-fish{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:calc(var(--s)*2.9)}
+.feed-fish-slot{width:max(44px,calc(var(--s)*.58));height:max(44px,calc(var(--s)*.58));display:grid;place-items:center;border-radius:50%}
+.feed-fish-slot.guided:not(.filled){border:2px dashed var(--dash);opacity:.55}
+.feed-fish-slot.filled{background:none;border:0}
+.feed-fish-slot .emoji,.feed-fish-slot .art{font-size:calc(var(--s)*.4)}
+.feed-pop{animation:pop .3s}
+.feed-happy{animation:boing .7s}
+.feed-pile{display:grid;grid-template-columns:repeat(4,var(--s));gap:10px;justify-content:center;max-width:100%;padding-bottom:6px}
+@media (orientation:landscape) and (max-height:500px){
+  .feed-game{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px;justify-items:center}
+  .feed-top{grid-column:1;grid-row:1}
+  .feed-mid{grid-column:1;grid-row:2}
+  .feed-bowl{min-height:100%;width:90%;padding:4px}
+  .feed-pile{grid-column:2;grid-row:1/-1;gap:8px}
+}
+.feed-bowl.drop-over,.bandage-cut.drop-over{outline:0;scale:1.14}

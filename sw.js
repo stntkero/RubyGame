@@ -3,11 +3,24 @@ const SW_VERSION = '20261103T034131606Z';
 const CACHE_PREFIX = 'ruby-pwa-';
 const CACHE_NAME = CACHE_PREFIX + SW_VERSION;
 const APP_SHELL = [
-  './index.html', './css/style.css', './manifest.webmanifest',
-  './js/voice-map.js', './js/core.js', './js/bgm.js', './js/assets.js', './js/data.js',
-  './js/games/shadow.js', './js/games/memory.js', './js/games/color.js', './js/games/fire.js', './js/games/bandage-spots.js', './js/games/bandage.js', './js/games/maze.js',
-  './js/games/shop.js', './js/games/feed.js', './js/games/puzzle.js',
-  './js/games/pattern.js', './js/games/size.js', './js/games/hide.js', './js/ruby.js', './js/home.js', './js/main.js'
+  './index.html', './manifest.webmanifest',
+  './css/style.css', './css/lobby.css', './css/games/shop.css', './css/games/shadow.css', './css/games/memory.css',
+  './css/games/color.css', './css/games/fire.css', './css/games/bandage.css', './css/games/maze.css', './css/games/feed.css',
+  './css/games/puzzle.css', './css/games/pattern.css', './css/games/size.css', './css/games/hide.css', './css/games/pour.css',
+  './css/games/screw.css', './css/games/merge.css', './css/games/mergeboard.css', './css/games/shelf.css', './css/games/pop.css',
+  './css/games/link.css', './css/games/jam.css', './css/games/blocks.css', './css/games/hex.css', './css/games/slide.css',
+  './css/games/tiles.css', './css/games/sleepy.css', './css/games/odd.css', './css/games/numball.css', './css/games/nummerge.css',
+  './css/games/cards.css', './css/games/rocket.css', './css/games/hole.css', './css/games/tower.css', './css/games/candle.css',
+  './css/games/garden.css', './css/games/sea.css', './js/voice-map.js', './js/core.js', './js/fx.js',
+  './js/bgm.js', './js/assets.js', './js/data.js', './js/catalog.js', './js/games/bandage-spots.js',
+  './js/games/shop.js', './js/games/shadow.js', './js/games/memory.js', './js/games/color.js', './js/games/fire.js',
+  './js/games/bandage.js', './js/games/maze.js', './js/games/feed.js', './js/games/puzzle.js', './js/games/pattern.js',
+  './js/games/size.js', './js/games/hide.js', './js/games/merge-core.js', './js/games/pour.js', './js/games/screw.js',
+  './js/games/merge.js', './js/games/mergeboard.js', './js/games/shelf.js', './js/games/pop.js', './js/games/link.js',
+  './js/games/jam.js', './js/games/blocks.js', './js/games/hex.js', './js/games/slide.js', './js/games/tiles.js',
+  './js/games/sleepy.js', './js/games/odd.js', './js/games/numball.js', './js/games/nummerge.js', './js/games/cards.js',
+  './js/games/rocket.js', './js/games/hole.js', './js/games/tower.js', './js/games/candle.js', './js/games/garden.js',
+  './js/games/sea.js', './js/ruby.js', './js/home.js', './js/lobby.js', './js/main.js'
 ];
 
 self.addEventListener('install', event => {

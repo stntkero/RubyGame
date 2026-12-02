@@ -1,0 +1,14 @@
+/* Puzzle tiles share a square picture, including its transparent pink backing. */
+.puzzle-game{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.puzzle-frame{border:4px solid #2F3A68;border-radius:18px;background:#FFE5EF;box-shadow:0 5px 0 #2F3A68}
+.puzzle-board{position:relative;width:var(--s);height:var(--s);display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr)}
+.puzzle-picture{position:absolute;inset:0;background:var(--picture) center/100% 100% no-repeat;pointer-events:none;border-radius:14px}
+.puzzle-cell{position:relative;min-width:0;min-height:0;border:2px dashed rgba(47,58,104,.4);border-radius:12px;background-origin:border-box}
+.puzzle-cell.filled{background-image:var(--picture);background-color:#FFE5EF;border:3px solid #2F3A68;animation:pop .4s}
+.puzzle-tray{display:grid;grid-template-columns:repeat(var(--cols),calc(var(--s)/var(--cols)));gap:10px;padding-bottom:6px}
+.puzzle-tile{width:calc(var(--s)/var(--cols));height:calc(var(--s)/var(--rows));border:3px solid #2F3A68;border-radius:12px;background-color:#FFE5EF;background-image:var(--picture);background-origin:border-box;background-repeat:no-repeat;box-shadow:none}
+.puzzle-complete{display:none;background-color:#FFE5EF}
+.puzzle-finished .puzzle-complete{display:block;animation:puzzle-happy .7s ease-in-out}
+@keyframes puzzle-happy{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-12px) scale(1.04)}65%{transform:translateY(0) scale(.98)}}
+.piece.puzzle-tile.dragging{box-shadow:none}
+.puzzle-cell.drop-over{outline-offset:-5px;scale:1;background-color:rgba(255,211,92,.35)}

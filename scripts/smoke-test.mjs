@@ -10,6 +10,11 @@ import './hide-test.mjs';
 import './home-test.mjs';
 import './reactions-test.mjs';
 import './sw-test.mjs';
+import {readdirSync} from 'node:fs';
+
+// 每款遊戲自己的測試：scripts/games/<id>-test.mjs
+const gameTests=new URL('./games/',import.meta.url);
+if(existsSync(gameTests))for(const f of readdirSync(gameTests).filter(f=>f.endsWith('-test.mjs')).sort())await import(new URL(f,gameTests));
 
 const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root),'utf8');
@@ -70,17 +75,25 @@ for(const [id,emoji] of Object.entries({ruby:'🐱',fish:'🐟',bowl:'🥣',bell
   assert.equal(ASSETS[id].emoji,emoji);
 assert.equal(EMOJI_IDS['🐱'],'cat','Ruby fallback must preserve legacy cat stickers');
 assert.ok(scripts.includes('js/games/feed.js'));
-assert.equal([...html.matchAll(/data-game="/g)].length,12);
-assert.match(html,/data-game="feed"/);
+// 遊戲目錄：每一款都有程式、樣式、圖示、分類，而且 id 不重複
+const catalogCtx=vm.createContext({});
+vm.runInContext(read('js/catalog.js'),catalogCtx);
+const {CATALOG,CATS}=vm.runInContext('({CATALOG,CATS})',catalogCtx);
+assert.equal(CATALOG.length,35);
+assert.equal(new Set(CATALOG.map(g=>g.id)).size,CATALOG.length);
+for(const g of CATALOG){
+  assert.ok(scripts.includes(`js/games/${g.id}.js`),'Missing script '+g.id);
+  assert.ok(refs.includes(`css/games/${g.id}.css`),'Missing css '+g.id);
+  assert.ok(ASSETS[g.icon],'Unknown icon '+g.icon);
+  assert.ok(CATS.some(c=>c.id===g.cat),g.id);
+}
+for(const c of CATS){assert.ok(ASSETS[c.icon]);assert.ok(CATALOG.some(g=>g.cat===c.id))}
 assert.ok(scripts.includes('js/games/puzzle.js'));
-assert.match(html,/data-game="puzzle"/);
 assert.equal(ASSETS.puzzle.emoji,'🧩');
 assert.ok(PUZZLES.length>=1&&PUZZLES.every(id=>ASSETS[id]&&ASSETS[id].img),'Every puzzle needs an image');
-assert.match(read('js/main.js'),/puzzle:'把拼圖拼起來'/);
 const gamesContext=vm.createContext({GAMES:{}});
 for(const script of scripts.filter(p=>p.startsWith('js/games/')))vm.runInContext(read(script),gamesContext);
-for(const [,game] of html.matchAll(/data-game="([a-z]+)"/g))
-  assert.equal(typeof gamesContext.GAMES[game],'function',`Unregistered game: ${game}`);
+for(const g of CATALOG)assert.equal(typeof gamesContext.GAMES[g.id],'function',`Unregistered game: ${g.id}`);
 for(const file of ['index.html',...scripts]){
   for(const m of read(file).matchAll(/(?:data-art="|\bart\(')([a-z0-9_]+)(?:"|')/g))
     assert.ok(ASSETS[m[1]],`Unknown asset ${m[1]} in ${file}`);

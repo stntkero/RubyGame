@@ -1,0 +1,12 @@
+.grid{display:grid;gap:12px;justify-content:center;align-content:center;flex:1}
+.card{width:var(--s);height:var(--s);perspective:700px}
+.card .in{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.card.up .in{transform:rotateY(180deg)}
+.card .face{position:absolute;inset:0;border:4px solid var(--ink);border-radius:24%;display:grid;place-items:center;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 6px 0 var(--ink)}
+.card .back{background:radial-gradient(circle,rgba(255,255,255,.55) 0 18%,transparent 19%) 0 0/28% 28%,var(--berry)}
+.card .front{background:var(--tile);transform:rotateY(180deg)}
+.card .front .emoji,
+.card .front .art{font-size:calc(var(--s)*.6)}
+.card.matched .front{background:var(--sun)}
+.card.matched{animation:pop .45s}
