@@ -3,7 +3,7 @@ renderStaticArt();
 /* ---------- 流程 ---------- */
 const stage=$('#stage');
 let current=null,round=0,gen=0,relayout=null;
-function show(id){if(id!=='house')stopRoomRuby();['home','game','house'].forEach(x=>$('#'+x).hidden=x!==id);resetHomeRubyIdle()}
+function show(id){if(id!=='house')stopRoomRuby();['home','game','house'].forEach(x=>$('#'+x).hidden=x!==id);resetHomeRubyIdle();if(typeof deviceScreen==='function')deviceScreen(id)}
 // 進度用星星表示：過一關亮一顆，也就是真的賺到一顆可以去露比的家用的星星；派對模式改成五款遊戲的圖
 function renderProgress(earned=false){
   const p=$('#progress');p.innerHTML='';

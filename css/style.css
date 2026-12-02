@@ -18,7 +18,7 @@
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{height:100%;margin:0;background:linear-gradient(var(--sky) 0 58%,var(--meadow) 58%);color:var(--ink);
   font-family:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
-  overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;
+  position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;
   -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #app{height:100%;display:flex;flex-direction:column}
 .screen{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}

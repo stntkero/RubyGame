@@ -20,7 +20,7 @@ const APP_SHELL = [
   './js/games/jam.js', './js/games/blocks.js', './js/games/hex.js', './js/games/slide.js', './js/games/tiles.js',
   './js/games/sleepy.js', './js/games/odd.js', './js/games/numball.js', './js/games/nummerge.js', './js/games/cards.js',
   './js/games/rocket.js', './js/games/hole.js', './js/games/tower.js', './js/games/candle.js', './js/games/garden.js',
-  './js/games/sea.js', './js/ruby.js', './js/home.js', './js/lobby.js', './js/main.js'
+  './js/games/sea.js', './js/ruby.js', './js/home.js', './js/device.js', './js/lobby.js', './js/main.js'
 ];
 
 self.addEventListener('install', event => {
