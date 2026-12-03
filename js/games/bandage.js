@@ -1,29 +1,22 @@
 // 救護車 OK 繃：救護車載受傷的小動物到診療室，一步一步照顧牠（聽心跳、量體溫、擦一擦、貼 OK 繃、吃點心）。
-// 工具可以拖過去，也可以點一下就飛過去；每做好一步小動物就開心一點，全部做完就不痛了
+// 全部用拖的（使用者決定）：從下面拿起工具或 OK 繃，拖到小動物身上；點一下只會跳一下並示範。每做好一步小動物就開心一點，全部做完就不痛了
 const BANDAGE_PATIENTS=['rabbit','bear','cat','dog','panda'];
 /* ---------- 關卡表 ---------- */
-// cuts：幾個傷口；extras：貼 OK 繃以外還有幾個步驟；match：要貼牠想要的那一種花色
+// cuts：幾個傷口；extras：貼 OK 繃以外還有幾個步驟
 function bandageLevel(L){
-  if(L<3)return {cuts:2,extras:0,match:false};
-  if(L<4)return {cuts:2,extras:1,match:false};
-  if(L<5)return {cuts:3,extras:1,match:false};
-  if(L<6)return {cuts:3,extras:2,match:false};
-  if(L<8)return {cuts:3,extras:2,match:true};
-  if(L<10)return {cuts:4,extras:3,match:true};
-  if(L<12)return {cuts:5,extras:3,match:true};
-  return {cuts:5,extras:4,match:true};
+  if(L<3)return {cuts:2,extras:0};
+  if(L<4)return {cuts:2,extras:1};
+  if(L<5)return {cuts:3,extras:1};
+  if(L<8)return {cuts:3,extras:2};
+  if(L<10)return {cuts:4,extras:3};
+  if(L<12)return {cuts:5,extras:3};
+  return {cuts:5,extras:4};
 }
 const BANDAGE_STEPS=['steth','thermo','clean','plaster','treat'];
 // 這一關要做哪些步驟（順序固定，一定有貼 OK 繃）；last 是上一關的，盡量換不一樣的
 function bandageSteps(extras,last=[],rand=Math.random){
   const pool=BANDAGE_STEPS.filter(s=>s!=='plaster').map(s=>[rand()+(last.includes(s)?1:0),s]).sort((a,b)=>a[0]-b[0]).slice(0,extras).map(x=>x[1]);
   return BANDAGE_STEPS.filter(s=>s==='plaster'||pool.includes(s));
-}
-// 每個傷口想要的花色：不會一直同一種
-function bandageWants(n,kinds,rand=Math.random){
-  const out=[];
-  while(out.length<n){const k=Math.floor(rand()*kinds),m=out.length;if(kinds>1&&m>0&&out[m-1]===k)continue;out.push(k)}
-  return out;
 }
 // 有 Codex 畫的「受傷版」就用它（貼好換成笑臉版），沒有就用一般的小動物圖；
 // 傷口位置由 tools/img/spots.mjs 依每張圖的身體範圍算好（BANDAGE_SPOTS_BY）
@@ -120,7 +113,7 @@ GAMES.bandage=function(stage,L,done){
   if(p.happy)new Image().src=ASSETS[p.happy].img;
   const steps=bandageDid=bandageSteps(lv.extras,bandageDid);
   const kinds=pick([0,1,2,3,4],3),treat=pick(BANDAGE_TREATS,1)[0];
-  const root=div('g-bandage'),view=div('g-bandage-view'),back=div('g-bandage-back'),winEl=div('g-bandage-win'),pat=div('g-bandage-patient'),tray=div('g-bandage-tray'),kit=div('g-bandage-kit'),bubble=div('g-bandage-bubble');
+  const root=div('g-bandage'),view=div('g-bandage-view'),back=div('g-bandage-back'),winEl=div('g-bandage-win'),pat=div('g-bandage-patient'),tray=div('g-bandage-tray'),kit=div('g-bandage-kit');
   const valid=()=>g===gen&&root.isConnected;
   // 補間：用真正的時間算，手機很慢時也不會變慢動作
   const glide=(ms,fn,then)=>{const s=performance.now();if(reduceMotion)ms=Math.min(ms,60);FX.loop(()=>{if(!valid())return false;const k=Math.min(1,(performance.now()-s)/ms);fn(k);if(k>=1){then();return false}})};
@@ -128,21 +121,21 @@ GAMES.bandage=function(stage,L,done){
   pat.innerHTML=`<div class="g-bandage-body"><div class="g-bandage-pose">${art(p.pic,'g-bandage-sad')}${p.happy?art(p.happy,'g-bandage-happy'):''}</div></div>`;
   const bodyEl=pat.firstElementChild,pose=bodyEl.firstElementChild;
   kit.innerHTML=art('first_aid_kit');
-  view.append(back,winEl,...balloons,pat,bubble,tray,kit);root.append(view);stage.append(root);
+  view.append(back,winEl,...balloons,pat,tray,kit);root.append(view);stage.append(root);
 
   /* ---------- 傷口、髒髒 ---------- */
-  const total=Math.min(lv.cuts,p.spots.length),wants=bandageWants(total,kinds.length);
+  const total=Math.min(lv.cuts,p.spots.length);
   const cuts=pick(p.spots,total).map(([x,y])=>{
     const c=div('g-bandage-cut');c.style.left=x+'%';c.style.top=y+'%';c.innerHTML=`<span class="g-bandage-sore">${art('booboo')}</span>`;
     pose.append(c);return c;
   });
   const dirts=steps.includes('clean')?cuts.map(c=>{const d=div('g-bandage-dirt');d.innerHTML=BANDAGE_DIRT;d.amt=1;c.append(d);return d}):[];
-  const open=()=>cuts.filter(c=>!c.classList.contains('healed')&&!c.classList.contains('healing'));
+  const open=()=>cuts.filter(c=>!c.classList.contains('healed'));
   const dirty=()=>dirts.filter(d=>d.amt>0);
 
   /* ---------- 狀態 ---------- */
   let geo=null,si=-1,step='',ready=false,busy=true,finished=false,sel=0,healed=0,t0=performance.now();
-  let pid=null,sx=0,sy=0,moved=false,finger=null,arrived=false;
+  let pid=null,sx=0,sy=0,moved=false,finger=null,arrived=false,grab=null,remind=false;
   const tool={el:null,x:0,y:0,hx:0,hy:0,s:80,ax:.5,ay:.5,held:false,lock:null,pop:0};
   const stacks=[];
 
@@ -174,14 +167,13 @@ GAMES.bandage=function(stage,L,done){
     winEl.classList.toggle('is-on',arrived);
     pat.style.cssText=`left:${cx-pet/2}px;top:${by-pet}px;width:${pet}px;height:${pet}px;--pet:${pet}px`;
     const bs=Math.min(pet*.2,wide?56:84);
-    const spots=wide?[[cx-pet*.62,top+b.height*.52],[cx+pet*.5,top+6],[cx-pet*.46,top+b.height*.1]]:[[Math.max(6,cx-pet*.5),win.y+win.h+6],[Math.min(W-bs-6,cx+pet*.5-bs),win.y+win.h+(lv.match?pet*.2:2)],[Math.max(6,cx-pet*.5)+bs*.62,win.y+win.h+bs*.5]];
+    const spots=wide?[[cx-pet*.62,top+b.height*.52],[cx+pet*.5,top+6],[cx-pet*.46,top+b.height*.1]]:[[Math.max(6,cx-pet*.5),win.y+win.h+6],[Math.min(W-bs-6,cx+pet*.5-bs),win.y+win.h+2],[Math.max(6,cx-pet*.5)+bs*.62,win.y+win.h+bs*.5]];
     balloons.forEach((el,i)=>{el.style.left=spots[i][0]+'px';el.style.top=spots[i][1]+'px';el.style.width=bs+'px';el.style.setProperty('--i',i);el.hidden=i===2&&whoId!=='rabbit'});
     tray.style.cssText=`left:${trayR.x}px;top:${trayR.y}px;width:${trayR.w}px;height:${trayR.h}px;--t0:${room.tray[0]};--t1:${room.tray[1]}`;
     tray.classList.toggle('is-wide',wide);
     const ks=wide?Math.min(trayR.w*.6,trayR.h*.26):Math.min(trayR.h*.76,trayR.w*.2);
     geo.kit={x:wide?trayR.x+trayR.w/2:trayR.x+ks*.5+14,y:wide?trayR.y+trayR.h-ks*.58:trayR.y+trayR.h*.5,s:ks};
     kit.style.cssText=`left:${geo.kit.x-ks/2}px;top:${geo.kit.y-ks/2}px;width:${ks}px;height:${ks}px;font-size:${ks*.8}px`;
-    const bw=pet*.27;bubble.style.cssText=`left:${Math.min(W-bw-6,cx+pet*.5-bw*(wide?.5:.86))}px;top:${Math.max(top,by-pet*(wide?.99:1.02))}px;width:${bw}px;height:${bw*.8}px`;
     layTools();
   }
   // 工具放的位置：醫藥箱旁邊
@@ -232,14 +224,14 @@ GAMES.bandage=function(stage,L,done){
         const el=div('g-bandage-stack');el.style.setProperty('--i',i);el.innerHTML=`<i></i>${bandageStrip(k)+bandageStrip(k)+bandageStrip(k)}`;
         view.append(el);stacks.push({el,k});
       });
-      sel=lv.match?(wants[0]+1)%kinds.length:0;
+      sel=0;
     }
     const el=tool.el=div('g-bandage-tool');
     el.innerHTML=step==='plaster'?bandageStrip(kinds[sel]):step==='treat'?art(treat):BANDAGE_TOOLS[step].svg;
     el.classList.toggle('is-strip',step==='plaster');view.append(el);
     layTools();tool.x=geo.kit.x;tool.y=geo.kit.y;tool.pop=0;
     FX.squash(kit,360);sfx.bubble();
-    if(step==='plaster'){paintStacks();if(lv.match){bubble.classList.add('is-on');paintBubble()}}
+    if(step==='plaster')paintStacks();
     FX.after(380,()=>{ready=true;busy=false;sfx.pop()});
     // 第一步等開場那句講完再說
     const wait=Math.max(150,3000-(performance.now()-t0)),my=si;
@@ -247,7 +239,6 @@ GAMES.bandage=function(stage,L,done){
   }
   const stepDone=()=>{busy=true;ready=false;sfx.chime(si*2);cheer(1100);FX.after(750,nextStep)};
   function paintStacks(){stacks.forEach((s,i)=>s.el.classList.toggle('is-on',i===sel))}
-  function paintBubble(){if(healed<total){bubble.innerHTML=`<i></i><i></i><span>${bandageStrip(kinds[wants[healed]])}</span>`;FX.pop(bubble,1.2)}else bubble.classList.remove('is-on')}
   function choose(i){
     if(sel===i)return;
     sel=i;tool.el.innerHTML=bandageStrip(kinds[i]);layTools();paintStacks();tool.x=tool.hx;tool.y=tool.hy;
@@ -305,31 +296,10 @@ GAMES.bandage=function(stage,L,done){
       if(!dirty().length){tool.held=false;tool.lock=null;stepDone()}
     }
   }
-  // 點一下泥巴：棉花棒飛過去自己擦幾下
-  function autoRub(d){
-    if(busy||!d||d.amt<=0)return;
-    const my=si;tool.held=false;tool.lock=()=>{const m=mid(d),t=performance.now()/60;return {x:m.x+Math.sin(t)*geo.pet*.05,y:m.y+Math.cos(t*.7)*geo.pet*.02}};
-    const lock=tool.lock;
-    for(let i=1;i<=5;i++)FX.after(130+i*70,()=>{if(si===my&&tool.lock===lock)rub(d,.11)});
-    FX.after(560,()=>{if(si===my&&tool.lock===lock)tool.lock=null});
-  }
   /* ---------- 貼 OK 繃 ---------- */
-  const fits=()=>!lv.match||sel===wants[Math.min(total-1,healed+cuts.filter(c=>c.classList.contains('healing')).length)];
-  function refuse(){
-    sfx.bonk();buzz(12);FX.shake(pose,6);FX.shake(bubble,9);FX.pop(bubble,1.18);
-    const w=stacks[wants[Math.min(total-1,healed)]];if(w)FX.wobble(w.el,8);
-  }
-  function fly(c){
-    if(!c)return;
-    if(!fits()){refuse();return}
-    c.classList.add('healing');sfx.whoosh();
-    const s=geo.pet*.31,k=kinds[sel],box=`<div style="width:${s}px;height:${s}px;display:grid;place-items:center">${bandageStrip(k)}</div>`;
-    FX.fly(box,[stacks[sel].q.x,stacks[sel].q.y],mid(c),{size:s,ms:380,arc:70,spin:-14,then:()=>{if(valid())stick(c,k)}});
-    FX.squash(stacks[sel].el,300);
-  }
   function stick(c,k){
     if(finished||!valid()||c.classList.contains('healed'))return;
-    c.classList.remove('healing','is-near');c.classList.add('healed');
+    c.classList.remove('is-near');c.classList.add('healed');
     c.style.setProperty('--r',(Math.random()*50-25).toFixed(0)+'deg');
     c.innerHTML=bandageStrip(k);
     healed++;
@@ -337,12 +307,11 @@ GAMES.bandage=function(stage,L,done){
     sfx.snap();sfx.note(healed*2);buzz(22);
     FX.burst([m.x,m.y],{n:12,shape:healed%2?'heart':'star',colors:[BANDAGE_KINDS[k].a,BANDAGE_KINDS[k].b,'#FFFFFF','#FFD35C'],speed:190,size:7});
     say(healed===2?'二':NUMS[healed-1]);cheer(850);
-    if(lv.match)paintBubble();
     if(healed>=total){busy=true;ready=false;FX.after(900,nextStep)}
   }
   function finish(){
     finished=true;pid=null;tool.el?.remove();tool.el=null;stacks.splice(0).forEach(s=>s.el.remove());
-    bubble.classList.remove('is-on');pat.classList.add('is-happy','is-well');
+    pat.classList.add('is-happy','is-well');
     sfx.fanfare();siren(2);
     FX.after(150,()=>say('不痛不痛了！謝謝救護車！'));
     const h=spotXY([50,20]);
@@ -372,38 +341,26 @@ GAMES.bandage=function(stage,L,done){
     e.preventDefault();try{root.setPointerCapture(e.pointerId)}catch(_){}
     const x=e.clientX,y=e.clientY;
     if(pid!==null||!ready||busy){poke(x,y);return}
-    pid=e.pointerId;sx=x;sy=y;moved=false;finger={x,y};root.job='';
-    const onTool=inside(tool.el,x,y,10),R=geo.pet*.15+16;
-    if(step==='plaster'){
-      const i=stackAt(x,y),c=nearest(open(),x,y,geo.pet*.13+20);
-      if(i>=0){root.job=i===sel?'same':'pick';choose(i);sfx.pop()}
-      else if(c){fly(c);root.job='none'}
-      else if(onTool){sfx.pop();root.job='same'}
-      else if(inside(kit,x,y,4)){FX.squash(kit,300);sfx.pop();fly(open()[0]);root.job='none'}
-      else{poke(x,y);root.job='any'}
-      return;
-    }
-    if(onTool||inside(tray,x,y)){sfx.pop();buzz(15);tool.held=onTool;root.job=onTool?'tool':'any';if(!onTool)FX.ring([x,y],{color:'#FFFFFF',r:26,w:5});return}
-    if(step==='clean'){
-      const d=nearest(dirty(),x,y,R);
-      if(d){tool.held=true;root.job='rub';root.dirt=d;sfx.pop();buzz(12);return}
-    }else{
-      const a=aim();
-      if(Math.hypot(a.x-x,a.y-y)<R){sfx.pop();buzz(15);act();root.job='none';return}
-    }
-    poke(x,y);root.job='any';
+    pid=e.pointerId;sx=x;sy=y;moved=false;finger={x,y};remind=false;
+    // 從 OK 繃、工具或放它們的盤子拿起來，才能拖
+    const i=step==='plaster'?stackAt(x,y):-1,onKit=inside(kit,x,y,4);
+    if(i>=0)choose(i);
+    grab=i>=0||inside(tool.el,x,y,10)||(inside(tray,x,y)&&!onKit)?carried():null;
+    if(grab){sfx.pop();buzz(15);tool.held=step!=='plaster'&&inside(tool.el,x,y,10);return}
+    // 點在傷口、胸口、嘴巴或醫藥箱：不會自己貼，等放開手指再示範要拖什麼
+    remind=onKit||(step==='plaster'?!!nearest(open(),x,y,geo.pet*.13+20):step==='clean'?!!nearest(dirty(),x,y,geo.pet*.15+16):Math.hypot(aim().x-x,aim().y-y)<geo.pet*.15+16);
+    if(!remind||onKit)poke(x,y);
   });
   root.addEventListener('pointermove',e=>{
     if(e.pointerId!==pid||!finger)return;
     const x=e.clientX,y=e.clientY;
-    if(!moved&&Math.hypot(x-sx,y-sy)>=TAP_SLOP){moved=true;if(!busy&&ready&&root.job!=='none')tool.held=true}
+    if(!moved&&Math.hypot(x-sx,y-sy)>=TAP_SLOP){moved=true;if(!busy&&ready&&grab)tool.held=true}
     const dist=Math.hypot(x-finger.x,y-finger.y);finger.x=x;finger.y=y;
     if(!tool.held||busy||!ready)return;
     const fy=y-DRAG_LIFT;
     if(step==='plaster'){
       const c=nearest(open(),x,fy,geo.pet*.15+14);cuts.forEach(k=>k.classList.toggle('is-near',k===c));
     }else if(step==='clean'){
-      // 手指或棉花棒碰到都算
       const d=nearest(dirty(),x,fy,geo.pet*.12+18)||nearest(dirty(),x,y,geo.pet*.12+18);
       if(d&&moved)rub(d,dist/(geo.pet*.85));
     }else{const a=aim();if(Math.hypot(a.x-x,a.y-fy)<geo.pet*.13+16||Math.hypot(a.x-x,a.y-y)<geo.pet*.1)act()}
@@ -412,19 +369,14 @@ GAMES.bandage=function(stage,L,done){
     if(e.pointerId!==pid)return;
     pid=null;const held=tool.held,f=finger;finger=null;tool.held=false;cuts.forEach(k=>k.classList.remove('is-near'));
     if(e.type!=='pointerup'||busy||!ready||finished)return;
-    if(step==='plaster'){
-      if(moved&&held&&f){
-        const c=nearest(open(),f.x,f.y-DRAG_LIFT,geo.pet*.15+18)||nearest(open(),f.x,f.y,geo.pet*.12+14);
-        if(c){if(fits()){tool.x=tool.hx;tool.y=tool.hy;tool.pop=0;stick(c,kinds[sel])}else refuse()}else sfx.slide();
-      }else if(!moved&&root.job==='same')fly(open()[0]);   // 點一下 OK 繃就放好
-      else if(!moved&&root.job==='pick')hop(stacks[sel].el);
-      return;
-    }
-    if(moved)return;
-    if(root.job==='rub')autoRub(root.dirt);
-    else if(root.job==='tool'){hop(tool.el);if(step==='clean')autoRub(dirty()[0]);else act()}
+    if(!moved){if(grab||remind)nudge(carried());return}
+    if(step==='plaster'&&held&&f){
+      const c=nearest(open(),f.x,f.y-DRAG_LIFT,geo.pet*.15+18)||nearest(open(),f.x,f.y,geo.pet*.12+14);
+      if(c){tool.x=tool.hx;tool.y=tool.hy;tool.pop=0;stick(c,kinds[sel])}else sfx.slide();
+    }else if(held)sfx.slide();
   }
-  const hop=el=>{el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop')};
+  // 現在要拖的東西
+  const carried=()=>step==='plaster'?stacks[sel].el:tool.el;
   root.addEventListener('pointerup',lift);root.addEventListener('pointercancel',lift);
 
   /* ---------- 每一格：工具跟著手指、目標、或回家 ---------- */
@@ -468,9 +420,8 @@ GAMES.bandage=function(stage,L,done){
   idleHint(()=>{
     if(finished||!valid()||!ready||busy||!geo||!tool.el||tool.lock)return;
     if(step==='plaster'){
-      const c=open()[0];if(!c||cuts.some(k=>k.classList.contains('healing')))return;
-      if(lv.match&&sel!==wants[healed])return {tap:stacks[wants[healed]].el};
-      return L<4?{tap:c}:{from:stacks[sel].el,to:pointTarget(()=>{const m=mid(c);return [m.x,m.y+DRAG_LIFT]})};
+      const c=open()[0];if(!c)return;
+      return {from:stacks[sel].el,to:pointTarget(()=>{const m=mid(c);return [m.x,m.y+DRAG_LIFT]})};
     }
     const home=dot(tool.hx,tool.hy);
     if(step==='clean'){

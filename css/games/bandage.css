@@ -43,12 +43,6 @@
 @keyframes bandage-stick{0%{transform:scale(1.7);opacity:.4}55%{transform:scale(.86,.92);opacity:1}100%{transform:scale(1)}}
 .g-bandage-strip{display:block;width:100%;height:auto;overflow:visible}
 /* 想要哪一種 OK 繃 */
-.g-bandage-bubble{display:grid;place-items:center;background:#FFFDF7;border:4px solid #2F3A68;border-radius:46%;box-shadow:0 4px 0 #2F3A6840;visibility:hidden;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-.g-bandage-bubble.is-on{visibility:visible;transform:scale(1)}
-.g-bandage-bubble>span{width:78%;rotate:-12deg}
-.g-bandage-bubble>i{position:absolute;border-radius:50%;background:#FFFDF7;border:3.5px solid #2F3A68}
-.g-bandage-bubble>i:nth-child(1){width:20%;aspect-ratio:1;left:2%;bottom:-14%}
-.g-bandage-bubble>i:nth-child(2){width:11%;aspect-ratio:1;left:-9%;bottom:-26%}
 /* 工具檯 */
 .g-bandage-tray{border:4px solid #2F3A68;border-radius:28px;background:linear-gradient(#ffffffb0,#ffffff00 26%),linear-gradient(var(--t0),var(--t1));box-shadow:0 5px 0 #2F3A68,inset 0 -8px 0 #2F3A6818}
 .g-bandage-tray::before{content:"";position:absolute;inset:9px;border-radius:20px;border:3px dashed #ffffffc0}
