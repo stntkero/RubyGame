@@ -11,10 +11,18 @@ const TOWER_CAKES=[
   {cap:'#FFA45C',sponge:'#FFE7BA',fill:'#FFF9F0',fruit:'#FF6A2C',deco:'chip'},
   {cap:'#FFFDF7',sponge:'#FFC4DE',fill:'#D3F1FF',fruit:'#8B5BF5',deco:'sprinkle'}
 ];
+// 每一關的天空、山丘、桌布、最後放上去的東西；深色模式天空和山丘換成夜晚的
+const TOWER_SCENES=[
+  {sky:[['#6FC6FF','#B9E5FF','#F2FBFF'],['#7C86EE','#F2A2CF','#FFDDB0']],hill:['#BDEBB0','#A4E09A','#8FD588'],cloth:'#FF9EC0',top:'strawberry'},
+  {sky:[['#FFA8C8','#FFD3C2','#FFF7E2'],['#B28AE6','#F9A9C3','#FFE3B4']],hill:['#E6EDA6','#D3E38E','#BFD97B'],cloth:'#8FD0FF',top:'cherries'},
+  {sky:[['#58CFDD','#B2EEEA','#F3FFF6'],['#6C8DEE','#C6A4EE','#FFD6E2']],hill:['#A9EACB','#8CDFB8','#73D2A4'],cloth:'#C3A8FF',top:'heart'},
+  {sky:[['#8CA6FF','#D3C7FF','#FFF1F9'],['#8A6CE0','#F39EC9','#FFDCB2']],hill:['#D5C4F3','#C0ACEB','#AC98E2'],cloth:'#FFC964',top:'crown'}
+];
+const TOWER_NIGHT={sky:[['#1C2766','#3E529E','#8E97D8'],['#2B2569','#6C4C9F','#C98BB8']],hill:['#3F6F8C','#33607F','#295271']};
 // n：疊幾層；period：來回一趟幾秒；perfect／snap：偏多少以內算完美／自動吸正（以蛋糕寬為 1）；floor：再怎麼切都不會比這個窄；guide：有落點光圈
 function towerLevel(L){
   const k=Math.max(0,Math.min(10,L-2));
-  return {n:[5,5,6,7,7,8,9,10,10,11,12][k],period:4.6-k*.25,perfect:.12-k*.006,snap:.26-k*.017,floor:.55-k*.02,guide:k<5};
+  return {n:[6,7,7,8,8,9,9,10,10,11,12][k],period:4.6-k*.25,perfect:.12-k*.006,snap:.26-k*.017,floor:.72-k*.037,guide:k<5};
 }
 // 左右擺動 -1～1：中間等速、兩端放慢
 function towerSwing(lv,t){return Math.asin(.97*Math.sin(t*2*Math.PI/lv.period))/Math.asin(.97)}
@@ -33,13 +41,14 @@ function towerMix(a,b,k){
 }
 GAMES.tower = function(stage,L,done){
   const lv=towerLevel(L),INK='#2F3A68',PAD=8,GLOW=14,GRAV=2900,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(v,a,b)=>{const k=clamp((v-a)/(b-a),0,1);return k*k*(3-2*k)};
-  const root=div('g-tower'),view=div('g-tower-view'),cv=FX.canvas(view),c=cv.ctx,kinds=shuffle(TOWER_CAKES);
+  const root=div('g-tower'),view=div('g-tower-view'),cv=FX.canvas(view),c=cv.ctx,kinds=shuffle(TOWER_CAKES),scene=TOWER_SCENES[Math.max(0,L-2)%TOWER_SCENES.length];
   root.append(view);stage.append(root);
-  const night=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};
+  const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};
+  let dark=isDark();
   const rand=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
   // 版面：box 遊戲區、U 蛋糕寬、H 一層高、E 橢圓的厚度、S 露比大小
   let box={x:0,y:0,w:1,h:1},U=1,H=1,E=1,S=1,mid=0,baseY=0,hangY=0,reach=0,camMax=1;
-  let t=0,swing=lv.period*.2,state='in',cam=0,zoom=1,combo=0,sway=0,swayV=0,hop=0,cheer=0,flash=0,nope=0,winT=-1,finished=false;
+  let t=0,swing=lv.period*.2,state='in',cam=0,zoom=1,combo=0,sway=0,swayV=0,hop=0,cheer=0,flash=0,nope=0,winT=-1,finished=false,praised=false;
   const layers=[],crumbs=[],pops=[];
   let cur=null;
   const topOf=()=>layers.at(-1)||{x:0,w:1};
@@ -191,10 +200,10 @@ GAMES.tower = function(stage,L,done){
     const w=box.w*1.8,h=cv.h-baseY+H*1.6,ry=H*.75,q=Math.max(26,H*.62);
     x.translate(w/2,ry+4);
     x.beginPath();x.moveTo(-w*.5,0);x.ellipse(0,0,w*.5,ry,0,Math.PI,0);x.lineTo(w*.5,h);x.lineTo(-w*.5,h);x.closePath();
-    x.fillStyle='#FFF4F8';x.fill();x.save();x.clip();
-    x.fillStyle='#FF9EC059';for(let px=-w/2;px<w/2;px+=q*2)x.fillRect(px,-ry-4,q,h+ry);
+    x.fillStyle=dark?'#D8CCE8':'#FFF8FA';x.fill();x.save();x.clip();
+    x.fillStyle=scene.cloth+(dark?'80':'59');for(let px=-w/2;px<w/2;px+=q*2)x.fillRect(px,-ry-4,q,h+ry);
     for(let py=-ry;py<h;py+=q*2)x.fillRect(-w/2,py,w,q);
-    const g=x.createLinearGradient(0,-ry,0,h);g.addColorStop(0,'#ffffff80');g.addColorStop(.35,'#ffffff00');g.addColorStop(1,'#c04a8040');x.fillStyle=g;x.fillRect(-w/2,-ry-4,w,h+ry);
+    const g=x.createLinearGradient(0,-ry,0,h);g.addColorStop(0,dark?'#ffffff30':'#ffffff80');g.addColorStop(.35,'#ffffff00');g.addColorStop(1,dark?'#3a1e6a70':'#c04a8040');x.fillStyle=g;x.fillRect(-w/2,-ry-4,w,h+ry);
     x.restore();
     x.strokeStyle=INK;x.lineWidth=3;x.beginPath();x.ellipse(0,0,w*.5,ry,0,Math.PI,0);x.stroke();
   });
@@ -211,12 +220,11 @@ GAMES.tower = function(stage,L,done){
     x.strokeStyle='#FF9EC0';x.lineWidth=2;x.beginPath();x.ellipse(0,0,w*.86,e*.82,0,0,7);x.stroke();
   });
   // 天空：白天→黃昏→星空（各畫一條漸層，依高度疊起來）
-  const SKY=[['#6FC6FF','#B9E5FF','#F2FBFF'],['#7C86EE','#F2A2CF','#FFDDB0'],['#161447','#3D2C82','#9A68C2']];
-  const skyPic=i=>pic('sky'+i,4,256,x=>{const g=x.createLinearGradient(0,0,0,256);SKY[i].forEach((v,k)=>g.addColorStop(k/2,v));x.fillStyle=g;x.fillRect(0,0,4,256)});
+  const skyPic=i=>pic('sky'+i,4,256,x=>{const g=x.createLinearGradient(0,0,0,256);(i>1?['#161447','#3D2C82','#9A68C2']:(dark?TOWER_NIGHT:scene).sky[i]).forEach((v,k)=>g.addColorStop(k/2,v));x.fillStyle=g;x.fillRect(0,0,4,256)});
   const hillPic=()=>pic('hill',cv.w,box.h*.42,x=>{
     const w=cv.w,h=box.h*.42,hill=(y,a,col)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,h);x.lineTo(0,y);x.bezierCurveTo(w*.25,y-a,w*.35,y-a,w*.55,y);x.bezierCurveTo(w*.75,y+a*.6,w*.85,y-a*.9,w,y-a*.3);x.lineTo(w,h);x.fill()};
-    hill(h*.36,h*.3,'#BDEBB0');hill(h*.55,-h*.2,'#A4E09A');hill(h*.72,h*.16,'#8FD588');
-    for(let i=0;i<16;i++){const px=w*((i*.61803)%1),py=h*(.8+.18*((i*.37)%1));x.fillStyle=['#fff','#FFD35C','#FF9EC0'][i%3];x.beginPath();x.arc(px,py,3,0,7);x.fill()}
+    const [a,b,d]=(dark?TOWER_NIGHT:scene).hill;hill(h*.36,h*.3,a);hill(h*.55,-h*.2,b);hill(h*.72,h*.16,d);
+    for(let i=0;i<16;i++){const px=w*((i*.61803)%1),py=h*(.8+.18*((i*.37)%1));x.fillStyle=['#fff','#FFD35C','#FF9EC0'][i%3];x.globalAlpha=dark?.6:1;x.beginPath();x.arc(px,py,3,0,7);x.fill()}
   });
   const moonPic=()=>pic('moon',S*1.1,S*1.1,x=>{
     const m=S*.55,r=S*.44,g=x.createRadialGradient(m*.75,m*.7,r*.1,m,m,r);
@@ -255,10 +263,11 @@ GAMES.tower = function(stage,L,done){
     if(r.kind==='cut'){
       const w=cur.w,s=Math.sign(dx);
       const s0=s>0?Math.max(-w/2,r.x-r.w/2-dx):Math.min(w/2,r.x+r.w/2-dx)-r.w;
-      l.cut=[s0,s0+r.w,w];l.off=0;
+      l.cut=[s0,s0+r.w,w];l.off=dx+s0+r.w/2-r.x;   // 切太多會保留一大塊，滑回塔上
       const out=s>0?[s0+r.w,w/2]:[-w/2,s0];
       if(out[1]-out[0]>.015){
-        const whole=bake(cur.kind,w*U,cur.seed);
+        const whole=layerPic(cur);
+        l.pic=slice(whole,w*U,s0*U,(s0+r.w)*U);
         crumbs.push({pic:slice(whole,w*U,out[0]*U,out[1]*U),x:cur.x+(out[0]+out[1])/2*U,z:layers.length*H,vx:s*(90+Math.random()*60),vz:130,rot:0,vr:s*3.2});
       }
     }else if(r.w===cur.w)l.pic=cur.pic;
@@ -271,7 +280,7 @@ GAMES.tower = function(stage,L,done){
       sfx.note(Math.min(11,combo+3),.3);tone(1568+combo*60,.22,'sine',.07,.1);sfx.sparkle();
       flash=1;cheer=1;combo++;pops.push({x:l.x*U,z:layers.length*H+H*.5,k:0});
       FX.ring(at,{color:'#FFD35C',r:U*.75,w:12,life:.55});FX.burst(at,{n:16,shape:'star',colors:['#FFD35C','#FFF3B0','#FF9EC0'],speed:330,size:8,life:.9});
-      if(combo===1||combo===4)say('完美！');
+      if(combo===4||!praised){praised=true;say('完美！');}
     }else if(r.kind==='good'){
       sfx.note(2);sfx.note(4);combo=0;cheer=.6;
       FX.ring(at,{color:'#FFFFFF',r:U*.6,w:8});FX.burst(at,{n:9,shape:'heart',colors:['#FF9EC0','#FFC2D9'],speed:230,size:8});
@@ -341,15 +350,17 @@ GAMES.tower = function(stage,L,done){
   const aligned=()=>state==='hang'&&Math.abs(cur.x/U-topOf().x)<=lv.snap;
   function drawBack(p){
     const W=cv.w,Hh=cv.h,nightK=smooth(p,.5,.88);
-    c.drawImage(skyPic(0),0,0,W,Hh);
-    const dusk=smooth(p,.14,.5);if(dusk){c.globalAlpha=dusk;c.drawImage(skyPic(1),0,0,W,Hh)}
+    const dusk=smooth(p,.14,.5),shine=Math.max(nightK,dark?.75:0);
+    if(dusk<1&&nightK<1)c.drawImage(skyPic(0),0,0,W,Hh);
+    if(dusk&&nightK<1){c.globalAlpha=dusk;c.drawImage(skyPic(1),0,0,W,Hh)}
     if(nightK){c.globalAlpha=nightK;c.drawImage(skyPic(2),0,0,W,Hh)}
     c.globalAlpha=1;
-    if(night()&&nightK<1){c.globalAlpha=.34*(1-nightK);c.fillStyle='#1d2350';c.fillRect(0,0,W,Hh);c.globalAlpha=1}
-    if(nightK>.02){
+    if(shine>.02){
       c.fillStyle='#FFF7D0';
-      for(const [x,y,r,i] of starDots){c.globalAlpha=nightK*(reduceMotion?.8:.55+.45*Math.sin(t*2.4+i*1.7));c.beginPath();c.arc(x*W,((y+p*.15)%1)*Hh,r,0,7);c.fill()}
+      for(const [x,y,r,i] of starDots){c.globalAlpha=shine*(reduceMotion?.8:.55+.45*Math.sin(t*2.4+i*1.7));c.beginPath();c.arc(x*W,((y+p*.15)%1)*Hh,r,0,7);c.fill()}
       c.globalAlpha=1;
+    }
+    if(nightK>.02){
       const m=moonPic();c.drawImage(m,W*.79-m.w/2,box.y+box.h*(.2+(1-nightK)*-.5)+Math.sin(t*.8)*3,m.w,m.h);
     }
     const hill=hillPic(),hy=Hh-hill.h+p*box.h*.62;
@@ -357,7 +368,7 @@ GAMES.tower = function(stage,L,done){
     for(const o of decor){
       const y=box.y+box.h*.32+(p-o.p)*box.h*1.7*o.d;
       if(y<-S||y>Hh+S)continue;
-      if(o.cloud){const w=Math.round(clamp(box.w*.4,120,260)*o.cloud),q=cloudPic(w,p>.62?'#B9A2E8':'#DDF0FF');c.globalAlpha=.92;c.drawImage(q,o.x*W-w/2+Math.sin(t*.25+o.p*9)*14,y-w*.3,w,q.h);c.globalAlpha=1}
+      if(o.cloud){const w=Math.round(clamp(box.w*.4,120,260)*o.cloud),q=cloudPic(w,p>.62||dark?'#B9A2E8':'#DDF0FF');c.globalAlpha=dark?.7:.92;c.drawImage(q,o.x*W-w/2+Math.sin(t*.25+o.p*9)*14,y-w*.3,w,q.h);c.globalAlpha=1}
       else{const k=reduceMotion?0:t;FX.draw(c,o.id,(o.x+Math.sin(k*.45+o.p*8)*o.fly)*W,y+Math.sin(k*1.8+o.p*5)*7,S*o.s,o.tilt||0)}
     }
   }
@@ -372,8 +383,7 @@ GAMES.tower = function(stage,L,done){
   const wave=(l,delay,amp)=>{const k=l.hit-delay;return k<0||k>.9||reduceMotion?0:amp*Math.exp(-k*6)*Math.cos(k*19)};
   function drawTower(){
     c.save();c.translate(mid,baseY+cam);c.scale(zoom,zoom);
-    const tb=tablePic();c.drawImage(tb,-tb.w/2,H*.35,tb.w,tb.h);
-    if(night()){c.globalAlpha=.25;c.fillStyle='#1d2350';c.fillRect(-tb.w/2,H*1.1,tb.w,tb.h);c.globalAlpha=1}
+    const tb=tablePic();c.drawImage(tb,-tb.w/2/zoom,H*.35,tb.w/zoom,tb.h/zoom);   // 鏡頭拉遠時桌子不跟著縮小，才不會露出桌邊
     const st=standPic();c.drawImage(st,-st.w/2,-E*1.5-4,st.w,st.h);
     let z=0;const n=layers.length;
     layers.forEach((l,i)=>{
@@ -413,7 +423,7 @@ GAMES.tower = function(stage,L,done){
     const k=clamp((winT-.35)/.27,0,1),s=H*1.15;
     if(winT>.35){
       const b=winT>.62&&!reduceMotion?Math.exp(-(winT-.62)*7)*Math.cos((winT-.62)*20)*.22:0;
-      c.save();c.translate(x,y+E*.2-(1-k*k)*box.h*.5);c.scale(1+b,1-b);FX.draw(c,'strawberry',0,-s*.46,s);c.restore();
+      c.save();c.translate(x,y+E*.2-(1-k*k)*box.h*.5);c.scale(1+b,1-b);FX.draw(c,scene.top,0,-s*.46,s);c.restore();
     }
     [-1,1].forEach((d,i)=>{
       const a=clamp((winT-.9-i*.17)/.25,0,1);if(!a)return;
@@ -435,7 +445,7 @@ GAMES.tower = function(stage,L,done){
   }
   // 露比坐在氣球籃子裡，下面用緞帶吊著蛋糕
   function drawRig(){
-    const bob=reduceMotion?0:Math.sin(t*2.3)*3,lift=hop*S*.16,away=winT<0?0:smooth(winT,.1,1),x=mid+rigX()*(1-away)+(box.x+S*.74-mid)*away,by=hangY-E-S*.2+bob-lift;
+    const bob=reduceMotion?0:Math.sin(t*2.3)*3,lift=hop*S*.16,away=winT<0?0:smooth(winT,.1,1),small=1-.38*away,x=mid+rigX()*(1-away)+(box.x+S*.5+6-mid)*away,by=hangY-E-S*.2-S*.3*away+bob-lift;
     const vx=reduceMotion?0:(rigX(.02)-rigX(-.02))/.04,tilt=clamp(vx*.0005,-.12,.12)*(1-away);
     if(cur&&cur.mode!=='fall'){
       const k=FX.ease.back(cur.k),ly=cur.mode==='hang'?hangY+H+bob*.6:screenY(cur.z),lx=mid+cur.x;
@@ -454,11 +464,11 @@ GAMES.tower = function(stage,L,done){
       if(k>.9)for(const d of [-1,1]){const px=lx+d*half,py=ly-H+E*.15;for(const q of [-1,1]){c.beginPath();c.ellipse(px+q*6,py-1,6,4,q*.5,0,7);c.fill();c.stroke()}c.beginPath();c.arc(px,py,3,0,7);c.fill();c.stroke()}
     }else if(cur)drawLayer(cur,mid+cur.x,screenY(cur.z),.97,1.05,cur.rot,'wow');
     if(!cur||cur.mode==='fall'){
-      const len=S*.22*(1-hop*.75),q=reduceMotion?0:Math.sin(t*9)*S*.05*(.4+hop);
+      const len=S*.22*small*(1-hop*.75),q=reduceMotion?0:Math.sin(t*9)*S*.05*(.4+hop);
       c.lineCap='round';
-      for(const [w,col] of [[6,INK],[3,'#FF9EC0']])for(const d of [-1,1]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x+d*S*.16,by);c.quadraticCurveTo(x+d*S*.2+q,by+len*.5,x+d*S*.14-q,by+len);c.stroke()}
+      for(const [w,col] of [[6,INK],[3,'#FF9EC0']])for(const d of [-1,1]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x+d*S*.16*small,by);c.quadraticCurveTo(x+d*S*.2*small+q,by+len*.5,x+d*S*.14*small-q,by+len);c.stroke()}
     }
-    c.save();c.translate(x,by);c.rotate(tilt-(nope?Math.sin(nope*30)*.06*nope:0));
+    c.save();c.translate(x,by);c.scale(small,small);c.rotate(tilt-(nope?Math.sin(nope*30)*.06*nope:0));
     c.strokeStyle=INK;c.lineWidth=2;
     [[-.5,-.74,'#FF9EC0'],[.5,-.78,'#9FD8FF'],[-.3,-.98,'#FFD35C'],[.32,-1.02,'#C9B5FF']].forEach(([dx,dy,col],i)=>{
       const wx=reduceMotion?0:Math.sin(t*1.9+i*1.7)*S*.02-tilt*S*.3,px=dx*S+wx,py=dy*S,q=balloonPic(col);
@@ -483,7 +493,7 @@ GAMES.tower = function(stage,L,done){
       else{c.fillStyle='#2f3a6814';c.fill();c.strokeStyle='#2f3a6840';c.lineWidth=1.5;c.setLineDash([4,3]);c.stroke();c.setLineDash([])}
       c.restore();
     }
-    c.globalAlpha=winT>.6?1:.4;FX.draw(c,'strawberry',cx0,y+pad+h*.62,h*1.5);c.restore();
+    c.globalAlpha=winT>.6?1:.4;FX.draw(c,scene.top,cx0,y+pad+h*.62,h*1.5);c.restore();
   }
   function draw(){
     const p=winT>=0?1:clamp(cam/camMax,0,1);
@@ -502,15 +512,15 @@ GAMES.tower = function(stage,L,done){
   FX.loop(dt=>{if(!root.isConnected)return false;step(dt);draw()});
   idleHint(next);
   return ()=>{
-    cv.fit();cache.clear();
-    const a=view.getBoundingClientRect(),b=root.getBoundingClientRect(),oldH=H;
+    cv.fit();cache.clear();dark=isDark();
+    const a=view.getBoundingClientRect(),b=root.getBoundingClientRect(),oldH=H,oldU=U;
     box={x:b.left-a.left,y:b.top-a.top,w:b.width,h:b.height};
     U=Math.min(box.w*.47,box.h*.4,330);H=U*.34;E=H*.18;S=clamp(box.h*.19,64,150);
     mid=box.x+box.w/2;baseY=box.y+box.h*.87;hangY=box.y+S*1.48+E;
     reach=Math.min((box.w-U)/2-10,U*.85);
     camMax=Math.max(1,(lv.n-1)*H-(baseY-box.y-box.h*.7));
     for(const l of layers)l.pic=null;
-    if(cur){cur.pic=cur.glow=null;cur.z*=H/oldH;if(cur.from)cur.from[1]*=H/oldH}
+    if(cur){cur.pic=cur.glow=null;cur.x*=U/oldU;cur.z*=H/oldH;if(cur.from){cur.from[0]*=U/oldU;cur.from[1]*=H/oldH}}
     crumbs.length=0;
   };
 };

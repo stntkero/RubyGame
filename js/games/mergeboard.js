@@ -1,4 +1,4 @@
-// 合合屋：點魔法籃蹦出小東西，兩個一樣的拖在一起就變成下一級，做出小動物想要的就送給牠
+// 合合屋：點魔法籃蹦出小東西，兩個一樣的拖在一起（或點一個再點另一個）就變成下一級，做出小動物想要的就送給牠
 const MB_NAMES={
   a:['種子','小芽','花苞','小花','花束','花車'],
   b:['雞蛋','破殼小雞','小雞','母雞','母雞一家','雞舍'],
@@ -11,17 +11,17 @@ const MB_GUESTS=['dog','cat','rabbit','bear','panda','lion','frog','monkey','pig
 const MB_TOP=6,MB_PAD=12,MB_GAP=8;
 // [欄, 列, 幾條鏈, 同時幾位客人, 每張訂單的等級, 一開始就在地墊上的等級, 籃子直接給 2 級的機率]
 const MB_LEVELS=[
-  [4,4,1,1,[2,3,3],[1,1,1,1],0],
-  [4,4,1,1,[3,3,3],[1,1,1,1],0],
-  [4,4,1,1,[3,4,3],[2,2,1,1],0],
-  [4,4,2,2,[3,4,3],[1,1,1,1,2],0],
-  [5,4,2,2,[4,4,3],[2,2,1,1],.1],
-  [5,4,2,2,[4,4,3,3],[2,2,1,1,1,1],.1],
-  [5,4,2,2,[4,4,4,3],[2,2,2,1,1],.2],
-  [5,5,2,2,[5,4,3,3],[2,2,2,1,1,1,1],.25],
-  [5,5,2,2,[5,4,4,3],[2,2,2,2,1,1],.3],
-  [5,6,2,2,[5,5,4],[3,3,2,2,1,1],.3],
-  [5,6,2,2,[5,5,4],[3,2,2,1,1],.3]
+  [4,4,1,1,[2,2,3],[1,1,1,1],0],
+  [4,4,1,1,[2,3,3],[1,1,1,1,1,1],0],
+  [4,4,1,1,[3,3,3],[2,2,1,1],0],
+  [4,4,2,2,[3,3,3],[1,1,1,1,2],0],
+  [5,4,2,2,[3,4,3],[2,2,2,1,1],0],
+  [5,4,2,2,[4,3,3],[2,2,1,1,1],.1],
+  [5,4,2,2,[4,3,4],[2,2,2,2,2],.2],
+  [5,5,2,2,[4,4,3],[2,2,2,2,1],.3],
+  [5,5,2,2,[4,4,4],[3,2,2,2,2],.3],
+  [5,5,2,2,[5,3,4],[3,3,2,2,2],.5],
+  [5,5,2,2,[5,3,4],[3,3,2,2,1],.5]
 ];
 function mbLevel(L){
   const [cols,rows,chains,slots,orders,start,lucky]=MB_LEVELS[Math.max(0,Math.min(MB_LEVELS.length-1,L-2))];
@@ -80,14 +80,14 @@ GAMES.mergeboard=function(stage,L,done){
   const counter=div('mb-counter');counter.append(stars);shop.append(crowd,counter);
   bag.className='mb-bag';bag.setAttribute('aria-label','魔法籃');
   bag.innerHTML=MB_BAG_BACK;peek.innerHTML=art(`chain_${keys[0]}1`);bag.append(peek);bag.insertAdjacentHTML('beforeend',MB_BAG_FRONT);
-  ruby.innerHTML=art('ruby');foot.append(ruby,bag);
+  ruby.innerHTML=art('ruby')+art('ruby_cheer');foot.append(ruby,bag);
   const pads=cells.map(()=>{const c=div('mb-cell');rug.append(c);return c});
   const starSlots=lv.orders.map(()=>{const s=div('mb-star');s.innerHTML=art('star');stars.append(s);return s});
   root.append(shop,rug,foot);stage.append(root);
-  keys.forEach(k=>MB_NAMES[k].forEach((_,l)=>{const src=ASSETS[`chain_${k}${l+1}`].img;if(src)new Image().src=src}));
+  ['heart',...keys.flatMap(k=>MB_NAMES[k].map((_,l)=>`chain_${k}${l+1}`))].forEach(id=>{const src=ASSETS[id].img;if(src)new Image().src=src});
 
   const queue=mbOrders(lv,keys),animals=pick(MB_GUESTS,queue.length),guests=[],items=[],named=new Set();
-  let geo=null,ready=false,finished=false,served=0,upcoming=null,idle=0,leaning=[];
+  let geo=null,ready=false,finished=false,served=0,came=0,upcoming=null,idle=0,leaning=[],chosen=null,nag=0;
   const anim=(el,frames,ms,easing='ease-out')=>el.animate(frames,{duration:reduceMotion?Math.min(ms,80):ms,easing});
   const local=o=>{const r=root.getBoundingClientRect(),p=FX.center(o);return [p.x-r.left,p.y-r.top]};
   const corner=i=>{const c=i%lv.cols,r=Math.floor(i/lv.cols),[x,y]=geo.flip?[r,c]:[c,r];return [geo.x+x*geo.cell,geo.y+y*geo.cell]};
@@ -127,7 +127,11 @@ GAMES.mergeboard=function(stage,L,done){
     buzz(15);calm();
     const spots=cells.map((t,i)=>i).filter(i=>!cells[i]);
     if(!spots.length){
-      FX.shake(bag,9,420);sfx.bonk();lean(true);
+      // 滿了：先叫一對好朋友跳一跳，再按就讓露比幫忙合
+      FX.shake(bag,9,420);sfx.bonk();
+      const plan=mbPlan(view(),lv.cols,open()),pair=plan.merge||mbPairs(view(),lv.cols)[0];
+      if(pair&&++nag>(diff===1?1:2)){nag=0;cheer(700);slide(cells[pair[0]],cells[pair[1]]);return}
+      lean(true);
       if(diff===1)hintNow();
       return;
     }
@@ -164,7 +168,7 @@ GAMES.mergeboard=function(stage,L,done){
       const move=ev=>{
         if(ev.pointerId!==t.drag)return;
         const dx=ev.clientX-sx,dy=ev.clientY-sy;
-        if(Math.hypot(dx,dy)>=TAP_SLOP)moved=true;
+        if(!moved&&Math.hypot(dx,dy)>=TAP_SLOP){moved=true;choose(null)}
         tilt+=(Math.max(-16,Math.min(16,(ev.clientX-px)*1.6))-tilt)*.35;px=ev.clientX;
         t.el.style.translate=`${x0+dx}px ${y0+dy-DRAG_LIFT}px`;t.pic.style.rotate=tilt+'deg';
         if(moved)light(target(t,ev)?.el);
@@ -178,7 +182,7 @@ GAMES.mergeboard=function(stage,L,done){
         put(t);
         if(finished)return;
         if(to)to.act();
-        else if(!moved&&ev.type==='pointerup')poke(t);
+        else if(!moved&&ev.type==='pointerup')tap(t);
         if(t.claim)FX.after(500,()=>deliver(t.claim,t));
         check();
       };
@@ -208,19 +212,32 @@ GAMES.mergeboard=function(stage,L,done){
     if(other){other.i=from;put(other);hop(other,.14);sfx.slide()}
     tone(300,.09,'sine',0,.18);buzz(12);FX.squash(t.pic);FX.ring(pads[i],{color:'#FFFDF7',r:geo.cell*.55,w:5,life:.3});
   }
-  function poke(t){
+  // 不會拖也能玩：點一個、再點另一個一樣的就合；同一個點兩下，另一個自己滑過來
+  function tap(t){
+    const was=chosen,o=twin(t);
+    choose(null);
+    if(o&&was===t){slide(o,t);return}
+    if(was&&was!==t&&items.includes(was)&&free(was)&&was.k===t.k&&was.l===t.l&&t.l<MB_TOP){slide(was,t);return}
+    poke(t,o);
+    if(o)choose(t);
+  }
+  function choose(t){chosen?.el.classList.remove('pick');chosen=t;t?.el.classList.add('pick')}
+  function slide(a,b){
+    const [p,q]=[corner(a.i),corner(b.i)];
+    sfx.whoosh();merge(a,b,Math.min(340,120+Math.hypot(q[0]-p[0],q[1]-p[1])*.8));
+  }
+  function poke(t,o){
     hop(t,.26);sfx.note(t.l);
     FX.burst(t.el,{n:5,size:4,speed:110,life:.45});
-    const o=twin(t);
     if(o)FX.after(110,()=>{hop(o,.2);sfx.note(t.l+2)});
     if(diff===1)hintNow(t.el);
   }
-  function merge(a,b){
-    [a,b].forEach(t=>{t.off=true;unclaim(t)});
-    cells[a.i]=null;a.i=b.i;a.el.classList.add('suck');put(a);
-    anim(b.pic,[{scale:'1 1'},{scale:'1.16 .84'}],110);
+  function merge(a,b,ms=110){
+    [a,b].forEach(t=>{t.off=true;unclaim(t)});choose(null);nag=0;
+    cells[a.i]=null;a.i=b.i;a.el.classList.add('suck');a.el.style.transitionDuration=ms+'ms';put(a);
+    anim(b.pic,[{scale:'1 1'},{scale:'1.16 .84'}],ms);
     sfx.slide();
-    FX.after(110,()=>{
+    FX.after(ms,()=>{
       const l=b.l+1,c=FX.center(pads[b.i]);
       drop(a);cells[b.i]=b;b.l=l;paint(b);
       anim(b.pic,[{scale:.35,rotate:'-14deg'},{scale:1.34,rotate:'6deg',offset:.42},{scale:.92,rotate:'-2deg',offset:.7},{scale:1,rotate:'0deg'}],430);
@@ -249,7 +266,7 @@ GAMES.mergeboard=function(stage,L,done){
   /* ---------- 客人和訂單 ---------- */
   function enter(slot){
     const o=queue.shift(),el=div('mb-guest'),pet=div('mb-pet'),bubble=div('mb-bubble');
-    pet.innerHTML=art(animals[served+open().length]);bubble.innerHTML=art(`chain_${o.k}${o.l}`);
+    pet.innerHTML=art(animals[came++]);bubble.innerHTML=art(`chain_${o.k}${o.l}`);
     el.style.gridColumn=slot+1;el.append(pet,bubble);crowd.append(el);
     const g={...o,slot,el,pet,bubble,open:true,claim:null,box:(x,y)=>hitTarget([el],x,y,16)};
     guests.push(g);
@@ -267,7 +284,7 @@ GAMES.mergeboard=function(stage,L,done){
   function deliver(g,t){if(g&&g.open&&g.claim===t&&t.drag===null&&!t.off)give(g,t)}
   function give(g,t){
     if(g.claim&&g.claim!==t)unclaim(g.claim);
-    unclaim(t);
+    unclaim(t);if(chosen===t)choose(null);
     g.open=false;t.off=true;if(cells[t.i]===t)cells[t.i]=null;
     const s=geo.cell,[ax,ay]=local(t.el),[bx,by]=local(g.bubble);
     sfx.whoosh();
@@ -285,7 +302,7 @@ GAMES.mergeboard=function(stage,L,done){
     }}));
     const last=served===lv.orders.length;
     if(last){FX.after(1000,finish);return}
-    FX.after(1150,()=>{
+    FX.after(950,()=>{
       g.el.classList.remove('yay');
       anim(g.pet,[{translate:'0 0'},{translate:'0 -10%',offset:.3},{translate:'0 115%'}],340,'ease-in');
       anim(g.bubble,[{scale:1,opacity:1},{scale:.4,opacity:0}],300);
@@ -293,8 +310,8 @@ GAMES.mergeboard=function(stage,L,done){
     });
   }
   function cheer(ms){
-    ruby.innerHTML=art('ruby_cheer');FX.pop(ruby,1.15,300);
-    FX.after(ms,()=>{if(!finished)ruby.innerHTML=art('ruby')});
+    ruby.classList.add('is-cheer');FX.pop(ruby,1.15,300);
+    FX.after(ms,()=>{if(!finished)ruby.classList.remove('is-cheer')});
   }
   // 盤面有變化就看看：有人要的做好了嗎？滿了又沒得合嗎？
   function check(){
@@ -306,7 +323,7 @@ GAMES.mergeboard=function(stage,L,done){
       if(!t)continue;
       g.claim=t;t.claim=g;t.el.classList.add('done');
       FX.pop(g.pet,1.12,300);
-      FX.after(620,()=>deliver(g,t));
+      FX.after(480,()=>deliver(g,t));
     }
     if(cells.includes(null)||!items.every(t=>free(t)&&!t.claim))return;
     const plan=mbPlan(view(),lv.cols,open());
@@ -340,15 +357,32 @@ GAMES.mergeboard=function(stage,L,done){
     });
   }
   function finish(){
-    finished=true;calm();clearTimeout(idle);
+    finished=true;choose(null);calm();clearTimeout(idle);
     cheer(0);
     items.forEach((t,n)=>FX.after(n*45,()=>hop(t,.3)));
-    starSlots.forEach((s,n)=>FX.after(120+n*130,()=>{FX.pop(s,1.6,380);FX.burst(s,{n:10});sfx.note(4+n*2)}));
-    FX.after(120+lv.orders.length*130,()=>sfx.sparkle());
-    FX.after(1000,done);
+    // 今天的客人全部回到櫃台一起跳
+    crowd.innerHTML='';seats();
+    animals.forEach((id,n)=>{
+      const el=div('mb-guest yay'),pet=div('mb-pet');pet.innerHTML=art(id);el.append(pet);crowd.append(el);
+      FX.after(n*150,()=>{
+        anim(pet,[{translate:'0 110%'},{translate:'0 -14%',offset:.6},{translate:'0 0'}],420);sfx.note(4+n*2);
+        FX.burst(el,{n:8,shape:'heart',colors:['#FF7AA8','#FFB3CF','#FFD35C'],speed:200,size:7});
+        FX.pop(starSlots[n],1.6,380);FX.burst(starSlots[n],{n:8});
+      });
+      if(!reduceMotion)anim(pet,[{translate:'0 110%'},{translate:'0 110%'}],n*150+20);
+    });
+    pads.forEach((p,i)=>FX.after((i%lv.cols+Math.floor(i/lv.cols))*55,()=>FX.pop(p,1.14,300)));
+    FX.after(120+animals.length*150,()=>sfx.sparkle());
+    FX.after(1350,done);
+  }
+  // 客人站的位子：過關時全部客人排一排
+  function seats(){
+    const n=finished?animals.length:lv.slots;
+    crowd.style.gridTemplateColumns=`repeat(${n},1fr)`;
+    shop.style.setProperty('--pet',Math.min(geo.shopH*.68,geo.shopW/n*(finished?.86:.43))+'px');
   }
 
-  bag.addEventListener('pointerdown',e=>{e.preventDefault();if(!finished&&ready)dig()});
+  bag.addEventListener('pointerdown',e=>{e.preventDefault();if(finished)return;if(ready)dig();else{FX.squash(bag,300);sfx.bubble();buzz(12)}});
   ruby.addEventListener('pointerdown',e=>{e.preventDefault();FX.squash(ruby);tone(760,.09,'triangle');tone(1010,.14,'triangle',.08);buzz(12);FX.burst(ruby,{n:6,shape:'heart',colors:['#FF7AA8','#FFB3CF'],size:6})});
   pads.forEach((p,i)=>p.addEventListener('pointerdown',e=>{e.preventDefault();FX.pop(p,.88,220);tone(330+(i%5)*40,.07,'sine',0,.1);FX.ring(p,{color:'#FFFDF7',r:geo.cell*.5,w:4,life:.3})}));
   root.addEventListener('pointerdown',calm,true);
@@ -387,11 +421,10 @@ GAMES.mergeboard=function(stage,L,done){
       const gap=(H-shopH-footH-rugH)/2;
       x=(W-c*cell-edge)/2;y=shopH+gap;footY=H-footH;
     }
-    geo={cell,x:x+MB_PAD,y:y+MB_PAD,flip};
+    geo={cell,x:x+MB_PAD,y:y+MB_PAD,flip,shopH,shopW};
     at(shop,shopX,0,shopW,shopH);at(foot,shopX,footY,shopW,footH);at(rug,x,y,c*cell+edge,r*cell+edge);
     root.style.setProperty('--cell',cell+'px');root.style.setProperty('--bag',footH+'px');
-    shop.style.setProperty('--sh',shopH+'px');crowd.style.gridTemplateColumns=`repeat(${lv.slots},1fr)`;
-    shop.style.setProperty('--pet',Math.min(shopH*.68,shopW/lv.slots*.46)+'px');
+    shop.style.setProperty('--sh',shopH+'px');seats();
     pads.forEach((p,i)=>{
       const [px,py]=corner(i);at(p,px-x,py-y,cell,cell);
       p.classList.toggle('alt',(Math.round((px-geo.x)/cell)+Math.round((py-geo.y)/cell))%2>0);

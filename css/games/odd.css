@@ -36,3 +36,4 @@
 @keyframes odd-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015,.975)}}
 @keyframes odd-yay{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-9%) rotate(5deg)}}
 @keyframes odd-search{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg) translate(4%,-6%)}}
+@media (prefers-reduced-motion:reduce){.g-odd *,.g-odd *::before,.g-odd *::after{animation:none!important}}

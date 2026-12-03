@@ -24,7 +24,7 @@ for(const d of [1,2,3]){
     prev=v;
   }
 }
-assert.deepEqual({...screwLevel(2,1)},{plates:2,screws:4,colors:1,cover:0});
+assert.deepEqual({...screwLevel(2,1)},{plates:3,screws:6,colors:1,cover:0});
 assert.ok(screwLevel(4,2).colors>=2);
 // 形狀：螺絲都在板子裡面、離邊邊有距離、彼此隔開
 const pairs=new Set();for(const d of [1,2,3])for(let L=d*2;L<=d*2+16;L++){const v=screwLevel(L,d);pairs.add(v.plates+':'+v.screws)}

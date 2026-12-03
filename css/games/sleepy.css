@@ -2,19 +2,24 @@
 .g-sleepy{--wood:#E9B98A;--wood2:#C98F5E;position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;padding:2px 10px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;overflow:hidden;isolation:isolate;touch-action:none}
 .g-sleepy.is-wide{flex-direction:row;justify-content:center;gap:24px;padding-bottom:12px}
 /* 晚上的天空 */
-.g-sleepy::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle,#fff 0 1.5px,#ffffff00 2px) 14px 130px/97px 173px,radial-gradient(circle,#ffffffb0 0 1px,#ffffff00 1.6px) 61px 37px/131px 89px,radial-gradient(circle,#FFF3B0 0 2px,#ffffff00 2.8px) 88px 71px/157px 211px,linear-gradient(#8E90E000,#8488DCb8 22%,#8E86DCd8 60%,#A88FE0c8)}
+.g-sleepy::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle,#fff 0 1.5px,#ffffff00 2px) 14px 130px/97px 173px,radial-gradient(circle,#ffffffb0 0 1px,#ffffff00 1.6px) 61px 37px/131px 89px,radial-gradient(circle,#FFF3B0 0 2px,#ffffff00 2.8px) 88px 71px/157px 211px,linear-gradient(#D8D2FF00,#CFC8FFd0 9%,#A7A2F2 34%,#9389E2 68%,#AC94E6)}
+/* 過關：天黑、大月亮升起來 */
+.g-sleepy .sl-night{position:absolute;z-index:-1;inset:0;opacity:0;transition:opacity .7s;pointer-events:none;background:radial-gradient(circle,#fff 0 1.6px,#ffffff00 2.2px) 30px 40px/83px 97px,radial-gradient(circle,#FFF3B0 0 2.2px,#ffffff00 3px) 70px 20px/121px 139px,linear-gradient(#4B4FA800,#4B4FA8 14%,#5B52B4 60%,#7A62C4)}
+.g-sleepy .sl-night>svg{position:absolute;right:5%;top:2px;width:calc(var(--top)*1.15);height:calc(var(--top)*1.15);fill:#FFE27A;translate:0 130%;transition:translate .9s cubic-bezier(.2,1.3,.4,1);filter:drop-shadow(0 0 10px #FFF3B0)}
+.g-sleepy.is-won .sl-night{opacity:1}
+.g-sleepy.is-won .sl-night>svg{translate:0 0}
 /* 大床 */
-.g-sleepy .sl-bedframe{position:relative;flex:none;display:flex;flex-direction:column;filter:drop-shadow(0 12px 8px #2F3A6838)}
+.g-sleepy .sl-bedframe{position:relative;flex:none;display:flex;flex-direction:column}
 .g-sleepy .sl-head{position:relative;align-self:center;width:90%;height:var(--top);margin-bottom:-8px;padding-bottom:6px;border:4px solid #2F3A68;border-radius:50% 50% 0 0/92% 92% 0 0;background:radial-gradient(circle at 50% 130%,#FFF3E2,#ffffff00 75%),linear-gradient(#FFE0BD,var(--wood));box-shadow:inset 0 7px 0 #FFF0DC;display:flex;align-items:center;justify-content:center;gap:16px}
 .g-sleepy .sl-head::before,.g-sleepy .sl-head::after{content:"";position:absolute;bottom:0;width:22px;height:58%;border:4px solid #2F3A68;border-radius:11px 11px 0 0;background:linear-gradient(90deg,#FFE0BD,var(--wood) 60%,var(--wood2))}
 .g-sleepy .sl-head::before{left:-6px}
 .g-sleepy .sl-head::after{right:-6px}
-.g-sleepy .sl-moon{width:calc(var(--top)*.62);height:calc(var(--top)*.62);max-width:50px;max-height:50px}
+.g-sleepy .sl-moon{width:calc(var(--top)*.62);height:calc(var(--top)*.62);max-width:50px;max-height:50px;transform-origin:50% 60%}
 .g-sleepy .sl-moon>svg{width:100%;height:100%;display:block;fill:#C99A6E80;transition:fill .4s}
 .g-sleepy .sl-moon.is-on>svg{fill:#FFE27A;filter:drop-shadow(0 0 6px #FFF3B0)}
 .g-sleepy .sl-moon.is-on{animation:sl-moon 1.6s ease-in-out infinite alternate}
 @keyframes sl-moon{from{transform:rotate(-8deg)}to{transform:rotate(8deg) scale(1.06)}}
-.g-sleepy .sl-quilt{position:relative;box-sizing:content-box;width:calc(var(--n)*var(--cell));height:calc(var(--n)*var(--cell));border:10px solid var(--wood);border-radius:26px;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-auto-rows:1fr;background:#FFF8EE;background-clip:padding-box;box-shadow:0 0 0 4px #2F3A68,0 9px 0 var(--wood2),0 9px 0 4px #2F3A68}
+.g-sleepy .sl-quilt{position:relative;box-sizing:content-box;width:calc(var(--n)*var(--cell));height:calc(var(--n)*var(--cell));border:10px solid var(--wood);border-radius:26px;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-auto-rows:1fr;background:#FFF8EE;background-clip:padding-box;box-shadow:0 0 0 4px #2F3A68,0 9px 0 var(--wood2),0 9px 0 4px #2F3A68,0 22px 12px 2px #2F3A6830}
 .g-sleepy .sl-quilt::before{content:"";position:absolute;z-index:3;inset:-4px;border:4px solid #2F3A68;border-radius:19px;pointer-events:none}
 .g-sleepy .sl-cell{position:relative;background:radial-gradient(circle at 42% 34%,#ffffff8c,#ffffff00 62%),var(--p) center/46% 46%,var(--c);box-shadow:inset 0 -5px 0 -1px color-mix(in srgb,var(--d) 45%,transparent)}
 .g-sleepy .sl-seams{position:absolute;z-index:2;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -22,9 +27,11 @@
 .g-sleepy .sl-thin{stroke:#fff;stroke-width:3;stroke-dasharray:6 8;opacity:.85}
 .g-sleepy .sl-thick{stroke:#2F3A68;stroke-width:4.5}
 /* 空床 */
-.g-sleepy .sl-bed{position:absolute;inset:12%;transition:transform .3s cubic-bezier(.3,1.4,.5,1),opacity .3s;animation:sl-bob 2.4s ease-in-out infinite;animation-delay:var(--dl)}
+.g-sleepy .sl-bed{position:absolute;inset:9%;transition:transform .3s cubic-bezier(.3,1.4,.5,1),opacity .3s;animation:sl-bob 2.4s ease-in-out infinite;animation-delay:var(--dl)}
 .g-sleepy .sl-bed>*{width:100%;height:100%;font-size:calc(var(--cell)*.56);display:grid;place-items:center;filter:drop-shadow(0 3px 0 #2F3A6830)}
 @keyframes sl-bob{0%,100%{translate:0 0;scale:1}50%{translate:0 -4%;scale:1.03}}
+.g-sleepy .is-hot{background-color:#FFF3B0}
+.g-sleepy .is-hot>.sl-bed{transform:scale(1.14)}
 .g-sleepy .is-no>.sl-bed{transform:scale(0) rotate(-30deg);opacity:0;animation:none}
 .g-sleepy .is-cat>.sl-bed{inset:5%;animation:none}
 .g-sleepy .sl-paw{position:absolute;inset:0;display:grid;place-items:center;background:#ffffff66;animation:sl-paw .35s cubic-bezier(.3,1.6,.5,1)}
@@ -50,13 +57,15 @@
 .g-sleepy .sl-beam{position:absolute;z-index:3;left:calc(var(--x)*var(--cell) + 5px);top:calc(var(--y)*var(--cell) + 5px);width:calc(var(--bw)*var(--cell) - 10px);height:calc(var(--bh)*var(--cell) - 10px);border-radius:18px;border:6px solid #FFE27A;background:#FFF3B070;pointer-events:none;animation:sl-beam .9s ease-in-out both}
 @keyframes sl-beam{0%,100%{opacity:0}20%,60%{opacity:1}40%{opacity:.45}}
 /* 地毯上等著的小貓 */
-.g-sleepy .sl-rug{position:relative;flex:none;min-width:min(82%,420px);height:calc(var(--kit)*1.14);display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:0 22px calc(var(--kit)*.13)}
-.g-sleepy .sl-rug::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:46%;border:4px solid #2F3A68;border-radius:50%;background:radial-gradient(ellipse,#FFF7FB 0 38%,#FFC4DC 39% 62%,#FFE3EF 63% 78%,#F79BC0 79%);box-shadow:0 5px 0 #2F3A6838}
+.g-sleepy .sl-rug{position:relative;flex:none;min-width:min(64%,420px);max-width:100%;height:calc(var(--kit)*1.14);display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:0 22px calc(var(--kit)*.15)}
+.g-sleepy .sl-rug::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:max(46%,34px);border:4px solid #2F3A68;border-radius:99px;background:#FFC4DC;box-shadow:inset 0 0 0 5px #F79BC0,inset 0 0 0 9px #FFF0F6,0 5px 0 #2F3A6838}
 .g-sleepy.is-wide .sl-rug{min-width:0;width:calc(var(--kit)*1.4);height:auto;padding:0 6px calc(var(--kit)*.16);flex-direction:column;align-items:center}
 .g-sleepy.is-wide .sl-rug.is-many{width:calc(var(--kit)*2.3);flex-flow:row wrap}
 .g-sleepy.is-wide .sl-rug::before{height:calc(100% - var(--kit)*.38);border-radius:calc(var(--kit)*.6)}
-.g-sleepy .sl-kitten{flex:none;width:var(--kit);height:var(--kit);transform-origin:50% 100%;animation:sl-sit 1.8s ease-in-out infinite alternate;animation-delay:var(--dl)}
+.g-sleepy .sl-kitten{position:relative;flex:none;width:var(--kit);height:var(--kit);transform-origin:50% 100%;animation:sl-sit 1.8s ease-in-out infinite alternate;animation-delay:var(--dl)}
 .g-sleepy .sl-kitten>*{width:100%;height:100%;font-size:calc(var(--kit)*.8);display:grid;place-items:center;filter:drop-shadow(0 4px 0 #2F3A6826)}
+.g-sleepy .sl-kitten.is-held{z-index:20;scale:1.16;animation:none}
+.g-sleepy .is-held>*{filter:drop-shadow(0 14px 6px #2F3A6840)}
 @keyframes sl-sit{from{transform:rotate(-3deg)}to{transform:rotate(3deg) scale(1.02,.98)}}
 .g-sleepy .sl-walker{position:absolute;z-index:8;pointer-events:none;will-change:transform}
 .g-sleepy .sl-walker>*{width:100%;height:100%;display:grid;place-items:center}

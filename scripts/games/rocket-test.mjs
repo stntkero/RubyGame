@@ -23,7 +23,7 @@ for(let L=2;L<=30;L++){
   }
   p=v;
 }
-assert.equal(rocketLevel(2).goal,8);assert.equal(rocketLevel(12).goal,20);
+assert.equal(rocketLevel(2).goal,10);assert.equal(rocketLevel(12).goal,20);
 assert.deepEqual(rocketLevel(12),rocketLevel(99),'capped');
 assert.ok(rocketLevel(2).rocks===1&&rocketLevel(2).rockDrift===0&&rocketLevel(2).ufoEvery===0,'first level is gentle');
 

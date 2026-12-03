@@ -14,6 +14,6 @@
 @keyframes g-numball-near{25%{rotate:-9deg}75%{rotate:9deg}}
 .g-numball-dot{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}
 @container (min-aspect-ratio:5/4){
-  .g-numball .bb-hud{left:12px;translate:0 0;width:112px;height:100%;--d:34px;--hud:78px;flex-flow:row wrap;align-content:center;justify-content:center;gap:8px;padding:6px}
+  .g-numball .bb-hud{left:12px;translate:0 0;width:112px;height:100%;--d:min(42px,calc((100cqh - 124px)/(var(--n)*.5) - 8px));--hud:78px;flex-flow:row wrap;align-content:center;justify-content:center;gap:8px;padding:6px}
   .g-numball .bb-dot.goal{order:-1;margin:4px 12px 6px}
 }

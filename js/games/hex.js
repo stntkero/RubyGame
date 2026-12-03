@@ -5,26 +5,41 @@ const HEX_TINTS=[
   {k:'leaf',c:'#8ADD8B',l:'#C9F5C6',d:'#48A257'},{k:'drop',c:'#73C2FF',l:'#C4E6FF',d:'#3B87CC'},
   {k:'moon',c:'#BB93F7',l:'#E0CCFF',d:'#8158C9'},{k:'paw',c:'#FFAC66',l:'#FFD8B2',d:'#D97A31'}
 ];
-// cols：每一直排有幾格（隔壁排差一格才會剛好嵌在一起）；need：疊幾片就開花；goal：要開幾朵；
+// boards：可以用的蜂巢，每一直排有幾格（隔壁排差一格才會剛好嵌在一起）；直的手機會挑瘦高的；need：疊幾片就開花；goal：要開幾朵；
 // tall：一疊幾片；mix：一疊最多幾種顏色
 function hexLevel(L){
   if(L<3)return {boards:[[2,3,2]],colors:2,need:5,goal:3,tall:[2,3],mix:1};
   if(L<4)return {boards:[[2,3,2],[3,2,3]],colors:2,need:5,goal:3,tall:[2,4],mix:1};
   if(L<5)return {boards:[[3,4,3],[4,3,4]],colors:3,need:5,goal:3,tall:[2,4],mix:2};
-  if(L<6)return {boards:[[3,4,3],[2,3,2,3,2]],colors:3,need:6,goal:4,tall:[2,4],mix:2};
-  if(L<7)return {boards:[[2,3,4,3,2],[3,2,3,2,3]],colors:3,need:7,goal:4,tall:[3,4],mix:2};
-  if(L<8)return {boards:[[2,3,4,3,2],[3,4,3,4,3]],colors:4,need:7,goal:4,tall:[3,4],mix:2};
-  if(L<9)return {boards:[[3,4,3,4,3],[3,4,5,4,3]],colors:4,need:8,goal:4,tall:[3,5],mix:2};
-  if(L<10)return {boards:[[3,4,5,4,3],[4,3,4,3,4]],colors:4,need:8,goal:5,tall:[3,5],mix:3};
-  if(L<12)return {boards:[[3,4,5,4,3],[4,3,4,3,4]],colors:4,need:9,goal:5,tall:[3,5],mix:3};
-  return {boards:[[3,4,5,4,3],[4,3,4,3,4]],colors:5,need:10,goal:5,tall:[3,5],mix:3};
+  if(L<6)return {boards:[[3,4,3],[4,3,4],[2,3,2,3,2]],colors:3,need:6,goal:4,tall:[2,4],mix:2};
+  if(L<7)return {boards:[[4,5,4],[3,4,3,4],[2,3,4,3,2],[3,2,3,2,3]],colors:3,need:7,goal:4,tall:[3,4],mix:2};
+  if(L<8)return {boards:[[4,5,4],[4,3,4,3],[2,3,4,3,2],[3,4,3,4,3]],colors:4,need:7,goal:4,tall:[3,4],mix:2};
+  if(L<9)return {boards:[[4,5,4,5],[5,4,5,4],[3,4,3,4,3],[3,4,5,4,3]],colors:4,need:8,goal:4,tall:[3,5],mix:2};
+  if(L<10)return {boards:[[4,5,4,5],[5,4,5,4],[3,4,5,4,3],[4,3,4,3,4]],colors:4,need:8,goal:5,tall:[3,5],mix:3};
+  if(L<12)return {boards:[[4,5,4,5],[5,4,5,4],[3,4,5,4,3],[4,3,4,3,4]],colors:4,need:9,goal:5,tall:[3,5],mix:3};
+  return {boards:[[4,5,4,5],[5,4,5,4],[3,4,5,4,3],[4,3,4,3,4]],colors:5,need:10,goal:5,tall:[3,5],mix:3};
 }
+const HEX_FLAT=.82; // 從斜上方看，六角形壓扁一點
 // 每一格的位置（單位：六角形的半徑）和相鄰的格子
 function hexCells(cols){
   const cells=[],w=Math.sqrt(3);
   cols.forEach((n,x)=>{for(let y=0;y<n;y++)cells.push({x:(x-(cols.length-1)/2)*1.5,y:(y-(n-1)/2)*w,near:[]})});
   cells.forEach((a,i)=>cells.forEach((b,j)=>{if(i!==j&&Math.hypot(a.x-b.x,a.y-b.y)<w+.01)a.near.push(j)}));
   return cells;
+}
+// 這個蜂巢在 W×H 裡可以畫多大：R（格子半徑）從大往小試，第一個放得下的就是；ts：在托盤上縮小多少
+function hexFit(cols,goal,W,H){
+  const land=W>H*1.2,bw=(cols.length-1)*1.5+2.4,half=Math.max(...hexCells(cols).map(c=>c.y))*HEX_FLAT+.83;
+  let R=96,ts=1;
+  if(land){
+    const pc=goal>3?2:1,pot=Math.min((H-20)/Math.ceil(goal/pc)-12,130)/1.8,pw=(pot*1.16+6)*pc+14;
+    for(;R>18;R--){ts=Math.min(1,(H-34)/3/1.95/R);if(R*(half*2+.75)+8<=H&&pw+R*bw+R*ts*2+60<=W)break}
+    return {land,bw,half,pot,pw,R,ts};
+  }
+  // 上面多留一點給疊高的片
+  const ph=Math.min(H*.2,(W-30)/goal/1.1*1.8+18,210),top=ph+10;let th=0;
+  for(;R>18;R--){ts=Math.min(1,(W-52)/3/(R*1.96));th=R*ts*2.1+24;if(R*bw<=W&&top+R*(half*2+.65)+12+th+6<=H)break}
+  return {land,bw,half,pot:(ph-18)/1.8,ph,top,th,R,ts};
 }
 /* ---------- 規則（純函式）：board[i]＝由下往上的顏色，空格是 [] ---------- */
 const hexTop=p=>p[p.length-1];
@@ -97,6 +112,16 @@ function hexBest(board,cells,need,tray,only=-1){
   }
   return {pile:best.pile,cell:best.cell};
 }
+// 只點空格的小孩：托盤上哪一疊放這一格最好（-1＝托盤是空的）
+function hexFor(board,cells,need,tray,cell){
+  let best=-1,top=-Infinity;
+  tray.forEach((p,i)=>{
+    if(!p)return;
+    const r=hexPlay(board,cells,need,cell,p),v=r.cleared*400+hexWorth(r.board);
+    if(v>top){top=v;best=i}
+  });
+  return best;
+}
 // 發三疊：一半以上的機會用盤面上看得到的顏色，才容易配成
 function hexDeal(board,lv,rand=Math.random){
   const tops=board.filter(p=>p.length).map(hexTop),any=n=>Math.floor(rand()*n);
@@ -118,7 +143,6 @@ function hexWand(board){
   return best;
 }
 /* ---------- 美術 ---------- */
-const HEX_FLAT=.82; // 從斜上方看，六角形壓扁一點
 const HEX_MARKS={
   heart:'M0 7C-9 1-10-5-6-8c3-2 5 0 6 2 1-2 3-4 6-2 4 3 3 9-6 15z',
   star:'M0-10l3 6.500 7 .8-5.200 4.700 1.500 7L0 5.500-6.300 9l1.500-7L-10-2.700l7-.8z',
@@ -165,7 +189,9 @@ function hexPot(){
 const HEX_STICK='<svg viewBox="0 0 80 80" width="100%" height="100%"><g stroke="#2F3A68" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M34 46L14 72" stroke-width="13"/><path d="M34 46L14 72" stroke="#FF9EC0" stroke-width="6"/><path d="M46 6l8 15 17 2-12 12 3 17-16-8-15 8 3-17-13-12 17-2z" fill="#FFD75E"/></g><path d="M42 18l-4 7" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
 const HEX_SAY={bloom:'開花了！',wand:'小貓幫你變魔法！'};
 GAMES.hex=function(stage,L,done){
-  const lv=hexLevel(L),cols=pick(lv.boards,1)[0],cells=hexCells(cols),g=gen;
+  const lv=hexLevel(L),g=gen,sizes=lv.boards.map(b=>hexFit(b,lv.goal,stage.clientWidth-24,stage.clientHeight-22).R);
+  // 這支手機上格子夠大的蜂巢裡挑一個
+  const cols=pick(lv.boards.filter((_,i)=>sizes[i]>=Math.max(...sizes)*.92),1)[0],cells=hexCells(cols);
   const root=div('g-hex'),pots=div('hex-pots'),trayBox=div('hex-tray'),view=div('hex-view'),plate=document.createElement('canvas');
   plate.className='hex-plate';
   const tints=pick(HEX_TINTS,lv.colors),valid=()=>g===gen&&root.isConnected;
@@ -179,25 +205,20 @@ GAMES.hex=function(stage,L,done){
   let board=cells.map(()=>[]),R=0,ts=1,tiles=null,homes=[]; // R：格子半徑；ts：在托盤上縮小多少；homes：三疊在托盤上的位置
   const vis=cells.map(()=>[]),claimed=new Set(),flying=[],pops=[];
   const pos=cells.map(()=>[0,0]),bump=cells.map(()=>({s:0,v:0,x:0,vx:0}));
-  let tray=[null,null,null],held=null,picked=-1,hot=-1,cleared=0,combo=0,running=false,finished=false,ready=false;
+  let tray=[null,null,null],held=null,picked=-1,hot=-1,cleared=0,combo=0,running=false,finished=false,ready=false,dealing=false;
   const client=(x,y)=>{const r=root.getBoundingClientRect();return [r.left+x,r.top+y]};
   /* ---------- 版面 ---------- */
   function layout(){
     const W=root.clientWidth,H=root.clientHeight;if(!W||!H)return;
-    const land=W>H*1.2,bw=(cols.length-1)*1.5+2.4,half=Math.max(...cells.map(c=>c.y))*HEX_FLAT+.83;
-    // R 從大往小試，第一個放得下的就是；上面多留一點給疊高的片
-    let x,y;
+    const f=hexFit(cols,lv.goal,W,H),{land,bw,half,pot}=f;let x,y;({R,ts}=f);
     if(land){
-      const pc=lv.goal>3?2:1,pot=Math.min((H-20)/Math.ceil(lv.goal/pc)-12,130)/1.8,pw=(pot*1.16+6)*pc+14;
-      for(R=96;R>18;R--){ts=Math.min(1,(H-34)/3/1.95/R);if(R*(half*2+.75)+8<=H&&pw+R*bw+R*ts*2+60<=W)break}
+      const {pw}=f;
       const tw=R*ts*2+28,th=Math.min(H-4,R*ts*6+40),sp=(W-pw-tw-R*bw)/4;
       pots.style.cssText=`left:${sp}px;top:2px;width:${pw}px;height:${H-7}px;--pot:${pot}px`;
       trayBox.style.cssText=`left:${W-tw-sp}px;top:${(H-th)/2}px;width:${tw}px;height:${th}px;grid-template-rows:repeat(3,1fr)`;
       x=(pw+W-tw)/2;y=(H+R*.35)/2;
     }else{
-      const ph=Math.min(H*.2,(W-30)/lv.goal/1.1*1.8+18,210),pot=(ph-18)/1.8,top=ph+10;
-      let th;
-      for(R=96;R>18;R--){ts=Math.min(1,(W-52)/3/(R*1.96));th=R*ts*2.1+24;if(R*bw<=W&&top+R*(half*2+.65)+12+th+6<=H)break}
+      const {ph,top,th}=f;
       const tw=Math.min(W,Math.max(R*ts*6.2+48,lv.goal*pot*1.15+24)),free=H-top-th-6-R*(half*2+.65)-12;
       pots.style.cssText=`left:${(W-tw)/2}px;top:${free*.15}px;width:${tw}px;height:${ph}px;--pot:${pot}px`;
       trayBox.style.cssText=`left:${(W-tw)/2}px;top:${H-th-5-free*.15}px;width:${tw}px;height:${th}px;grid-template-columns:repeat(3,1fr)`;
@@ -378,7 +399,7 @@ GAMES.hex=function(stage,L,done){
       break;
     }
     running=false;combo=0;
-    if(cleared<lv.goal&&tray.every(p=>!p))deal();
+    if(cleared<lv.goal&&!dealing&&tray.every(p=>!p))deal();
   }
   function finale(){
     if(finished)return;finished=true;held=null;picked=-1;
@@ -393,10 +414,10 @@ GAMES.hex=function(stage,L,done){
   /* ---------- 發牌、放下 ---------- */
   function deal(){
     const list=hexDeal(board,lv);
-    ready=false;
+    ready=false;dealing=true;
     list.forEach((l,i)=>FX.after(i*110,()=>{
       const [x,y]=homes[i];tray[i]={list:l,x,y:y+R*.9,vx:0,vy:-R*7,lag:[],sc:.2,vs:0,drop:false};
-      sfx.note(i*2);if(i===2)ready=true;
+      sfx.note(i*2);if(i===2){ready=true;dealing=false}
     }));
   }
   function target(x,y){
@@ -410,7 +431,10 @@ GAMES.hex=function(stage,L,done){
     const far=Math.hypot(x-s[0],y-s[1])>R*1.6;
     if(far)sfx.whoosh();
     await tween(far?300:130,k=>{p.x=mix(s[0],x,k);p.y=mix(s[1],y,k)-(far?Math.sin(Math.PI*k)*R:0);p.sc=mix(s[2],1,k);p.list.forEach((_,q)=>{p.lag[q]*=1-k})},far?'inOut':'in');
-    tray[i]=null;vis[cell].push(...p.list);
+    tray[i]=null;
+    // 剛好過關了：跟大家一起啵掉
+    if(finished){FX.burst(client(x,y),{n:8,shape:'dot',colors:p.list.map(c=>tints[c].c)});sfx.bubble();return}
+    vis[cell].push(...p.list);
     board=board.slice();board[cell]=p.list.slice();claimed.delete(cell);
     bump[cell].v+=5;cells[cell].near.forEach(n=>{bump[n].v+=1.2});
     sfx.thud();buzz(22);
@@ -436,6 +460,11 @@ GAMES.hex=function(stage,L,done){
     }
     const c=cellAt(x,y);
     if(c>=0&&picked>=0&&free(c)){drop(picked,c);return}
+    // 還沒拿就點空格（普通難度）：最適合的那一疊自己跳過去
+    if(c>=0&&diff===1&&!held&&free(c)&&ready&&!running&&!claimed.size){
+      const i=hexFor(board,cells,lv.need,tray.map(p=>p&&!p.drop?p.list:null),c);
+      if(i>=0){sfx.pop();buzz(12);drop(i,c);return}
+    }
     if(c>=0){
       // 摸摸盤面也有反應：片片抖一抖
       bump[c].v+=3;bump[c].vx+=R*(Math.random()<.5?-3:3);

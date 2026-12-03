@@ -30,3 +30,4 @@
 @keyframes tiles-hooray{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8%) rotate(4deg)}}
 @keyframes tiles-dance{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 @keyframes tiles-alert{0%,100%{transform:none}25%{transform:translateY(-10px) rotate(-4deg)}55%{transform:translateY(-5px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.g-tiles *,.g-tiles *::before,.g-tiles *::after{animation:none!important}}

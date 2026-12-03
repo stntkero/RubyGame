@@ -10,7 +10,7 @@ assert.ok(GAMES.tower.lines.length>0);
 const rng=s=>()=>((s=s*16807%2147483647)/2147483647);
 
 // 關卡表
-assert.equal(towerLevel(2).n,5);assert.equal(towerLevel(12).n,12);assert.ok(towerLevel(2).guide);
+assert.equal(towerLevel(2).n,6);assert.equal(towerLevel(12).n,12);assert.ok(towerLevel(2).guide);
 let prev=null;
 for(let L=2;L<=20;L++){
   const v=towerLevel(L);
@@ -26,6 +26,12 @@ assert.ok(CAKES.length>=8);
 for(const k of CAKES)for(const c of [k.cap,k.sponge,k.fill,k.fruit])assert.match(c,/^#[0-9A-F]{6}$/i);
 assert.equal(towerMix('#000000','#ffffff',.5),'#808080');
 
+// 每一關的天空、桌布：顏色都寫對，連續四關不重複
+{
+  const S=vm.runInContext('TOWER_SCENES',ctx),N=vm.runInContext('TOWER_NIGHT',ctx);
+  assert.equal(new Set(S.map(s=>s.cloth)).size,4);assert.equal(new Set(S.map(s=>s.top)).size,4);
+  for(const s of [...S,N]){assert.equal(s.sky.length,2);assert.equal(s.hill.length,3);for(const c of [...s.sky.flat(),...s.hill])assert.match(c,/^#[0-9A-F]{6}$/i)}
+}
 // 擺動：-1～1、連續、每半趟都經過 0，而且停在完美範圍裡的時間夠小孩（和自動試玩）按得到
 for(let L=2;L<=14;L++){
   const v=towerLevel(L);let cross=0,last=towerSwing(v,0),inside=0,best=0;

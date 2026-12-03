@@ -8,7 +8,7 @@
 .g-sea .sea-row{flex:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;max-width:calc(var(--per)*(var(--slot) + 8px))}
 .g-sea .sea-slot{position:relative;flex:none;width:var(--slot);height:var(--slot);border-radius:50%;border:4px solid #2F3A68;background:radial-gradient(circle at 34% 26%,#fff 0 12%,#E9FBFF 40%,#B9ECF7 78%,#D9F8FF);box-shadow:inset 0 -5px 0 #8AD6EA90,0 4px 0 #2F3A6840}
 .g-sea .sea-slot::after{content:"";position:absolute;left:17%;top:11%;width:24%;height:13%;border-radius:50%;background:#fff;rotate:-32deg}
-.g-sea .sea-shape{position:absolute;inset:12%;display:grid;place-items:center;filter:brightness(0) opacity(.36)}
+.g-sea .sea-shape{position:absolute;inset:12%;display:grid;place-items:center;filter:grayscale(1) brightness(.5) sepia(1) hue-rotate(172deg) saturate(2.4) opacity(.62)}
 .g-sea .sea-shape.is-long{inset:6%;rotate:-18deg}
 .g-sea .sea-shape>*{width:100%;height:100%;font-size:calc(var(--slot)*.55);display:grid;place-items:center}
 .g-sea .sea-slot.is-in{background:radial-gradient(circle at 34% 26%,#fff 0 12%,#FFFBE5 40%,#FFE58F 80%,#FFF3B8)}
@@ -30,6 +30,8 @@
 .g-sea .is-part>.sea-pit::after{box-shadow:inset 0 0 0 3px #2F3A68,inset 0 0 0 7px #FFD35C;animation:sea-glow .9s ease-in-out infinite alternate}
 @keyframes sea-glow{from{opacity:.55}}
 .g-sea .is-home>.sea-pit{background:radial-gradient(circle at 50% 55%,#FFF7D0 0 30%,#F7E6B4)}
+.g-sea .sea-left{position:absolute;inset:26%;display:grid;place-items:center;font-size:calc(var(--cell)*.4);opacity:.8;animation:sea-show .5s .3s cubic-bezier(.3,1.5,.5,1) backwards}
+.g-sea .sea-left>*{width:100%;height:100%}
 /* 海浪蓋子 */
 .g-sea .sea-cover{position:absolute;inset:0;border-radius:24%;overflow:hidden;background:linear-gradient(var(--a),var(--b) 55%);border:3px solid #2F3A68;box-shadow:0 4px 0 var(--d),0 4px 0 1px #2F3A68;animation:sea-float 2.6s ease-in-out infinite;animation-delay:var(--dl)}
 .g-sea .sea-cover::after{content:"";position:absolute;left:12%;top:10%;width:30%;height:15%;border-radius:99px;background:#ffffffd0;rotate:-14deg}
@@ -37,9 +39,9 @@
 .g-sea .sea-wave{position:absolute;left:0;right:0;bottom:-1px;height:56%;overflow:hidden}
 .g-sea .sea-wave::before{content:"";position:absolute;inset:0 -200% 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 18Q25 -6 50 14T100 18V60H0Z' fill='%23fff' opacity='.75'/%3E%3Cpath d='M0 26Q25 2 50 22T100 26V60H0Z' fill='%23fff' opacity='.28'/%3E%3C/svg%3E") 0 0/33.334% 100%;animation:sea-flow 4.5s linear infinite;animation-delay:calc(var(--dl)*-1.7)}
 .g-sea .sea-wave.is-front{height:38%}
-.g-sea .sea-wave.is-front::before{background:var(--c);-webkit-mask:var(--m) 0 0/33.334% 100%;mask:var(--m) 0 0/33.334% 100%;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 22Q25 -8 50 16T100 22V60H0Z'/%3E%3C/svg%3E");animation:sea-flow 3.2s linear infinite reverse}
-/* 格子多的時候少一些動畫，手機才順 */
-.g-sea.is-many .sea-wave.is-front::before,.g-sea.is-many .sea-cell:not(.is-peek)>.sea-cover{animation:none}
+.g-sea .sea-wave.is-front::before{background:var(--front) 0 0/33.334% 100%;animation:sea-flow 3.2s linear infinite reverse}
+/* 格子多的時候少一些動畫，手機才順：浪不流動，每三格才有一格輕輕浮 */
+.g-sea.is-many .sea-wave::before,.g-sea.is-many .sea-cell:not(.is-peek):not(:nth-child(3n))>.sea-cover{animation:none}
 @keyframes sea-flow{to{transform:translateX(-33.334%)}}
 .g-sea .is-peek>.sea-cover{animation:sea-peek .7s ease-in-out infinite;box-shadow:0 4px 0 var(--d),0 4px 0 1px #2F3A68,0 0 0 5px #FFE38A}
 @keyframes sea-peek{0%,100%{transform:rotate(-4deg) scale(1.02)}50%{transform:rotate(4deg) translateY(-5%) scale(1.04)}}
@@ -64,6 +66,7 @@
 .g-sea [data-d="2"]:has(.sea-dots)>.sea-pit{background:linear-gradient(#FFF6C9,#FFE08A)}
 .g-sea [data-d="3"]:has(.sea-dots)>.sea-pit{background:linear-gradient(#D6F2FF,#A9DBF6)}
 /* 活過來的動物 */
-.g-sea .sea-alive{position:absolute;z-index:8;display:grid;place-items:center;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 4px #2F3A6840)}
+.g-sea .sea-alive{position:absolute;z-index:8;display:grid;place-items:center;pointer-events:none;will-change:transform}
+.g-sea .sea-swim>*{filter:drop-shadow(0 6px 3px #2F3A6840)}
 .g-sea .sea-swim{display:grid;place-items:center;animation:sea-swim .32s ease-in-out infinite alternate}
 @keyframes sea-swim{from{transform:rotate(-7deg) scale(1.02,.98)}to{transform:rotate(7deg) scale(.98,1.02)}}

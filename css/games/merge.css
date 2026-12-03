@@ -17,7 +17,7 @@
 .g-merge-orb>.art{width:100cqw;height:100cqw;font-size:100cqw}
 .g-merge-orb>.emoji{font-size:66cqw;width:auto;height:auto}
 @container (min-aspect-ratio:5/4){
-  .g-merge .bb-hud{left:12px;top:0;translate:0 0;width:112px;height:100%;--d:34px;--hud:78px;border-radius:26px;flex-flow:row wrap;align-content:center;justify-content:center;gap:8px;padding:6px}
+  .g-merge .bb-hud{left:12px;top:0;translate:0 0;width:112px;height:100%;--d:min(42px,calc((100cqh - 124px)/(var(--n)*.5) - 8px));--hud:78px;border-radius:26px;flex-flow:row wrap;align-content:center;justify-content:center;gap:8px;padding:6px}
   .g-merge .bb-dot.goal{order:-1;margin:4px 12px 6px}
   .g-merge .bb-dot+.bb-dot::before{display:none}
 }

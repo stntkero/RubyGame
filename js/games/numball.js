@@ -64,12 +64,13 @@ GAMES.numball = function(stage,L,done){
     back(v){
       skin.v=v;
       const {c,h,t}=v,tank=box(v);
-      c.drawImage(v.cache('tank'+friends.map(id=>FX.sprite(id).ready),v.w,h,x=>tankBack(x,tank)),0,0,v.w,h);
+      v.blit(v.cache('tank'+friends.map(id=>FX.sprite(id).ready),v.w,h,x=>tankBack(x,tank)),0,0);
       // 光線、小泡泡、水草、小魚：一直輕輕動
-      c.save();glass(c,tank,0);c.clip();
+      c.save();c.beginPath();c.rect(tank.x,tank.y,tank.w,tank.h);c.clip();
+      const inX=x=>clamp(x,tank.x+tank.r*.6,tank.x+tank.w-tank.r*.6);
       for(let i=0;i<3;i++){
         const bx=tank.x+tank.w*(.18+.3*i),sway=Math.sin(t*.6+i*2)*16;
-        c.fillStyle='#ffffff1c';c.beginPath();c.moveTo(bx,tank.y);c.lineTo(bx+34,tank.y);c.lineTo(bx+78+sway,tank.y+tank.h);c.lineTo(bx-44+sway,tank.y+tank.h);c.fill();
+        c.fillStyle='#ffffff1c';c.beginPath();c.moveTo(bx,tank.y);c.lineTo(bx+34,tank.y);c.lineTo(inX(bx+78+sway),tank.y+tank.h);c.lineTo(inX(bx-44+sway),tank.y+tank.h);c.fill();
       }
       for(let i=0;i<11;i++){
         const k=(t*(.05+i%4*.018)+i*.137)%1,r=2+i%4*1.6;
@@ -77,12 +78,12 @@ GAMES.numball = function(stage,L,done){
       }
       weeds(c,tank,t);
       const fz=clamp(tank.w*.11,30,64),fk=(t*.045)%1,go=fk<.5?fk*2:2-fk*2;
-      c.save();c.globalAlpha=.55;c.translate(tank.x+tank.w*(.12+.76*go),tank.y+tank.h*(.42+.05*Math.sin(t)));c.scale(fk<.5?1:-1,1);FX.draw(c,'fish',0,0,fz);c.restore();
+      c.save();c.globalAlpha=.55;c.translate(tank.x+tank.w*(.12+.76*go),tank.y+tank.h*(.42+.05*Math.sin(t)));c.scale(fk<.5?1:-1,1);v.pic('fish',0,0,fz);c.restore();
       c.restore();
     },
     front(v){
       const tank=box(v);
-      v.c.drawImage(v.cache('glass',v.w,v.h,x=>tankFront(x,tank)),0,0,v.w,v.h);
+      v.blit(v.cache('glass',v.w,v.h,x=>tankFront(x,tank)),0,0);
     },
     // 小鯨魚頂著泡泡，會轉頭、會跟著手游
     holder(v,y,body){
@@ -91,10 +92,10 @@ GAMES.numball = function(stage,L,done){
       if(Math.abs(v.vx)>60)face=v.vx<0?1:-1;
       turn+=(face-turn)*.25;
       const cx=clamp(bx,tank.x+R*.42,tank.x+tank.w-R*.42),cy=edge+R*.35+bob+v.squash*8;
-      c.save();glass(c,tank,0);c.clip();
+      c.save();c.beginPath();c.rect(tank.x,tank.y,tank.w,tank.h);c.clip();
       c.translate(cx,cy);c.rotate(clamp(v.vx*.0006,-.2,.2)+hop*.13);
       c.scale((turn<0?-1:1)*Math.max(.5,Math.abs(turn))*(1+v.squash*.12-hop*.06),1-v.squash*.14+hop*.08);
-      FX.draw(c,'whale',R*.04,0,R);c.restore();
+      v.pic('whale',R*.04,0,R);c.restore();
       if(y===null)return;
       const k=FX.ease.back(v.heldK),sx=(cx-v.x+turn*R*.43)/v.s,sy=-((cy-(v.y+w.H*v.s))-R*.02)/v.s,l=v.held,r=w.radii[l];
       const nr=Math.min(w.radii[v.next],R*.17/v.s),pr=nr+(r-nr)*k;

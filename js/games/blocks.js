@@ -10,10 +10,10 @@ const BLOCKS_SHAPES=[
 /* ---------- 關卡表 ---------- */
 // n：盤子幾格；goal：消幾排；tray：一次幾塊；pool：用幾種形狀；help：發到「能馬上消一排」的機會；ready：一開始差一點就滿的排數；gap：那些排缺幾格
 function blocksLevel(L){
-  if(L<3)return {n:4,goal:4,tray:1,pool:5,help:1,ready:2,gap:1};
-  if(L<4)return {n:4,goal:4,tray:2,pool:5,help:.95,ready:2,gap:2};
-  if(L<5)return {n:5,goal:5,tray:2,pool:5,help:.9,ready:3,gap:2};
-  if(L<6)return {n:5,goal:5,tray:3,pool:5,help:.85,ready:3,gap:2};
+  if(L<3)return {n:4,goal:5,tray:1,pool:5,help:1,ready:2,gap:1};
+  if(L<4)return {n:4,goal:5,tray:2,pool:5,help:.95,ready:2,gap:2};
+  if(L<5)return {n:5,goal:6,tray:2,pool:5,help:.9,ready:3,gap:2};
+  if(L<6)return {n:5,goal:6,tray:3,pool:5,help:.85,ready:3,gap:2};
   if(L<7)return {n:5,goal:6,tray:3,pool:6,help:.8,ready:3,gap:3};
   if(L<8)return {n:6,goal:6,tray:3,pool:10,help:.72,ready:3,gap:3};
   if(L<9)return {n:6,goal:6,tray:3,pool:10,help:.64,ready:3,gap:3};
@@ -187,7 +187,7 @@ GAMES.blocks=function(stage,L,done){
       const mid=ox+S+gap+cw/2,pw=bed(cw);
       bx=ox;by=(H-S)/2-6;ty=ph+24;tx=mid-tw/2;px(pot,mid-pw/2,8,pw,ph);
     }else{
-      ph=Math.max(74,Math.min(128,H*.155));th=Math.max(100,Math.min(210,H*(lv.tray>1?.215:.25)));
+      ph=Math.max(66,Math.min(128,H*.155,(W-20)/lv.goal+36));th=Math.max(100,Math.min(230,H*(lv.tray>1?.235:.25),lv.tray>1?(W-20)/lv.tray*1.3:190));
       S=Math.min(W-20,H-ph-th-46,720);
       const spare=Math.max(0,H-ph-S-th-46),top=4+spare*.25,pw=bed(W-20);
       bx=(W-S)/2;by=top+ph+8;tw=Math.min(W-20,lv.tray>1?Math.max(S,360):th*1.7);tx=(W-tw)/2;ty=by+S+14+spare*.3;
@@ -197,9 +197,9 @@ GAMES.blocks=function(stage,L,done){
     px(box,bx,by,S,S);px(layer,pad,pad,S-pad*2,S-pad*2);px(floor,pad,pad,S-pad*2,S-pad*2);px(trayEl,tx,ty,tw,th);
     root.style.setProperty('--u',cell+'px');
     const sw=tw/lv.tray,long=Math.max(...BLOCKS_SHAPES.slice(0,lv.pool).flat(2))+1;
-    fitW=sw-22;fitH=th-24;trayScale=Math.min(.8,fitW/(long*cell),fitH/(long*cell));
+    fitW=sw-24;fitH=th-47;trayScale=Math.min(.8,fitW/(long*cell),fitH/(long*cell));
     homes=slots.map((_,i)=>[tx+sw*(i+.5),ty+th/2-3]);
-    tray.forEach(p=>{if(p){p.size();p.x=homes[p.i][0];p.y=homes[p.i][1]}});
+    tray.forEach(p=>{if(p){p.size();p.x=homes[p.i][0];p.y=homes[p.i][1];p.still=false}});
   }
   const client=(x,y)=>{const r=root.getBoundingClientRect();return [r.left+x,r.top+y]};
   const tileAt=i=>client(bx+pad+(i%n+.5)*cell,by+pad+(Math.floor(i/n)+.5)*cell);
@@ -230,9 +230,14 @@ GAMES.blocks=function(stage,L,done){
       if(!p||p.state==='drop')continue;
       if((p.wait-=dt)>0)continue;
       const up=p===held,[hx,hy]=up?held.at:homes[p.i],k=1-Math.exp(-dt*(up?26:13));
-      const dx=hx-p.x;
+      const dx=hx-p.x,to=up&&held.moved?1.04:up?p.rest*1.18:p.rest;
+      if(Math.abs(dx)+Math.abs(hy-p.y)<.2&&Math.abs(p.rot)<.05&&Math.abs(to-p.s)+Math.abs(p.vs)<.003){
+        if(p.still)continue;
+        p.still=true;p.x=hx;p.y=hy;p.rot=0;p.s=to;p.vs=0;draw(p);continue;
+      }
+      p.still=false;
       p.x+=dx*k;p.y+=(hy-p.y)*k;p.rot+=((up?Math.max(-9,Math.min(9,dx*.16)):0)-p.rot)*k;
-      spring(p,up&&held.moved?1.04:up?p.rest*1.18:p.rest,dt);
+      spring(p,to,dt);
       draw(p);
     }
   }
@@ -377,7 +382,10 @@ GAMES.blocks=function(stage,L,done){
   function finish(){
     if(finished)return;finished=true;
     root.classList.add('is-won');sfx.fanfare();buzz(40);
-    gems.forEach((e,i)=>{if(e)FX.after((i%n+Math.floor(i/n))*45,()=>{FX.squash(e,420)})});
+    tiles.forEach((e,i)=>FX.after((i%n+Math.floor(i/n))*45,()=>{FX.pop(e,1.12,320);if(gems[i])FX.squash(gems[i],420)}));
+    // 盤子裡長出三朵大花
+    const bed=div('bk-finale');bed.innerHTML=[1,0,2].map(k=>art(kinds[k])).join('');box.append(bed);
+    FX.after(320,()=>FX.burst(box,{n:18,shape:'heart',colors:['#FF8FBC','#FFD3E4','#FFF0B5'],speed:300,size:8}));
     flowers.forEach((f,i)=>FX.after(i*90,()=>FX.burst(f,{n:7,shape:'heart',colors:['#FF8FBC','#FFD3E4','#FFE38A'],speed:210,size:6})));
     FX.burst(box,{n:30,shape:'rect',speed:430,size:8,up:200,g:560,life:1.2});
     FX.after(1150,done);
@@ -394,15 +402,20 @@ GAMES.blocks=function(stage,L,done){
   }
   root.addEventListener('pointerdown',e=>{
     e.preventDefault();
-    if(!valid()||!cell||held)return;
+    if(!valid()||!cell)return;
     const [x,y]=local(e),i=slotAt(x,y),p=i>=0&&tray[i];
+    if(held){
+      // 第一根手指其實已經不見了（系統吃掉放開事件），或只是握手機的拇指一直壓著：放回去，讓新的手指玩
+      if(e.isPrimary||p&&p!==held&&!held.moved&&performance.now()-held.t0>350)up({type:'pointercancel',pointerId:held.id});
+      else{sfx.drip();FX.ring([e.clientX,e.clientY],{color:'#fff',r:36,w:5,life:.35});return}
+    }
     if(!p||finished||flying||sweeping||won()||p.state!=='tray'){
       rubbed=-1;rub(x,y);
       const f=e.target.closest?.('.bk-spot');if(f){FX.wobble(f,8);sfx.note(Math.random()*7|0);FX.burst(f,{n:4,shape:'dot',colors:['#8ADD8B','#C9F5C6'],speed:110,size:4})}
       return;
     }
     try{root.setPointerCapture(e.pointerId)}catch(_){}
-    held=p;held.id=e.pointerId;held.x0=x;held.y0=y;held.moved=false;held.at=[homes[i][0],homes[i][1]-8];
+    held=p;held.id=e.pointerId;held.x0=x;held.y0=y;held.t0=performance.now();held.moved=false;held.at=[homes[i][0],homes[i][1]-8];
     p.el.classList.add('is-held');sfx.pop();buzz(12);p.vs+=2.5;
     // 普通難度：拿起來就亮出放得最好的位置
     const m=diff===1&&blocksBest(board,n,tray.map(q=>q&&q.cells),i);
@@ -419,9 +432,9 @@ GAMES.blocks=function(stage,L,done){
   const up=e=>{
     if(!held||e.pointerId!==held.id)return;
     const p=held,t=target;held=null;show(p,null);p.el.classList.remove('is-held');tiles.forEach(e=>e.classList.remove('is-call'));
-    const tap=Math.hypot(...local(e).map((v,k)=>v-(k?p.y0:p.x0)))<28;
+    const tap=e.type==='pointerup'&&Math.hypot(...local(e).map((v,k)=>v-(k?p.y0:p.x0)))<28;
     if(e.type==='pointerup'&&!tap&&t){drop(p,t,false);return}
-    if(e.type==='pointerup'&&tap){
+    if(tap){
       // 點一下（手滑一點點也算）：自己跳到最好的位置
       const m=blocksBest(board,n,tray.map(q=>q&&q.cells),p.i);
       if(m){drop(p,m,true);return}

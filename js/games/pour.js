@@ -143,9 +143,9 @@ function pourTilt(poly,area){
 function pourGrid(n,W,H){
   let best=null;
   for(let rows=1;rows<=3;rows++){
-    const cols=Math.ceil(n/rows),cell=Math.min(W/cols,210),rowH=H/rows;
+    const cols=Math.ceil(n/rows),cell=Math.min(W/cols,270),rowH=H/rows;
     const lift=Math.max(14,Math.min(26,rowH*.11)),room=rowH-lift-20;
-    let w=Math.min(cell*.86,170),h=Math.min(room,w*(W>H*1.3||cols>3?2.3:1.95));
+    let w=Math.min(cell*.86,220),h=Math.min(room,w*(W>H*1.3||cols>3?2.3:rows===1?2.1:1.95));
     if(h<w*1.45)w=h/1.45;
     if(!best||w*h>best.w*best.h*1.02)best={rows,cell,w,h,lift,rowH:Math.min(rowH,h+lift+20+h*.22)};
   }
@@ -257,6 +257,7 @@ GAMES.pour=function(stage,L,done){
     if(land){sh=H-2;aw=clamp(sh*.1,20,40);pet=Math.min((sh-aw*.6)/rows-26,W*.26/cols-8,150);sw=Math.max(cols*(pet+14)+10,W*.15)}
     else{sw=Math.min(W,720);aw=clamp(H*.052,22,44);pet=Math.min((sw-12)/cols-6,H*(m<3?.3:m<4?.22:.165),200);sh=aw*.72+pet+clamp(pet*.3,24,44)+6}
     stand.style.cssText=`left:${land?0:(W-sw)/2}px;top:0;width:${sw}px;height:${sh}px;--pet:${pet}px;--aw:${aw}px;--cols:${cols}`;
+    guests.classList.toggle('pair',cols===2&&m%2===1);
     const X=land?sw+12:0,Y=land?0:sh+6,gw=W-X,gh=H-Y;
     grid=pourGrid(views.length,gw,gh);
     if(!geo||geo.w!==grid.w||geo.h!==grid.h){
@@ -506,7 +507,9 @@ GAMES.pour=function(stage,L,done){
   function finale(){
     finished=true;sfx.chime(5);
     guestEls.forEach((el,i)=>FX.after(i*110,()=>{FX.pop(el.pet,1.25,360);sfx.note(4+i);FX.burst(el.pet,{n:8,shape:'star',speed:230})}));
-    FX.after(1000,done);
+    // 剩下的空杯也一起乾杯
+    views.forEach((v,i)=>{if(!v.gone)FX.after(i*90,()=>{v.vy-=260;v.va+=i%2?4:-4;clink(1+i%3*.12);FX.burst(client(v.hx,v.hy-geo.h*.4),{n:7,shape:'dot',colors:['#fff','#CFE9FB','#FFE27A','#FFB8CF'],speed:200,size:5})})});
+    FX.after(1050,done);
   }
   // 沒路走了：小貓端一個空杯子來
   function checkStuck(){
@@ -531,12 +534,16 @@ GAMES.pour=function(stage,L,done){
     if(v.busy){v.pv+=1;sfx.drip();return}
     if(sel>=0&&sel!==i){
       if(!views[sel].busy&&pourCount(tubes,sel,i,cap)){pourInto(sel,i);return}
+      // 不能倒：改成拿起這一杯（小孩多半是想換一杯）
       refuse(v);
-    }else if(sel<0){
-      if(!tubes[i].length){rattle(v);return}
-      select(i);hold.set(e.pointerId,{i,fresh:true,x:e.clientX,y:e.clientY});return;
+      if(!tubes[i].length||views[sel].drag)return;
+      select(i);
+      hold.set(e.pointerId,{i,fresh:true,x:e.clientX,y:e.clientY});return;
     }
-    if(tubes[i].length)hold.set(e.pointerId,{i,fresh:sel!==i,x:e.clientX,y:e.clientY});
+    if(!tubes[i].length){rattle(v);return}
+    const fresh=sel<0;
+    if(fresh)select(i);
+    hold.set(e.pointerId,{i,fresh,x:e.clientX,y:e.clientY});
   }
   root.addEventListener('pointerdown',e=>{
     e.preventDefault();

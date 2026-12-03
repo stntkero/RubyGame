@@ -84,7 +84,7 @@ export async function launch({width = 375, height = 667, dark = false, reduced =
       for (let i = 0; i < 100; i++) { await sleep(100); try { if (await page.eval("document.readyState==='complete'&&typeof startGame==='function'")) break; } catch { /* loading */ } }
       await sleep(300);
     },
-    touch: (type, pts) => send('Input.dispatchTouchEvent', {type, touchPoints: pts.map(([x, y]) => ({x: Math.round(x), y: Math.round(y)}))}),
+    touch: (type, pts) => send('Input.dispatchTouchEvent', {type, touchPoints: pts.map(([x, y], i) => ({x: Math.round(x), y: Math.round(y), id: i + 1}))}),
     async tap(x, y) { await page.touch('touchStart', [[x, y]]); await sleep(40); await page.touch('touchEnd', []); await sleep(40); },
     // 沿著點拖曳，每段 step 毫秒
     async drag(pts, {seg = 160, hold = 60} = {}) {

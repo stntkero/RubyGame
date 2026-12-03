@@ -119,24 +119,27 @@ let popTheme=Math.floor(Math.random()*POP_THEMES.length);
 const POP_SAY={big:'哇！好大一串！',mix:'換換位置！'};
 
 GAMES.pop=function(stage,L,done){
-  const base=popLevel(L),wide=stage.clientWidth>stage.clientHeight*1.15,lv=wide?{...base,w:base.h,h:base.w}:base,{w,h}=lv;
+  const lv=popLevel(L),isWide=()=>stage.clientWidth>stage.clientHeight*1.15;
+  let wide=isWide();if(wide)[lv.w,lv.h]=[lv.h,lv.w];
+  let {w,h}=lv;
   const theme=POP_THEMES[popTheme=(popTheme+1)%POP_THEMES.length],colors=pick([0,1,2,3,4,5],lv.kinds);
   const want=Array(6).fill(0);colors.slice(0,lv.jars).forEach(c=>{want[c]=lv.each});
   const root=div('g-pop'),shelf=div('pp-shelf'),box=div('pp-board'),field=div('pp-field');
-  root.style.cssText=`--f:${theme.f};--fl:${theme.l};--fd:${theme.d};--a:${theme.a};--b:${theme.b};--w:${w};--h:${h};--jars:${lv.jars}`;
+  root.style.cssText=`--f:${theme.f};--fl:${theme.l};--fd:${theme.d};--a:${theme.a};--b:${theme.b};--jars:${lv.jars}`;
   const jars=colors.slice(0,lv.jars).map(c=>{
     const e=div('pp-jar'),k=POP_KINDS[c];
     e.style.cssText=`--c:${k.c};--l:${k.l}`;
     e.innerHTML=`${POP_LID}<div class="pp-glass"><i class="pp-juice"></i><div class="pp-want${c===5?' is-wide':''}">${art(k.id)}</div></div><b class="pp-num">${lv.each}</b>`;
     if(ASSETS[k.id].img)e.querySelector('.pp-juice').style.backgroundImage=`url(${ASSETS[k.id].img})`;
     shelf.append(e);
-    return {c,e,left:lv.each,num:e.querySelector('.pp-num')};
+    return {c,e,left:lv.each,got:0,num:e.querySelector('.pp-num')};
   });
-  for(let i=0;i<w*h;i++){const t=div('pp-tile');if((i%w+Math.floor(i/w))%2)t.classList.add('is-odd');field.append(t)}
+  const tiles=Array.from({length:w*h},()=>{const t=div('pp-tile');field.append(t);return t});
+  const checker=()=>{root.style.setProperty('--w',w);tiles.forEach((t,i)=>t.classList.toggle('is-odd',(i%w+Math.floor(i/w))%2>0))};checker();
   const layer=div('pp-layer');field.append(layer);box.append(field);root.append(shelf,box);
   const g=gen,valid=()=>g===gen&&root.isConnected;
   const grid=Array(w*h).fill(null);   // 每格的糖果 {v,el,img,i,x,y,vy,wait,q,vq,pop}
-  let cell=0,popping=0,mixing=false,finished=false,saidAt=-9e9,rubbed=null,combo=0,comboAt=0,plan=-1,landAt=0;
+  let cell=0,popping=0,mixing=false,finished=false,saidAt=-9e9,rubbed=null,combo=0,comboAt=0,plan=-1,landAt=0,dingAt=0,turned=false;
 
   /* ---------- 糖果 ---------- */
   function candy(v,i,y){
@@ -156,8 +159,8 @@ GAMES.pop=function(stage,L,done){
   function draw(c){
     const hide=c.y<-.95;
     if(hide!==c.hide){c.hide=hide;c.el.style.visibility=hide?'hidden':''}
-    c.el.style.transform=`translate(${c.x*cell}px,${c.y*cell}px)`;
-    c.img.style.transform=c.q?`scale(${1+c.q},${1-c.q})`:'';
+    // 移動和壓扁寫在同一層，圖不用重畫
+    c.el.style.transform=`translate(${c.x*cell}px,${c.y*cell}px)`+(c.q?` scale(${1+c.q},${1-c.q})`:'');
   }
   // 掉落、回彈、壓扁
   function frame(dt){
@@ -189,10 +192,12 @@ GAMES.pop=function(stage,L,done){
   const px=(el,x,y,a,b)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.width=a+'px';el.style.height=b+'px'};
   function layout(){
     const W=root.clientWidth,H=root.clientHeight;if(!W||!H)return;
+    turned=isWide()!==wide;
     const pad=10;let sw,sh;
     if(W>H*1.15){
-      sw=Math.min(W*.3,260);cell=Math.min((H-36-pad*2)/h,(W-sw-50-pad*2)/w,120);
-      const bw=w*cell+pad*2,bh=h*cell+pad*2;sh=Math.min(H-24,Math.min(150,(sw-20)/lv.jars)*1.4);
+      // 橫的：罐子直直排一排
+      sw=Math.min(W*.2,150);cell=Math.min((H-36-pad*2)/h,(W-sw-50-pad*2)/w,120);
+      const bw=w*cell+pad*2,bh=h*cell+pad*2;sh=Math.min(H-24,lv.jars>1?bh-4:sw*1.4);
       const ox=(W-sw-18-bw)/2;px(shelf,ox,(H-sh)/2-4,sw,sh);px(box,ox+sw+18,(H-bh)/2-6,bw,bh);
     }else{
       sh=Math.max(78,Math.min(140,H*.165));sw=Math.min(W-20,520);
@@ -200,8 +205,19 @@ GAMES.pop=function(stage,L,done){
       const bw=w*cell+pad*2,bh=h*cell+pad*2,spare=Math.max(0,H-sh-bh-44),top=8+spare*.3;
       px(shelf,(W-sw)/2,top,sw,sh);px(box,(W-bw)/2,top+sh+12+spare*.15,bw,bh);
     }
+    // 數字牌跟著罐子大小，不要蓋住糖果
+    const side=W>H*1.15,jw=side?sw:Math.min(150,(sw-(lv.jars-1)*14)/lv.jars),jh=side?(sh-(lv.jars-1)*10)/lv.jars:sh;
+    root.classList.toggle('is-side',side);root.classList.toggle('is-tight',jw<125);root.style.setProperty('--nb',Math.max(28,Math.min(40,jw*.31,jh*.44))+'px');
     field.style.inset=pad+'px';root.style.setProperty('--u',cell+'px');
     grid.forEach(c=>c&&draw(c));
+  }
+  // 手機轉了方向：格盤躺下來（橫的變直的），誰跟誰黏在一起都不變
+  function flip(){
+    wide=!wide;turned=false;
+    const old=grid.slice(),w0=w;
+    [w,h]=[h,w];lv.w=w;lv.h=h;
+    old.forEach((c,i)=>{put(c,Math.floor(i/w0)+i%w0*w);c.wait=0;c.vy=0});
+    checker();layout();plan=-1;sfx.whoosh();
   }
   const client=(x,y)=>{const r=field.getBoundingClientRect();return [r.left+x*cell,r.top+y*cell]};
   const middle=c=>client(c.x+.5,c.y+.5);
@@ -211,11 +227,12 @@ GAMES.pop=function(stage,L,done){
   function count(c,from){
     const jar=jars.find(j=>j.c===c);if(!jar||jar.left<=0)return;
     jar.left--;want[c]=jar.left;
-    const n=lv.each-jar.left;
     FX.fly(art(POP_KINDS[c].id),from,jar.e.querySelector('.pp-want'),{size:cell*.8,arc:50+Math.random()*50,ms:480+Math.random()*120,spin:(Math.random()-.5)*300,toScale:.6,then(){
-      jar.num.textContent=Math.min(+jar.num.textContent,lv.each-n);
+      // 照飛到的順序數（先出發的不一定先到）
+      const n=++jar.got;jar.num.textContent=lv.each-n;
       jar.e.style.setProperty('--fill',n/lv.each);
-      FX.pop(jar.e,1.07,180);FX.ring(jar.e,{color:POP_KINDS[c].l,r:38,w:5,life:.3});sfx.coin();
+      // 一大串一起飛到：叮叮聲只響幾下，才不會吵
+      if(performance.now()-dingAt>95){dingAt=performance.now();tone(1180+n*14,.07,'triangle',0,.12);FX.pop(jar.e,1.07,180);FX.ring(jar.e,{color:POP_KINDS[c].l,r:38,w:5,life:.3})}
       if(n===lv.each)seal(jar);
     }});
   }
@@ -249,7 +266,7 @@ GAMES.pop=function(stage,L,done){
     });
     FX.after(end+150,()=>{
       list.forEach(([i])=>{grid[i]=null});
-      if(make!==undefined){
+      if(make!==undefined&&!finished){
         const c=candy(make,first,Math.floor(first/w));
         c.vq=-7;sfx.chime(4);buzz(25);FX.ring(middle(c),{color:'#FFE38A',r:cell,w:9});FX.burst(middle(c),{n:14,shape:'star',speed:220,size:7});
       }
@@ -258,6 +275,7 @@ GAMES.pop=function(stage,L,done){
   }
   // 上面的掉下來，空格補新的（還在爆的格子先當柱子）
   function drop(){
+    if(finished)return;
     for(let x=0;x<w;x++){
       let to=h-1;
       for(let y=h-1;y>=0;y--){
@@ -336,10 +354,24 @@ GAMES.pop=function(stage,L,done){
   function finish(){
     if(finished)return;finished=true;
     root.classList.add('is-won');sfx.fanfare();buzz(40);
-    grid.forEach(c=>{if(c)FX.after((c.i%w+Math.floor(c.i/w))*45,()=>{c.vq+=7;c.vy=-7})});
+    // 剩下的糖果從角落一波一波全部啵掉，露比冒出來大吃一口
+    const step=Math.min(62,620/(w+h-2));
+    grid.forEach(c=>{if(c&&!c.pop)FX.after((c.i%w+Math.floor(c.i/w))*step,()=>{
+      if(c.pop)return;c.pop=true;
+      const at=middle(c),kind=POP_KINDS[c.v]||{c:'#FFD35C',l:'#FFF3B0'},d=c.i%w+Math.floor(c.i/w);
+      if(c.i%w===0||Math.floor(c.i/w)===h-1){sfx.note(Math.min(11,d),.1);buzz(6)}
+      FX.burst(at,{n:4,shape:d%2?'dot':'star',colors:[kind.c,kind.l,'#FFFFFF'],speed:200,size:6,g:560,life:.6});
+      if(d%2===0)FX.ring(at,{color:kind.l,r:cell*.6,w:6,life:.3});
+      if(reduceMotion){c.el.remove();return}
+      c.img.animate([{scale:1},{scale:1.28,offset:.4},{scale:0,opacity:.5}],{duration:190,easing:'ease-in',fill:'forwards'});FX.after(190,()=>c.el.remove());
+    })});
+    FX.after(420,()=>{
+      const ruby=div('pp-ruby');ruby.innerHTML=art('ruby_eat');layer.append(ruby);
+      FX.after(240,()=>FX.burst(ruby,{n:14,shape:'heart',colors:['#FF8FB8','#FFD0E1','#FFE38A'],speed:260,size:8}));
+    });
     jars.forEach((j,i)=>FX.after(i*120,()=>{FX.squash(j.e,420);FX.burst(j.e,{n:10,shape:'heart',colors:['#FF8FB8','#FFD0E1',POP_KINDS[j.c].c],speed:220,size:7})}));
-    FX.burst(box,{n:28,shape:'rect',speed:430,size:8,up:200,g:560,life:1.2});
-    FX.after(1150,done);
+    FX.after(620,()=>FX.burst(box,{n:24,shape:'rect',speed:430,size:8,up:200,g:560,life:1.1}));
+    FX.after(1400,done);
   }
 
   /* ---------- 觸控 ---------- */
@@ -374,13 +406,15 @@ GAMES.pop=function(stage,L,done){
   // 普通難度：下一群糖果會輕輕呼吸，一眼就知道可以點哪裡
   FX.loop(()=>{
     if(finished){grid.forEach(c=>c&&c.el.classList.remove('is-next'));return false}
-    if(!calm()||plan>=0)return;
+    if(!calm())return;
+    if(turned)return flip();
+    if(plan>=0)return;
     plan=popBest(values(),w,h,want);
     const near=new Set(diff===1&&plan>=0?popGroup(values(),w,h,plan).map(p=>p[0]):[]);
     grid.forEach((c,i)=>c.el.classList.toggle('is-next',near.has(i)));
   });
   idleHint(()=>{
-    if(finished||!calm()||plan<0||!valid()||jars.every(j=>j.left<=0))return;
+    if(finished||turned||!calm()||plan<0||!valid()||jars.every(j=>j.left<=0))return;
     return {tap:pointTarget(()=>spot(plan))};
   });
   return layout;

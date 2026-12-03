@@ -4,10 +4,21 @@ const GARDEN_GOOS=[
   {id:'goo_orange',c:['#FF8A2B','#FFC48A','#F0600F']},{id:'goo_blue',c:['#3DB8FF','#A8E1FF','#1C8CE0']}
 ];
 const GARDEN_FLOWERS=['flower_tulip','flower_daisy','flower_rose'];
+// 每一關換一個季節；深色模式是月光下的花園。sun：太陽亮面、暗面、光芒（夜晚是月亮）
+const GARDEN_SCENES=[
+  {sky:['#78CBFF','#C6ECFF','#FFF6DC'],hill:['#BFE9C6','#A2DFA0'],grass:['#B5EA7E','#97DC66','#79CB57'],blade:'#5FB04C',road:['#F7E2AF','#CFAE6A'],hedge:['#7CD076','#4FAE57','#A2E39480'],bloom:['#FF9EC0','#FFF3B0','#FFFFFF'],sun:['#FFFBD6','#FFD046','#FFE08A']},
+  {sky:['#9CC9FF','#FFDCEC','#FFF7FB'],hill:['#FFD6E7','#FABFDA'],grass:['#C6F1AA','#A9E693','#89D67F'],blade:'#62B65C',road:['#FCEBF2','#E3B9CC'],hedge:['#FFBFDA','#F28BB9','#FFE2EEa0'],bloom:['#FFFFFF','#FFF3B0','#FF5F9C'],sun:['#FFF8EA','#FFCF92','#FFE3BC']},
+  {sky:['#FF9EAC','#FFCBA0','#FFF2C6'],hill:['#F5BFC9','#E6A6BC'],grass:['#E4EB8E','#CCDE76','#ADCF66'],blade:'#88B04A',road:['#FFE8C8','#D9AB7C'],hedge:['#BBD973','#84B654','#DAEEA090'],bloom:['#FF8A5C','#FFE27A','#FFFFFF'],sun:['#FFF6CE','#FF9F60','#FFC486']},
+  {sky:['#7ACBEE','#D1F0F2','#FFF4D9'],hill:['#F8D998','#F1BE76'],grass:['#EADF90','#DACD76','#C2B662'],blade:'#A89644',road:['#F8E6C9','#CBA06E'],hedge:['#FFC06E','#EC8C44','#FFE0A890'],bloom:['#F0584A','#FFE98A','#FFF8E8'],sun:['#FFFBD6','#FFC93C','#FFE08A']}
+];
+const GARDEN_NIGHT=[
+  {sky:['#1D1F68','#4744A0','#9384D2'],hill:['#4465AC','#385899'],grass:['#62AC9C','#4D968C','#3B8180'],blade:'#2F6E62',road:['#C0B6E0','#8277B4'],hedge:['#469A8B','#2E7371','#78C8B560'],bloom:['#FF9EC0','#FFE27A','#BFD9FF'],sun:['#FFFDE8','#FFE39A','#FFF0B8'],night:true},
+  {sky:['#241A62','#693F98','#DE98B8'],hill:['#6C5BAC','#5A4B98'],grass:['#80C2A2','#63A88E','#4B8C7B'],blade:'#3F6E5E',road:['#DCC6E0','#9A80B2'],hedge:['#8472CA','#5B4EA2','#BCACEE60'],bloom:['#FF9EC0','#FFE27A','#BFF0D8'],sun:['#FFF6EE','#FFC6B4','#FFDCD0'],night:true}
+];
 // n：幾朵花；max：同時最多幾隻；cross：走到籬笆要幾秒；gap：隔幾秒來一隻；big／hole／brolly：大隻、躲洞裡、撐傘的各幾隻
 function gardenLevel(L){
   const k=Math.max(0,Math.min(10,L-2));
-  return {n:[6,7,8,9,10,11,12,13,14,15,16][k],max:[2,2,3,3,3,4,4,4,5,5,5][k],cross:12-k*.6,gap:1.6-k*.11,peek:1-k*.05,grow:1.2-k*.02,
+  return {n:[8,8,9,10,11,11,12,13,14,15,16][k],max:[2,2,3,3,3,4,4,4,5,5,5][k],cross:12-k*.6,gap:1.6-k*.11,peek:1-k*.05,grow:1.2-k*.02,
     big:[0,1,1,2,2,3,3,4,4,5,6][k],hole:[0,0,1,1,2,2,2,3,3,3,4][k],brolly:[0,0,0,1,1,1,2,2,3,3,3][k]};
 }
 // 這一關的軟糖怪名單：顏色、要拍幾下、怎麼來；最後一隻一定是大隻的
@@ -34,7 +45,8 @@ GAMES.garden = function(stage,L,done){
   const lv=gardenLevel(L),plan=gardenPlan(lv),INK='#2F3A68',clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
   const root=div('g-garden'),view=div('g-garden-view'),cv=FX.canvas(view),c=cv.ctx;
   root.append(view);stage.append(root);
-  const night=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};
+  const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};
+  let sc=GARDEN_SCENES[0];
   // 版面：草地從 top 到 low；B 軟糖怪大小、F 籬笆高、S 露比大小
   let box={x:0,y:0,w:1,h:1},top=0,low=1,B=1,F=1,S=1,bushR=1,hud={x:0,y:0,h:1,slot:1},ruby={x:0,y:0},dish={x:0,y:0,r:1};
   const X=u=>box.x+u*box.w,Y=d=>top+(low-top)*d,Z=d=>.74+.36*clamp(d,-.2,1.1),ratio=()=>(low-top)/box.w;
@@ -55,47 +67,49 @@ GAMES.garden = function(stage,L,done){
   // 天空、太陽、山丘、樹叢、草地
   const scenePic=()=>pic('scene',cv.w,cv.h,x=>{
     const W=cv.w,H=cv.h,sky=x.createLinearGradient(0,0,0,top);
-    sky.addColorStop(0,'#78CBFF');sky.addColorStop(.7,'#C6ECFF');sky.addColorStop(1,'#FFF6DC');x.fillStyle=sky;x.fillRect(0,0,W,top+4);
+    sky.addColorStop(0,sc.sky[0]);sky.addColorStop(.7,sc.sky[1]);sky.addColorStop(1,sc.sky[2]);x.fillStyle=sky;x.fillRect(0,0,W,top+4);
     const hill=(y,a,col,f)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,top+6);x.lineTo(0,y);for(let px=0;px<=W;px+=6)x.lineTo(px,y-a*Math.sin(px/W*Math.PI*f+f));x.lineTo(W,top+6);x.fill()};
     const u=top-box.y,sr=u*.34,sx=W*.8,sy=top-u*.3;
-    x.fillStyle='#FFE08A';for(let i=0;i<14;i++){x.save();x.translate(sx,sy);x.rotate(i*Math.PI/7);x.beginPath();x.moveTo(-sr*.2,-sr*1.16);x.lineTo(0,-sr*1.55);x.lineTo(sr*.2,-sr*1.16);x.fill();x.restore()}
-    const sun=x.createRadialGradient(sx-sr*.3,sy-sr*.3,sr*.1,sx,sy,sr);sun.addColorStop(0,'#FFFBD6');sun.addColorStop(1,'#FFD046');x.fillStyle=sun;x.beginPath();x.arc(sx,sy,sr,0,7);x.fill();
-    hill(top-u*.2,u*.16,'#BFE9C6',2.3);hill(top-u*.1,u*.13,'#A2DFA0',3.1);
-    const g=x.createLinearGradient(0,top,0,H);g.addColorStop(0,'#B5EA7E');g.addColorStop(.5,'#97DC66');g.addColorStop(1,'#79CB57');x.fillStyle=g;x.fillRect(0,top,W,H-top);
+    if(sc.night){
+      x.fillStyle='#FFF7D0';for(let i=0;i<44;i++){x.globalAlpha=.35+(i%4)*.2;x.beginPath();x.arc(W*((i*.61803)%1),top*((i*.75488)%1),.8+(i%5)*.32,0,7);x.fill()}
+      x.globalAlpha=.25;x.fillStyle=sc.sun[2];x.beginPath();x.arc(sx,sy,sr*1.5,0,7);x.fill();x.globalAlpha=1;
+    }else{x.fillStyle=sc.sun[2];for(let i=0;i<14;i++){x.save();x.translate(sx,sy);x.rotate(i*Math.PI/7);x.beginPath();x.moveTo(-sr*.2,-sr*1.16);x.lineTo(0,-sr*1.55);x.lineTo(sr*.2,-sr*1.16);x.fill();x.restore()}}
+    const sun=x.createRadialGradient(sx-sr*.3,sy-sr*.3,sr*.1,sx,sy,sr);sun.addColorStop(0,sc.sun[0]);sun.addColorStop(1,sc.sun[1]);x.fillStyle=sun;x.beginPath();x.arc(sx,sy,sr,0,7);x.fill();
+    if(sc.night){x.fillStyle='#EFC97A70';for(const [a,b,k] of [[.35,-.3,.2],[-.4,.2,.14],[.2,.45,.12]]){x.beginPath();x.arc(sx+a*sr,sy+b*sr,k*sr,0,7);x.fill()}}
+    hill(top-u*.2,u*.16,sc.hill[0],2.3);hill(top-u*.1,u*.13,sc.hill[1],3.1);
+    const g=x.createLinearGradient(0,top,0,H);sc.grass.forEach((v,i)=>g.addColorStop(i/2,v));x.fillStyle=g;x.fillRect(0,top,W,H-top);
     // 割草的條紋，越近越寬
     x.fillStyle='#ffffff24';
     for(let i=0;i<6;i++){const a=Math.pow(i/6,1.35),b=Math.pow((i+.5)/6,1.35);x.fillRect(0,top+(H-top)*a,W,(H-top)*(b-a))}
     // 彎彎的小路和踏腳石
-    const road=k=>[W*(.6-.2*Math.sin(k*3.4)),top+(H-top)*k,14+W*.11*k];
+    const turn=L%2?-1:1,road=k=>[W*(.5+turn*(.1-.2*Math.sin(k*3.4))),top+(H-top)*k,14+W*.11*k];
     const edge=d=>{for(let i=0;i<=80;i++){const k=(d>0?i:80-i)/80,[px,py,w]=road(k);x.lineTo(px+d*w*(1+.05*Math.sin(k*34)),py)}};
-    x.beginPath();edge(1);edge(-1);x.closePath();x.lineWidth=7;x.strokeStyle='#CFAE6A';x.stroke();x.fillStyle='#F7E2AF';x.fill();
+    x.beginPath();edge(1);edge(-1);x.closePath();x.lineWidth=7;x.strokeStyle=sc.road[1];x.stroke();x.fillStyle=sc.road[0];x.fill();
     for(let i=0;i<9;i++){
       const k=.08+i*.115,[px,py,w]=road(k),r=w*.46,q=i%2?.3:-.3;
       x.fillStyle='#00000018';x.beginPath();x.ellipse(px+w*q,py+r*.12,r,r*.4,0,0,7);x.fill();
       x.fillStyle=['#E9DFF5','#F6D3DF','#D6E8F5'][i%3];x.beginPath();x.ellipse(px+w*q,py,r,r*.38,0,0,7);x.fill();x.lineWidth=2;x.strokeStyle='#2f3a6855';x.stroke();
     }
     x.strokeStyle=INK;
-    x.fillStyle='#4FA54A55';x.beginPath();x.ellipse(W/2,top+bushR*.8,W*.7,bushR*.5,0,0,7);x.fill();
+    x.fillStyle='#2f3a6828';x.beginPath();x.ellipse(W/2,top+bushR*.8,W*.7,bushR*.5,0,0,7);x.fill();
     // 小草和小花點綴
     let seed=L*97+7;const rand=()=>(seed=seed*16807%2147483647)/2147483647;
     for(let i=0;i<46;i++){
       const px=W*rand(),d=rand(),py=top+18+(low-top-18)*d,s=(5+6*d);
-      if(i%5){x.strokeStyle='#5FB04C';x.lineWidth=2.2;for(const q of [-1,0,1]){x.beginPath();x.moveTo(px+q*2,py);x.quadraticCurveTo(px+q*s*.5,py-s*.6,px+q*s*.8,py-s*(q?.9:1.25));x.stroke()}}
+      if(i%5){x.strokeStyle=sc.blade;x.lineWidth=2.2;for(const q of [-1,0,1]){x.beginPath();x.moveTo(px+q*2,py);x.quadraticCurveTo(px+q*s*.5,py-s*.6,px+q*s*.8,py-s*(q?.9:1.25));x.stroke()}}
       else{for(let q=0;q<5;q++){const a=q*1.2566;x.fillStyle=['#FFFFFF','#FFD0E2','#FFF3B0'][i%3];x.beginPath();x.arc(px+Math.cos(a)*s*.35,py+Math.sin(a)*s*.35,s*.3,0,7);x.fill()}x.fillStyle='#FFC93C';x.beginPath();x.arc(px,py,s*.24,0,7);x.fill()}
     }
-    if(night()){x.fillStyle='#1d235066';x.fillRect(0,0,W,H)}
   });
   const hedgePic=()=>pic('hedge',cv.w,bushR*3.4,x=>{
     const W=cv.w,n=Math.ceil(W/(bushR*1.7)),y=bushR*1.9,each=fn=>{for(let i=0;i<=n;i++){const r=bushR*(1+((i*7)%5)*.1);fn(i*W/n,r,i)}};
     each((px,r)=>{blob(x,[[px,y-r*.3,r],[px+r*.8,y+r*.1,r*.7],[px-r*.8,y+r*.1,r*.7]]);x.lineWidth=6;x.stroke()});
-    each((px,r)=>{const g=x.createLinearGradient(0,y-r*1.3,0,y+r*.8);g.addColorStop(0,'#7CD076');g.addColorStop(1,'#4FAE57');x.fillStyle=g;blob(x,[[px,y-r*.3,r],[px+r*.8,y+r*.1,r*.7],[px-r*.8,y+r*.1,r*.7]]);x.fill()});
+    each((px,r)=>{const g=x.createLinearGradient(0,y-r*1.3,0,y+r*.8);g.addColorStop(0,sc.hedge[0]);g.addColorStop(1,sc.hedge[1]);x.fillStyle=g;blob(x,[[px,y-r*.3,r],[px+r*.8,y+r*.1,r*.7],[px-r*.8,y+r*.1,r*.7]]);x.fill()});
     each((px,r,i)=>{
-      blob(x,[[px-r*.2,y-r*.6,r*.5]]);x.fillStyle='#A2E39480';x.fill();
-      for(const [a,b] of [[-.45,-.15],[.35,-.5],[.15,.15]]){x.fillStyle=['#FF9EC0','#FFF3B0','#FFFFFF'][i%3];for(let q=0;q<5;q++){const k=q*1.2566;blob(x,[[px+a*r+Math.cos(k)*r*.1,y+b*r+Math.sin(k)*r*.1,r*.085]]);x.fill()}x.fillStyle='#FFB52E';blob(x,[[px+a*r,y+b*r,r*.07]]);x.fill()}
+      blob(x,[[px-r*.2,y-r*.6,r*.5]]);x.fillStyle=sc.hedge[2];x.fill();
+      for(const [a,b] of [[-.45,-.15],[.35,-.5],[.15,.15]]){x.fillStyle=sc.bloom[i%3];for(let q=0;q<5;q++){const k=q*1.2566;blob(x,[[px+a*r+Math.cos(k)*r*.1,y+b*r+Math.sin(k)*r*.1,r*.085]]);x.fill()}x.fillStyle='#FFB52E';blob(x,[[px+a*r,y+b*r,r*.07]]);x.fill()}
     });
-    if(night()){x.globalCompositeOperation='source-atop';x.fillStyle='#1d235055';x.fillRect(0,0,W,bushR*3.4)}
   });
-  const cloudPic=w=>pic('cloud'+w,w,w*.56,x=>{const g=x.createLinearGradient(0,0,0,w*.5);g.addColorStop(0,'#fff');g.addColorStop(1,'#DDF1FF');x.fillStyle=g;blob(x,[[w*.2,w*.36,w*.13],[w*.38,w*.25,w*.2],[w*.6,w*.24,w*.18],[w*.79,w*.36,w*.13],[w*.5,w*.36,w*.17]]);x.fill()});
+  const cloudPic=w=>pic('cloud'+w,w,w*.56,x=>{const g=x.createLinearGradient(0,0,0,w*.5);g.addColorStop(0,sc.night?'#B9B4EE':'#fff');g.addColorStop(1,sc.night?'#8681CC':'#DDF1FF');x.fillStyle=g;blob(x,[[w*.2,w*.36,w*.13],[w*.38,w*.25,w*.2],[w*.6,w*.24,w*.18],[w*.79,w*.36,w*.13],[w*.5,w*.36,w*.17]]);x.fill()});
   const fencePic=()=>pic('fence',cv.w,F+cv.h-box.y-box.h+10,x=>{
     const n=Math.max(7,Math.round(cv.w/58)),q=cv.w/n,w=q*.62,H=F+cv.h-box.y-box.h+10,y0=6;
     const rail=y=>{FX.round(x,-12,y,cv.w+24,F*.13,F*.06);x.fillStyle='#F3DFF0';x.fill();x.lineWidth=3;x.stroke()};
@@ -106,7 +120,7 @@ GAMES.garden = function(stage,L,done){
       x.fillStyle=g;x.fill();x.lineWidth=3;x.stroke();
       x.fillStyle='#FF9EC0';x.beginPath();const r=w*.16,hy=y0+w*.62;x.moveTo(px,hy+r*.85);x.bezierCurveTo(px-r*1.4,hy-r*.1,px-r*.6,hy-r*1.1,px,hy-r*.35);x.bezierCurveTo(px+r*.6,hy-r*1.1,px+r*1.4,hy-r*.1,px,hy+r*.85);x.fill();
     }
-    if(night()){x.globalCompositeOperation='source-atop';x.fillStyle='#1d235033';x.fillRect(0,0,cv.w,H)}
+    if(sc.night){x.globalCompositeOperation='source-atop';x.fillStyle='#5a4fa84d';x.fillRect(0,0,cv.w,H)}
   });
   // 放餅乾的小桌子
   const tablePic=()=>pic('table',dish.r*2.8,dish.r*2.6,x=>{
@@ -195,11 +209,11 @@ GAMES.garden = function(stage,L,done){
     }
   }
   function bite(g){
-    g.cookie=true;cookies--;oops=1.2;
+    g.cookie=true;cookies=Math.max(0,cookies-1);oops=1.2;
     noise(.09,{type:'highpass',from:3200,to:1800,vol:.12});noise(.09,{type:'highpass',from:2800,to:1500,vol:.1,delay:.14});tone(520,.1,'sine',.3,.1);tone(780,.14,'sine',.38,.1);
     FX.burst([dish.x,dish.y],{n:10,shape:'dot',colors:['#D9964B','#8A5230','#F2C088'],speed:170,size:5,life:.6});
     FX.burst([g.sx,g.sy-g.size*.6],{n:4,shape:'heart',colors:['#FF9EC0'],speed:90,size:8,life:1,g:-60});
-    if(cookies<=0)FX.after(900,()=>{cookies=3;refill=1;sfx.coin();FX.burst([dish.x,dish.y],{n:10,shape:'star',speed:200,size:7})});
+    if(cookies===0)FX.after(900,()=>{cookies=3;refill=1;sfx.coin();FX.burst([dish.x,dish.y],{n:10,shape:'star',speed:200,size:7})});
   }
   function whack(g){
     combo=t-lastHit<1.8?combo+1:0;lastHit=t;cheer=.7;
@@ -243,7 +257,8 @@ GAMES.garden = function(stage,L,done){
     FX.after(900,()=>{sfx.chime(3);sfx.sparkle()});
     FX.after(reduceMotion?900:1500,done);
   }
-  const slotAt=i=>[hud.x+22+hud.slot*(i+.5),hud.y+hud.h*.4];
+  // 花很多的時候前後兩排交錯，每一朵才夠大
+  const slotAt=i=>[hud.x+22+hud.slot*(i+.5),hud.y+hud.h*.4-hud.back*(i%2)];
 
   function tap(x,y){
     let best=null,bd=1e9;
@@ -295,7 +310,12 @@ GAMES.garden = function(stage,L,done){
   function drawGoo(g){
     const x=g.sx,y=g.sy,s=g.size,gy=Y(g.d);
     let sx=1,sy=1;
-    if(g.dead){const k=Math.min(1,g.dead/.16);sx=1.25+k*.5;sy=.6-k*.36}
+    if(g.dead){
+      // 在地上是被拍扁，在半空中是像泡泡一樣啵掉
+      const k=Math.min(1,g.dead/.16);
+      if(g.drop>.04||g.lift>1){sx=sy=1.1-k*.9}
+      else{sx=1.25+k*.5;sy=.6-k*.36}
+    }
     else{
       const q=reduceMotion?0:g.sq*Math.cos(g.sqT*24),idle=reduceMotion?0:Math.sin(t*3.2+g.wob)*.025;
       sx=1+q*.36+g.pose*.12-Math.min(1,g.lift)*.06+idle;sy=1-q*.42-g.pose*.16+Math.min(1,g.lift)*.1-idle;
@@ -336,15 +356,16 @@ GAMES.garden = function(stage,L,done){
       for(let i=-2;i<=2;i++){const b=reduceMotion?0:Math.sin(t*2.6+o.u*20+i)*s*.08;c.beginPath();c.moveTo(x+i*s*.22,y);c.quadraticCurveTo(x+i*s*.4,y-s*.8,x+i*s*.62+b,y-s*(1.5-Math.abs(i)*.28));c.stroke()}
     }
   }
+  const hudOrder=[...beds.keys()].sort((a,b)=>b%2-a%2||a-b);
   function drawHud(){
     const p=bedPic();c.drawImage(p,hud.x,hud.y,p.w,p.h);
-    for(let i=0;i<lv.n;i++){
-      const [x,y]=slotAt(i),b=beds[i],base=hud.y+4+hud.h*.66;
+    for(const i of hudOrder){
+      const x=slotAt(i)[0],b=beds[i],base=hud.y+4+hud.h*.66-hud.back*(i%2);
       if(b){
-        const s=Math.min(hud.slot*1.3,hud.h*.72)*FX.ease.back(b.k),hopK=winT>0&&!reduceMotion?Math.max(0,Math.sin(winT*9-i*.7))*hud.h*.16:0;
+        const s=Math.min(hud.slot*(hud.back?2.1:1.3),hud.h*.72)*FX.ease.back(b.k),hopK=winT>0&&!reduceMotion?Math.max(0,Math.sin(winT*9-i*.7))*hud.h*.16:0;
         FX.draw(c,b.id,x,base-s*.42-hopK,s,reduceMotion?0:Math.sin(t*2+i)*.06);
       }else{
-        const s=Math.min(hud.slot*.4,hud.h*.22);
+        const s=Math.min(hud.slot*(hud.back?.6:.4),hud.h*.22);
         c.strokeStyle=INK;c.lineCap='round';c.lineWidth=2;c.fillStyle='#7FD05A';
         c.beginPath();c.moveTo(x,base);c.lineTo(x,base-s*.8);c.stroke();
         for(const d of [-1,1]){c.beginPath();c.ellipse(x+d*s*.46,base-s*1,s*.5,s*.28,d*-.5,0,7);c.fill();c.stroke()}
@@ -390,14 +411,14 @@ GAMES.garden = function(stage,L,done){
   });
   FX.loop(dt=>{if(!root.isConnected)return false;step(dt);draw()});
   return ()=>{
-    cv.fit();cache.clear();
+    cv.fit();cache.clear();{const list=isDark()?GARDEN_NIGHT:GARDEN_SCENES;sc=list[Math.max(0,L-2)%list.length]}
     const a=view.getBoundingClientRect(),b=root.getBoundingClientRect();
     box={x:b.left-a.left,y:b.top-a.top,w:b.width,h:b.height};
     const hh=clamp(box.h*.11,46,96);
     F=clamp(box.h*.13,46,120);S=clamp(box.h*.2,72,180);
     bushR=clamp(box.h*.042,13,40);top=box.y+hh+bushR*2+clamp(box.h*.055,6,50);low=box.y+box.h-F*.86;
     B=clamp(Math.min(box.w*.28,(low-top)*.34)*lv.grow,70,200);
-    hud={h:hh,slot:clamp((box.w-76)/lv.n,16,hh*.72)};
+    hud={h:hh,slot:clamp((box.w-76)/lv.n,16,hh*.72)};hud.back=hud.slot<hh*.42?hh*.13:0;
     hud.x=box.x+box.w/2-(hud.slot*lv.n+44)/2;hud.y=box.y+2;
     ruby={x:box.x+S*.5+4,y:box.y+box.h-S*.5-10};
     dish={r:clamp(F*.5,26,56)};dish.x=box.x+box.w-dish.r*1.4-16;dish.y=box.y+box.h-F*.72;

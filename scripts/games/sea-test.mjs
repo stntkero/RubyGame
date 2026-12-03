@@ -19,7 +19,7 @@ for(let L=2;L<=30;L++){
   const wide=seaWide(v);assert.ok(wide.h<=5&&Math.abs(wide.w*wide.h-now.cells)<=2);
   prev=now;
 }
-assert.deepEqual(plain(seaLevel(2)),{w:3,h:4,sizes:[2,1]});
+assert.deepEqual(plain(seaLevel(2)),{w:3,h:4,sizes:[2,1,1]});
 
 for(let t=0;t<400;t++){
   let lv=seaLevel(2+t%13);if(t%3===2)lv=seaWide(lv);

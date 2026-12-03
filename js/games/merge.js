@@ -8,6 +8,14 @@ function mergeLevel(L){
   const lv=bubbleLevel(L),kinds=12-lv.n;
   return {...lv,from:L<=2?1:1+(L*5+3)%kinds};
 }
+// 罐子的顏色：每關輪流（外層左、中、亮、右；裡面上中下；罐口、罐口裡面；小愛心）
+const MERGE_JARS=[
+  ['#FF8FB9','#FFB2CF','#FFC3DA','#F77FAE','#FFF6FA','#FFEAF2','#FFD3E3','#F58DB5','#FFDCE9','#FF9EC038'],
+  ['#B497F2','#CDB8FB','#DFD0FF','#A585E8','#FBF8FF','#F2EBFF','#E1D4FF','#B99DF3','#EADFFF','#B497F238'],
+  ['#79CFAE','#A9E8CD','#C4F2DF','#67C29E','#F7FFFB','#E8FAF2','#CFF3E3','#83D6B6','#D8F8EA','#6CC7A338'],
+  ['#FFAB78','#FFC9A4','#FFDBC2','#F4975F','#FFFCF7','#FFF3E6','#FFE2CB','#FBAA7B','#FFE6D3','#FFAB7838'],
+  ['#74BDF2','#A6D6FA','#C5E6FF','#5FADE6','#F8FCFF','#E9F5FF','#D0E9FF','#80C3F4','#DAEFFF','#74BDF238']
+];
 // 每種動物自己的叫聲：[起始頻率, 結束頻率, 秒, 波形, 音量]，一段接一段
 const MERGE_CALLS=[
   [[980,1120,.06,'square',.03],[980,1120,.06,'square',.03],[1120,1300,.08,'square',.03]],
@@ -37,7 +45,7 @@ function mergeCall(i){
 GAMES.merge = function(stage,L,done){
   const lv=mergeLevel(L),kind=l=>lv.from+l-1,orbId=l=>'orb_'+kind(l),INK='#2F3A68';
   const charm=['ribbon','blossom','heart','butterfly','clover','cherries','crown','rainbow'][L%8];
-  const wide=(w,h)=>w>h*1.25,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+  const jar=MERGE_JARS[(L+3)%5],wide=(w,h)=>w>h*1.25,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   let side=1;
   const skin={
     cls:'g-merge',lv,hang:1.75,spin:360,
@@ -59,27 +67,25 @@ GAMES.merge = function(stage,L,done){
     back(v){
       skin.v=v;
       const {c,world:w}=v,W=w.W*v.s,H=w.H*v.s;
-      const pic=v.cache('jar',W+80,H+90,x=>jarBack(x,W,H,v.s));
-      c.drawImage(pic,v.x-40,v.y-40,W+80,H+90);
+      v.blit(v.cache('jar',W+80,H+90,x=>jarBack(x,W,H,v.s)),v.x-40,v.y-40);
       c.fillStyle='#8A2E5F22';
       for(const b of w.bodies)if(!b.fly){c.beginPath();c.arc(v.X(b.x),v.Y(b.y)+b.r*v.s*.14,b.r*v.s,0,7);c.fill()}
     },
     front(v){
-      const {c,world:w}=v,W=w.W*v.s,H=w.H*v.s;
-      const pic=v.cache('glass',W+80,H+90,x=>jarFront(x,W,H,v.s));
-      c.drawImage(pic,v.x-40,v.y-40,W+80,H+90);
+      const {world:w}=v,W=w.W*v.s,H=w.H*v.s;
+      v.blit(v.cache('glass',W+80,H+90,x=>jarFront(x,W,H,v.s)),v.x-40,v.y-40);
       const z=clamp(W*.13,34,62);
-      FX.draw(c,charm,Math.min(v.x+W-2,v.w-z*.56),v.y+12,z,Math.sin(v.t*1.7)*.12);
+      v.pic(charm,Math.min(v.x+W-2,v.w-z*.56),v.y+12,z,Math.sin(v.t*1.7)*.12);
     },
     // 露比坐在雲上：球在雲前面，兩隻小手抱著；下一隻坐在雲的旁邊等
     holder(v,y,body){
       const {c,world:w}=v,bx=v.X(v.hx),top=v.Y(-v.hang);
-      const R=Math.max(46,(top-(wide(v.w,v.h)?4:clamp(v.h*.1,46,84)))*1.14),bob=reduceMotion?0:Math.sin(v.t*2.2)*2.5,hop=reduceMotion?0:Math.abs(Math.sin(v.joy*6.3))*v.joy*R*.11;
+      const R=clamp((top-(wide(v.w,v.h)?4:clamp(v.h*.1,46,84)))*1.14,46,w.W*v.s*.62),bob=reduceMotion?0:Math.sin(v.t*2.2)*2.5,hop=reduceMotion?0:Math.abs(Math.sin(v.joy*6.3))*v.joy*R*.11;
       const cx=clamp(bx,R*.8,v.w-R*.8),cy=top+6+bob-v.squash*7,tilt=clamp(v.vx*.0007,-.22,.22);
       side+=((bx>v.w*.62?-1:bx<v.w*.38?1:Math.sign(side)||1)-side)*.14;
       c.save();c.translate(cx,cy);c.rotate(tilt);
       c.save();c.scale(1+v.squash*.1,1-v.squash*.1);
-      FX.draw(c,v.win||v.joy>.1?'ruby_cheer':'ruby',0,-R*.36-hop,R);c.restore();
+      v.pic(v.win||v.joy>.1?'ruby_cheer':'ruby',0,-R*.36-hop,R);c.restore();
       const puff=v.cache('cloud',R*1.6,R*.8,x=>cloud(x,R));
       c.drawImage(puff,-R*.8,-R*.38,R*1.6,R*.8);
       c.restore();
@@ -125,25 +131,25 @@ GAMES.merge = function(stage,L,done){
     x.fillStyle='#7A3B6A30';x.beginPath();x.ellipse(W/2,H+16,W*.53,14,0,0,7);x.fill();
     // 外層玻璃
     let g=x.createLinearGradient(-12,0,W+12,0);
-    g.addColorStop(0,'#FF8FB9');g.addColorStop(.06,'#FFC3DA');g.addColorStop(.5,'#FFB2CF');g.addColorStop(.94,'#FFC3DA');g.addColorStop(1,'#F77FAE');
+    g.addColorStop(0,jar[0]);g.addColorStop(.06,jar[2]);g.addColorStop(.5,jar[1]);g.addColorStop(.94,jar[2]);g.addColorStop(1,jar[3]);
     jarPath(x,W,H,k,12);x.fillStyle=g;x.fill();x.strokeStyle=INK;x.lineWidth=4;x.lineJoin='round';x.stroke();
     // 裡面
-    g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#FFF6FA');g.addColorStop(.55,'#FFEAF2');g.addColorStop(1,'#FFD3E3');
+    g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,jar[4]);g.addColorStop(.55,jar[5]);g.addColorStop(1,jar[6]);
     jarPath(x,W,H,k,0);x.fillStyle=g;x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();
     // 背面的斜光和小愛心
     x.save();jarPath(x,W,H,k,0);x.clip();
     x.fillStyle='#ffffff5c';
     for(const [a,b] of [[.1,.3],[.36,.43]]){x.beginPath();x.moveTo(W*a+H*.3,0);x.lineTo(W*b+H*.3,0);x.lineTo(W*b-H*.12,H);x.lineTo(W*a-H*.12,H);x.fill()}
-    x.fillStyle='#FF9EC038';
+    x.fillStyle=jar[9];
     for(const [px,py,r] of [[.2,.24,.045],[.78,.17,.035],[.5,.42,.05],[.86,.55,.04],[.15,.63,.035],[.62,.76,.045],[.34,.88,.035]]){
       const q=W*r,hx=W*px,hy=H*py;
       x.beginPath();x.moveTo(hx,hy+q*.8);x.bezierCurveTo(hx-q*1.3,hy-q*.1,hx-q*.6,hy-q,hx,hy-q*.35);x.bezierCurveTo(hx+q*.6,hy-q,hx+q*1.3,hy-q*.1,hx,hy+q*.8);x.fill();
     }
     x.restore();
     // 罐口後緣
-    x.fillStyle='#F58DB5';x.strokeStyle=INK;x.lineWidth=4;
+    x.fillStyle=jar[7];x.strokeStyle=INK;x.lineWidth=4;
     x.beginPath();x.ellipse(W/2,-4,W/2+17,11,0,0,7);x.fill();x.stroke();
-    x.fillStyle='#FFDCE9';x.beginPath();x.ellipse(W/2,-3,W/2+6,6,0,0,7);x.fill();
+    x.fillStyle=jar[8];x.beginPath();x.ellipse(W/2,-3,W/2+6,6,0,0,7);x.fill();
   }
   function jarFront(x,W,H,k){
     x.translate(40,40);
@@ -156,7 +162,7 @@ GAMES.merge = function(stage,L,done){
     x.strokeStyle='#ffffff90';x.beginPath();x.arc(36*k,H-36*k,30*k,Math.PI*.62,Math.PI*.85);x.stroke();
     // 罐口前緣：下半圈的厚邊
     x.beginPath();x.ellipse(W/2,-4,W/2+17,11,0,0,Math.PI);x.lineTo(-17,6);x.ellipse(W/2,6,W/2+17,11,0,Math.PI,0,true);x.closePath();
-    const g=x.createLinearGradient(-17,0,W+17,0);g.addColorStop(0,'#FF8FB9');g.addColorStop(.2,'#FFC9DE');g.addColorStop(.35,'#FFB0CE');g.addColorStop(1,'#F77FAE');
+    const g=x.createLinearGradient(-17,0,W+17,0);g.addColorStop(0,jar[0]);g.addColorStop(.2,jar[2]);g.addColorStop(.35,jar[1]);g.addColorStop(1,jar[3]);
     x.fillStyle=g;x.fill();x.strokeStyle=INK;x.lineWidth=4;x.lineJoin='round';x.stroke();
     x.strokeStyle='#ffffffa0';x.lineWidth=3;x.beginPath();x.ellipse(W/2,1,W/2+14,11,0,Math.PI*.12,Math.PI*.88);x.stroke();
   }

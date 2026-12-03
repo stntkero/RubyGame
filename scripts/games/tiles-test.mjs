@@ -24,13 +24,13 @@ for(const name of Object.keys(SHAPES.S)){
   const rand=()=>(Object.keys(SHAPES.S).indexOf(name)+.5)/4;
   const n2=tilesLayout(2,rand).pos;
   assert.ok(n2.length>=6&&n2.length<=8&&n2.every(p=>p.z===0),'L2 is 6-8 tiles, one layer');
-  assert.equal(tilesLayout(12,rand).pos.length,30);assert.equal(tilesLayout(3,rand).pos.length,12);
+  for(const tall of [false,true])for(let L=7;L<=12;L++)assert.equal(tilesLayout(L,rand,'',tall).pos.length,16+2*Math.min(7,L-5),'portrait and landscape have the same number of tiles');assert.equal(tilesLayout(3,rand).pos.length,12);
   assert.ok(MAT[name],'mat colour for '+name);
 }
 assert.notEqual(tilesLayout(5,()=>0,'flower').name,'flower','does not repeat the same shape');
 // 每個形狀：不重疊、上面的牌至少一半有東西撐著
-for(const L of [2,3,4,5,6,7,8,9,10,11,12])for(let i=0;i<4;i++){
-  const {name,pos}=tilesLayout(L,()=>(i+.5)/4);
+for(const tall of [false,true])for(const L of [2,3,4,5,6,7,8,9,10,11,12])for(let i=0;i<4;i++){
+  const {name,pos}=tilesLayout(L,()=>(i+.5)/4,'',tall);
   assert.equal(pos.length%2,0);assert.ok(Math.max(...pos.map(p=>p.z))<=2,'at most three layers');
   pos.forEach((a,k)=>pos.forEach((b,j)=>{if(j>k&&a.z===b.z)assert.ok(Math.abs(a.x-b.x)>=1||Math.abs(a.y-b.y)>=1,`${name} L${L} overlap`)}));
   for(const p of pos)if(p.z){
@@ -39,8 +39,8 @@ for(const L of [2,3,4,5,6,7,8,9,10,11,12])for(let i=0;i<4;i++){
   }
 }
 let games=0,shuffles=0;
-for(let L=2;L<=14;L++)for(let s=0;s<25;s++){
-  const rand=rng(L*311+s*17+3),lv=tilesLevel(L),{pos}=tilesLayout(L,rand),pairs=pos.length/2,kinds=Math.min(lv.kinds,pairs);
+for(let L=2;L<=14;L++)for(let s=0;s<40;s++){
+  const rand=rng(L*311+s*17+3),lv=tilesLevel(L),{pos}=tilesLayout(L,rand,'',s%2>0),pairs=pos.length/2,kinds=Math.min(lv.kinds,pairs);
   const deal=tilesDeal(pos,Array.from({length:pairs},(_,i)=>i%kinds),rand);
   assert.ok(deal,'always dealable');games++;
   const tally={};deal.forEach(k=>tally[k]=(tally[k]||0)+1);
@@ -77,9 +77,9 @@ assert.ok(games>=200);
 assert.ok(tilesCovers({x:.5,y:.5,z:1},{x:0,y:0,z:0})&&!tilesCovers({x:1,y:0,z:1},{x:0,y:0,z:0}));
 // 排版
 for(const [W,H] of [[272,442],[327,540],[342,663],[616,900],[619,259]])for(let L=2;L<=12;L++)for(let i=0;i<4;i++){
-  const {pos}=tilesLayout(L,()=>(i+.5)/4),cols=Math.max(...pos.map(p=>p.x))+1,rows=Math.max(...pos.map(p=>p.y))+1,depth=Math.max(...pos.map(p=>p.z));
+  const {pos}=tilesLayout(L,()=>(i+.5)/4,'',W<H),cols=Math.max(...pos.map(p=>p.x))+1,rows=Math.max(...pos.map(p=>p.y))+1,depth=Math.max(...pos.map(p=>p.z));
   const g=tilesFit(cols,rows,depth,W,H);
-  assert.ok(g.tw>=48&&g.th>=48,`${W}x${H} L${L} tile ${g.tw}x${g.th}`);
+  assert.ok(Math.min(g.tw,g.th)>=(W<H?56:48),`${W}x${H} L${L} tile ${g.tw}x${g.th}`);
   assert.ok(cols*g.tw<=W+.5&&rows*g.th+depth*g.d<=H+2,'fits');
 }
 console.log(`Tiles tests passed: ${games} games, ${shuffles} rescue shuffles while playing each twice.`);

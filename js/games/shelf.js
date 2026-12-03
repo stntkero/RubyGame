@@ -91,12 +91,12 @@ function shelfJump(cells,x,s){
   return to&&{from:[x,b],to};
 }
 // n 格在 W×H 的櫃子裡怎麼排，玩具才會最大
-const SHELF_GAP=8;
+const SHELF_GAP=8,SHELF_EDGE=5;
 function shelfGrid(n,W,H){
   let best=null;
   for(let cols=1;cols<=4;cols++){
-    const rows=Math.ceil(n/cols),board=H/rows<70?12:16,cw=(W-(cols-1)*SHELF_GAP)/cols,ch=H/rows-board,toy=Math.min(cw/3,ch*.92,170);
-    if(!best||toy>best.toy*1.02)best={cols,rows,cw,ch,toy,board};
+    const rows=Math.ceil(n/cols),board=H/rows<70?12:16,cw=(W-(cols-1)*SHELF_GAP)/cols,ch=H/rows-board,slot=(cw-SHELF_EDGE*2)/3,toy=Math.min(slot*(slot<70?1.14:1.05),ch*.92,170);
+    if(!best||toy>best.toy*1.02)best={cols,rows,cw,ch,toy,board,slot};
   }
   best.ch=Math.min(best.ch,best.toy*1.9);
   return best;
@@ -104,8 +104,11 @@ function shelfGrid(n,W,H){
 function shelfGift(c){
   return `<svg viewBox="0 0 60 60" aria-hidden="true" fill="none" stroke="#2F3A68" stroke-width="3" stroke-linejoin="round"><g class="shelf-box"><rect x="8" y="25" width="44" height="31" rx="5" fill="${c}"/><path d="M10 47h40" stroke="#2F3A68" stroke-opacity=".14" stroke-width="10"/><rect x="25" y="25" width="10" height="31" fill="#FFFDF7"/></g><g class="shelf-lid"><rect x="4" y="16" width="52" height="13" rx="5" fill="${c}"/><path d="M9 20h42" stroke="#fff" stroke-opacity=".6" stroke-linecap="round"/><rect x="25" y="16" width="10" height="13" fill="#FFFDF7"/><path d="M30 15c-5-12-19-12-17-4 1 5 10 5 17 4zm0 0c5-12 19-12 17-4-1 5-10 5-17 4z" fill="#FFFDF7"/><circle cx="30" cy="14" r="4" fill="#FFFDF7"/></g></svg>`;
 }
+const SHELF_PAINT=['','is-mint','is-lilac','is-sky'];
+let shelfPaint=Math.floor(Math.random()*SHELF_PAINT.length);
 GAMES.shelf=function(stage,L,done){
-  const root=div('g-shelf'),head=div('shelf-head'),ruby=div('shelf-ruby'),pile=div('shelf-pile'),cab=div('shelf-cab');
+  shelfPaint=(shelfPaint+1)%SHELF_PAINT.length;
+  const root=div('g-shelf '+SHELF_PAINT[shelfPaint]),head=div('shelf-head'),ruby=div('shelf-ruby'),pile=div('shelf-pile'),cab=div('shelf-cab');
   const cells=shelfMake(L,Math.random,diff>1),kinds=Math.max(...cells.flatMap(c=>c.front.concat(c.back).map(t=>t?t.k:0)))+1;
   const ids=pick(SHELF_TOYS,kinds).map(a=>pick(a,1)[0]);
   const nameOf=id=>SHELF_NAMES[id]||THINGS.find(t=>t.id===id).n;
@@ -135,9 +138,11 @@ GAMES.shelf=function(stage,L,done){
     root.append(t.el);toys.push(t);grab(t);
   };
   cells.forEach((c,x)=>{c.back.forEach((t,s)=>addToy(t,x,s,true));c.front.forEach((t,s)=>t&&addToy(t,x,s,false))});
+  // 三個位置的中心：左右留一點，圓圓的玩具才不會壓到櫃子邊
+  const slotX=(r,s)=>r.x+SHELF_EDGE+(r.w-SHELF_EDGE*2)*(s+.5)/3;
   // 玩具站的地方（底部中心）；第二層站後面、比較高比較小
   const home=t=>{
-    const r=cells[t.c].box,x=r.x+r.w*(t.s+.5)/3;
+    const r=cells[t.c].box,x=slotX(r,t.s);
     return t.back?[x,r.y+r.h-Math.min(geo.toy*.3,r.h-geo.toy*.8),.82]:[x,r.y+r.h+3,1];
   };
   const put=t=>{
@@ -190,14 +195,14 @@ GAMES.shelf=function(stage,L,done){
       };
       const end=ev=>{
         if(ev&&ev.pointerId!==id)return;
-        t.el.removeEventListener('pointermove',move);t.el.removeEventListener('pointerup',end);t.el.removeEventListener('pointercancel',end);
+        t.el.removeEventListener('pointermove',move);['pointerup','pointercancel','lostpointercapture'].forEach(n=>t.el.removeEventListener(n,end));
         unloop();heat(null);t.drag=null;t.el.classList.remove('drag');
         if(!ev||ev.type!=='pointerup')moveHome(t,220,0);
         else if(moved)drop(t,aim(),tx);
         else tapToy(t);
       };
       t.drag=end;
-      t.el.addEventListener('pointermove',move);t.el.addEventListener('pointerup',end);t.el.addEventListener('pointercancel',end);
+      t.el.addEventListener('pointermove',move);['pointerup','pointercancel','lostpointercapture'].forEach(n=>t.el.addEventListener(n,end));
     });
   }
   // 最靠近的格子（放在木板上、稍微超出去都算）
@@ -213,7 +218,7 @@ GAMES.shelf=function(stage,L,done){
       if(c&&c!==cells[t.c]){sfx.bonk();FX.shake(c.el,5)}
       moveHome(t,260,18,{then:()=>land(t)});return;
     }
-    const near=s=>Math.abs(c.box.x+c.box.w*(s+.5)/3-x);
+    const near=s=>Math.abs(slotX(c.box,s)-x);
     commit(t,cells.indexOf(c),free.sort((a,b)=>near(a)-near(b))[0],200,0);
   }
   function tapToy(t){
@@ -284,7 +289,13 @@ GAMES.shelf=function(stage,L,done){
   function finale(){
     finished=true;ruby.innerHTML=art('ruby_cheer');ruby.classList.add('yay');sfx.chime(3);say('全部收好了！');
     gifts.forEach((g,i)=>FX.after(120+i*70,()=>{FX.pop(g,1.3,360);sfx.note(Math.min(11,i+2));FX.burst(g,{n:5,speed:150,size:5,shape:'heart',colors:['#FF7AA8','#FFB3CF']})}));
-    FX.after(200,()=>FX.burst(ruby,{n:26,speed:340}));
+    // 空空的格子一格一格亮起來，禮盒跟著跳舞
+    pile.classList.add('dance');
+    cells.forEach((c,i)=>FX.after(80+i*Math.min(80,600/cells.length),()=>{
+      c.el.classList.add('win');FX.after(420,()=>c.el.classList.remove('win'));FX.pop(c.el,1.04,300);
+      FX.burst(client(c.box.x+c.box.w/2,c.box.y+c.box.h*.6),{n:6,speed:190,size:6});
+    }));
+    FX.after(200,()=>FX.burst(ruby,{n:20,speed:340}));
     FX.after(1150,done);
   }
   // 點哪裡都有小光圈
@@ -294,7 +305,7 @@ GAMES.shelf=function(stage,L,done){
   function enter(){
     toys.forEach((t,i)=>{
       const [x,y,s]=home(t);t.x=x;t.y=y-40;t.scale=.01;put(t);
-      FX.after(i*(toys.length>15?22:45),()=>{if(t.drag)return;t.scale=s*.5;if(i%3===0)sfx.bubble();moveHome(t,340,14,{ease:'back'})});
+      FX.after(i*(toys.length>15?22:45),()=>{if(t.drag||t.stop)return;t.scale=s*.5;if(i%3===0)sfx.bubble();moveHome(t,340,14,{ease:'back'})});
     });
     FX.after(420+toys.length*30,()=>{ready=true});
   }
@@ -314,11 +325,11 @@ GAMES.shelf=function(stage,L,done){
     // 櫃子用不完的高度，分一些讓露比變大
     const hh=land?H:Math.min(H-ch,small*1.5),top=land?(H-ch)/2:hh+(H-ch-hh)/2,left=land?hw+10:(W-cw)/2;
     const old=geo;
-    geo={toy:grid.toy,tw:grid.cw/3,th:Math.min(grid.ch,grid.toy*1.3),gift:Math.min(grid.toy*1.15,96)};
+    geo={toy:grid.toy,tw:grid.slot,th:Math.min(grid.ch,grid.toy*1.3),gift:Math.min(grid.toy*1.15,96)};
     root.style.setProperty('--toy',geo.toy+'px');root.style.setProperty('--tw',geo.tw+'px');root.style.setProperty('--th',geo.th+'px');root.style.setProperty('--gift',geo.gift+'px');
     root.classList.toggle('side',land);root.style.setProperty('--board',grid.board+'px');
-    const k=gifts.length,pw=land?hw:hw-hh*1.05-20,gs=land?Math.min(64,hw/3-6):k<5?Math.min(hh*.6,pw/k-4):Math.min(hh*.46,pw/Math.ceil(k/2)-4);
-    head.style.cssText=land?`left:0;top:0;width:${hw}px;height:${H}px;--ruby:${Math.min(hw,H*.5)}px;--g:${gs}px`:`left:${(W-hw)/2}px;top:${top-hh}px;width:${hw}px;height:${hh+4}px;--ruby:${hh*1.05}px;--g:${gs}px`;
+    const k=gifts.length,rb=Math.min(hh*1.05,hw*(k<5?.5:.36)),pw=land?hw:hw-rb-20,gs=land?Math.min(64,hw/3-6):k<5?Math.min(hh*.6,pw/k-4):Math.min(hh*.46,pw/Math.ceil(k/2)-4);
+    head.style.cssText=land?`left:0;top:0;width:${hw}px;height:${H}px;--ruby:${Math.min(hw,H*.5)}px;--g:${gs}px`:`left:${(W-hw)/2}px;top:${top-hh}px;width:${hw}px;height:${hh+4}px;--ruby:${rb}px;--g:${gs}px`;
     cab.style.cssText=`left:${left}px;top:${top}px;width:${cw}px;height:${ch}px`;
     cells.forEach((c,i)=>{
       const r=Math.floor(i/grid.cols),cols=Math.min(grid.cols,n-r*grid.cols),w=(cw-frame*2-(cols-1)*SHELF_GAP)/cols;
