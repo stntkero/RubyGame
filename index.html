@@ -15,26 +15,90 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/lobby.css">
+<link rel="stylesheet" href="css/games/shop.css">
+<link rel="stylesheet" href="css/games/shadow.css">
+<link rel="stylesheet" href="css/games/memory.css">
+<link rel="stylesheet" href="css/games/color.css">
+<link rel="stylesheet" href="css/games/fire.css">
+<link rel="stylesheet" href="css/games/bandage.css">
+<link rel="stylesheet" href="css/games/maze.css">
+<link rel="stylesheet" href="css/games/feed.css">
+<link rel="stylesheet" href="css/games/puzzle.css">
+<link rel="stylesheet" href="css/games/pattern.css">
+<link rel="stylesheet" href="css/games/size.css">
+<link rel="stylesheet" href="css/games/hide.css">
+<link rel="stylesheet" href="css/games/pour.css">
+<link rel="stylesheet" href="css/games/screw.css">
+<link rel="stylesheet" href="css/games/merge.css">
+<link rel="stylesheet" href="css/games/mergeboard.css">
+<link rel="stylesheet" href="css/games/shelf.css">
+<link rel="stylesheet" href="css/games/pop.css">
+<link rel="stylesheet" href="css/games/link.css">
+<link rel="stylesheet" href="css/games/jam.css">
+<link rel="stylesheet" href="css/games/blocks.css">
+<link rel="stylesheet" href="css/games/hex.css">
+<link rel="stylesheet" href="css/games/slide.css">
+<link rel="stylesheet" href="css/games/tiles.css">
+<link rel="stylesheet" href="css/games/sleepy.css">
+<link rel="stylesheet" href="css/games/odd.css">
+<link rel="stylesheet" href="css/games/numball.css">
+<link rel="stylesheet" href="css/games/nummerge.css">
+<link rel="stylesheet" href="css/games/cards.css">
+<link rel="stylesheet" href="css/games/rocket.css">
+<link rel="stylesheet" href="css/games/hole.css">
+<link rel="stylesheet" href="css/games/tower.css">
+<link rel="stylesheet" href="css/games/candle.css">
+<link rel="stylesheet" href="css/games/garden.css">
+<link rel="stylesheet" href="css/games/sea.css">
 <script defer src="js/voice-map.js"></script>
 <script defer src="js/core.js"></script>
+<script defer src="js/fx.js"></script>
 <script defer src="js/bgm.js"></script>
 <script defer src="js/assets.js"></script>
 <script defer src="js/data.js"></script>
+<script defer src="js/catalog.js"></script>
+<script defer src="js/games/bandage-spots.js"></script>
+<script defer src="js/games/shop.js"></script>
 <script defer src="js/games/shadow.js"></script>
 <script defer src="js/games/memory.js"></script>
 <script defer src="js/games/color.js"></script>
 <script defer src="js/games/fire.js"></script>
-<script defer src="js/games/bandage-spots.js"></script>
 <script defer src="js/games/bandage.js"></script>
 <script defer src="js/games/maze.js"></script>
-<script defer src="js/games/shop.js"></script>
 <script defer src="js/games/feed.js"></script>
 <script defer src="js/games/puzzle.js"></script>
 <script defer src="js/games/pattern.js"></script>
 <script defer src="js/games/size.js"></script>
 <script defer src="js/games/hide.js"></script>
+<script defer src="js/games/merge-core.js"></script>
+<script defer src="js/games/pour.js"></script>
+<script defer src="js/games/screw.js"></script>
+<script defer src="js/games/merge.js"></script>
+<script defer src="js/games/mergeboard.js"></script>
+<script defer src="js/games/shelf.js"></script>
+<script defer src="js/games/pop.js"></script>
+<script defer src="js/games/link.js"></script>
+<script defer src="js/games/jam.js"></script>
+<script defer src="js/games/blocks.js"></script>
+<script defer src="js/games/hex.js"></script>
+<script defer src="js/games/slide.js"></script>
+<script defer src="js/games/tiles.js"></script>
+<script defer src="js/games/sleepy.js"></script>
+<script defer src="js/games/odd.js"></script>
+<script defer src="js/games/numball.js"></script>
+<script defer src="js/games/nummerge.js"></script>
+<script defer src="js/games/cards.js"></script>
+<script defer src="js/games/rocket.js"></script>
+<script defer src="js/games/hole.js"></script>
+<script defer src="js/games/tower.js"></script>
+<script defer src="js/games/candle.js"></script>
+<script defer src="js/games/garden.js"></script>
+<script defer src="js/games/sea.js"></script>
 <script defer src="js/ruby.js"></script>
 <script defer src="js/home.js"></script>
+<script defer src="js/device.js"></script>
+<script defer src="js/lobby.js"></script>
 <script defer src="js/main.js"></script>
 </head>
 <body>
@@ -47,35 +111,28 @@
         <button id="soundBtn" class="icon-btn" aria-label="聲音開關"><span data-art="soundon"></span></button>
       </div>
     </header>
-    <div class="home-heading"><button id="homeRuby" aria-label="和露比打招呼"></button><h1 class="title" aria-label="寶貝動動腦">
-      <span style="--t:#FFD35C;--r:-6deg">寶</span><span style="--t:#FF9EC0;--r:4deg">貝</span><span style="--t:#9FD8FF;--r:-3deg">動</span><span style="--t:#A8E6B8;--r:5deg">動</span><span style="--t:#C9B5FF;--r:-4deg">腦</span>
-    </h1></div>
-    <div class="diff" role="group" aria-label="難度">
-      <button data-diff="1">普通</button><button data-diff="2">挑戰</button><button data-diff="3">超級挑戰</button>
+    <div class="lobby-hero">
+      <button id="homeRuby" aria-label="和露比打招呼"></button>
+      <div class="lobby-title">
+        <h1 class="title" aria-label="寶貝動動腦">
+          <span style="--t:#FFD35C;--r:-6deg">寶</span><span style="--t:#FF9EC0;--r:4deg">貝</span><span style="--t:#9FD8FF;--r:-3deg">動</span><span style="--t:#A8E6B8;--r:5deg">動</span><span style="--t:#C9B5FF;--r:-4deg">腦</span>
+        </h1>
+        <div class="diff" role="group" aria-label="難度">
+          <button data-diff="1">普通</button><button data-diff="2">挑戰</button><button data-diff="3">超級挑戰</button>
+        </div>
+      </div>
+      <button id="partyBtn" class="party-btn" aria-label="派對：連玩五款"><span data-art="party_gift"></span></button>
     </div>
-    <div class="menu">
-      <button class="game-btn" data-game="shadow" style="--c:#FFD35C"><span data-art="elephant"></span><span>找影子</span></button>
-      <button class="game-btn" data-game="memory" style="--c:#FF9EC0"><span data-art="cards"></span><span>翻翻樂</span></button>
-      <button class="game-btn" data-game="color" style="--c:#9FD8FF"><span data-art="palette"></span><span>顏色分類</span></button>
-      <button class="game-btn" data-game="fire" style="--c:#FFB3A7"><span data-art="fire_truck"></span><span>消防車滅火</span></button>
-      <button class="game-btn" data-game="bandage" style="--c:#FFD6E7"><span data-art="ambulance"></span><span>救護車OK繃</span></button>
-      <button class="game-btn" data-game="maze" style="--c:#B5E3FF"><span data-art="police_car"></span><span>警車走迷宮</span></button>
-      <button class="game-btn" data-game="shop" style="--c:#FFB77A"><span data-art="store"></span><span>小小商店</span></button>
-      <button class="game-btn" data-game="pattern" style="--c:#C9B5FF"><span data-art="repeat"></span><span>規律接龍</span></button>
-      <button class="game-btn" data-game="size" style="--c:#A8E6B8"><span data-art="ruler"></span><span>大小排排站</span></button>
-      <button class="game-btn" data-game="feed" style="--c:#FFB3CF"><span data-art="fish"></span><span>餵露比</span></button>
-      <button class="game-btn" data-game="puzzle" style="--c:#B5E3FF"><span data-art="puzzle"></span><span>拼圖</span></button>
-      <button class="game-btn" data-game="hide" style="--c:#D7C4FF"><span data-art="kitten_peek_head_orange"></span><span>找找看</span></button>
-      <button class="game-btn house-menu" id="houseBtn" style="--c:#FFE7A0"><span data-art="ruby_house"></span><span>露比的家</span></button>
-    </div>
-    <p class="parent-tip">家長小提示：在瀏覽器選「加入主畫面」，就能像 App 一樣全螢幕開啟。</p>
+    <div id="lobbyTabs" class="lobby-tabs" role="group" aria-label="遊戲分類"></div>
+    <div id="menu" class="menu"><p class="parent-tip">家長小提示：在瀏覽器選「加入主畫面」，就能像 App 一樣全螢幕開啟。</p></div>
+    <div class="lobby-dock"><button id="houseBtn" aria-label="露比的家"><span data-art="ruby_house"></span><span>露比的家</span></button></div>
   </section>
 
   <section id="game" class="screen" hidden>
     <header class="bar">
       <button class="icon-btn home-btn" aria-label="回首頁"><span data-art="home"></span></button>
       <div id="progress" class="progress"></div>
-      <div class="spacer"></div>
+      <button id="retryBtn" class="icon-btn" aria-label="重新開始這一關"><span data-art="refresh"></span></button>
     </header>
     <div id="stage" class="stage"></div>
   </section>
@@ -96,6 +153,8 @@
   </section>
 </div>
 <div id="cheer" class="cheer" hidden><div id="cheerEmoji" class="cheer-emoji emoji"><span data-art="party"></span></div></div>
+<div id="endPanel" class="end-panel" hidden></div>
+<div id="partyCard" class="party-card" hidden></div>
 <canvas id="confetti"></canvas>
 
 </body>

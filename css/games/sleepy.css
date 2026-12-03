@@ -1,0 +1,68 @@
+/* 小貓找床 */
+.g-sleepy{--wood:#E9B98A;--wood2:#C98F5E;position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;padding:2px 10px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;overflow:hidden;isolation:isolate;touch-action:none}
+.g-sleepy.is-wide{flex-direction:row;justify-content:center;gap:24px;padding-bottom:12px}
+/* 晚上的天空 */
+.g-sleepy::before{content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(circle,#fff 0 1.5px,#ffffff00 2px) 14px 130px/97px 173px,radial-gradient(circle,#ffffffb0 0 1px,#ffffff00 1.6px) 61px 37px/131px 89px,radial-gradient(circle,#FFF3B0 0 2px,#ffffff00 2.8px) 88px 71px/157px 211px,linear-gradient(#8E90E000,#8488DCb8 22%,#8E86DCd8 60%,#A88FE0c8)}
+/* 大床 */
+.g-sleepy .sl-bedframe{position:relative;flex:none;display:flex;flex-direction:column;filter:drop-shadow(0 12px 8px #2F3A6838)}
+.g-sleepy .sl-head{position:relative;align-self:center;width:90%;height:var(--top);margin-bottom:-8px;padding-bottom:6px;border:4px solid #2F3A68;border-radius:50% 50% 0 0/92% 92% 0 0;background:radial-gradient(circle at 50% 130%,#FFF3E2,#ffffff00 75%),linear-gradient(#FFE0BD,var(--wood));box-shadow:inset 0 7px 0 #FFF0DC;display:flex;align-items:center;justify-content:center;gap:16px}
+.g-sleepy .sl-head::before,.g-sleepy .sl-head::after{content:"";position:absolute;bottom:0;width:22px;height:58%;border:4px solid #2F3A68;border-radius:11px 11px 0 0;background:linear-gradient(90deg,#FFE0BD,var(--wood) 60%,var(--wood2))}
+.g-sleepy .sl-head::before{left:-6px}
+.g-sleepy .sl-head::after{right:-6px}
+.g-sleepy .sl-moon{width:calc(var(--top)*.62);height:calc(var(--top)*.62);max-width:50px;max-height:50px}
+.g-sleepy .sl-moon>svg{width:100%;height:100%;display:block;fill:#C99A6E80;transition:fill .4s}
+.g-sleepy .sl-moon.is-on>svg{fill:#FFE27A;filter:drop-shadow(0 0 6px #FFF3B0)}
+.g-sleepy .sl-moon.is-on{animation:sl-moon 1.6s ease-in-out infinite alternate}
+@keyframes sl-moon{from{transform:rotate(-8deg)}to{transform:rotate(8deg) scale(1.06)}}
+.g-sleepy .sl-quilt{position:relative;box-sizing:content-box;width:calc(var(--n)*var(--cell));height:calc(var(--n)*var(--cell));border:10px solid var(--wood);border-radius:26px;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-auto-rows:1fr;background:#FFF8EE;background-clip:padding-box;box-shadow:0 0 0 4px #2F3A68,0 9px 0 var(--wood2),0 9px 0 4px #2F3A68}
+.g-sleepy .sl-quilt::before{content:"";position:absolute;z-index:3;inset:-4px;border:4px solid #2F3A68;border-radius:19px;pointer-events:none}
+.g-sleepy .sl-cell{position:relative;background:radial-gradient(circle at 42% 34%,#ffffff8c,#ffffff00 62%),var(--p) center/46% 46%,var(--c);box-shadow:inset 0 -5px 0 -1px color-mix(in srgb,var(--d) 45%,transparent)}
+.g-sleepy .sl-seams{position:absolute;z-index:2;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.g-sleepy .sl-seams path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.g-sleepy .sl-thin{stroke:#fff;stroke-width:3;stroke-dasharray:6 8;opacity:.85}
+.g-sleepy .sl-thick{stroke:#2F3A68;stroke-width:4.5}
+/* 空床 */
+.g-sleepy .sl-bed{position:absolute;inset:12%;transition:transform .3s cubic-bezier(.3,1.4,.5,1),opacity .3s;animation:sl-bob 2.4s ease-in-out infinite;animation-delay:var(--dl)}
+.g-sleepy .sl-bed>*{width:100%;height:100%;font-size:calc(var(--cell)*.56);display:grid;place-items:center;filter:drop-shadow(0 3px 0 #2F3A6830)}
+@keyframes sl-bob{0%,100%{translate:0 0;scale:1}50%{translate:0 -4%;scale:1.03}}
+.g-sleepy .is-no>.sl-bed{transform:scale(0) rotate(-30deg);opacity:0;animation:none}
+.g-sleepy .is-cat>.sl-bed{inset:5%;animation:none}
+.g-sleepy .sl-paw{position:absolute;inset:0;display:grid;place-items:center;background:#ffffff66;animation:sl-paw .35s cubic-bezier(.3,1.6,.5,1)}
+.g-sleepy .sl-paw>*{width:44%;height:44%;font-size:calc(var(--cell)*.34);opacity:.5;display:grid;place-items:center}
+@keyframes sl-paw{from{transform:scale(.3);opacity:0}}
+/* 小貓 */
+.g-sleepy .sl-cat{position:absolute;z-index:4;inset:0;transform-origin:50% 80%}
+.g-sleepy .sl-sleep,.g-sleepy .sl-awake{position:absolute;inset:10% 8% 14%}
+.g-sleepy .sl-sleep>*,.g-sleepy .sl-awake>*{width:100%;height:100%;font-size:calc(var(--cell)*.6);display:grid;place-items:center}
+.g-sleepy .sl-sleep{animation:sl-breath 2.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes sl-breath{0%,100%{transform:scale(1)}50%{transform:scale(1.03,1.07)}}
+.g-sleepy .sl-awake{inset:-4% 4% 12%;display:none}
+.g-sleepy .is-up .sl-awake{display:block;animation:sl-up .3s cubic-bezier(.3,1.6,.5,1)}
+.g-sleepy .is-up .sl-sleep,.g-sleepy .is-up .sl-zzz{visibility:hidden}
+@keyframes sl-up{from{transform:translateY(24%) scale(.7)}}
+.g-sleepy .sl-zzz{position:absolute;right:-2%;top:-6%;width:34%;height:30%;animation:sl-zzz 2.6s ease-in-out infinite}
+@keyframes sl-zzz{0%{transform:translate(-20%,30%) scale(.5);opacity:0}35%{opacity:1}75%{transform:translate(4%,-10%) scale(1);opacity:1}100%{transform:translate(12%,-34%) scale(1.06);opacity:0}}
+.g-sleepy .sl-peek{position:absolute;z-index:5;inset:-8% 8% 18%;animation:sl-peek .9s ease-in-out both}
+.g-sleepy .sl-peek>*{width:100%;height:100%;font-size:calc(var(--cell)*.6);display:grid;place-items:center}
+@keyframes sl-peek{0%{transform:translateY(40%) scale(.3);opacity:0}20%{transform:none;opacity:1}32%{transform:translateX(-9%) rotate(-10deg)}46%{transform:translateX(9%) rotate(10deg)}60%{transform:translateX(-9%) rotate(-10deg)}74%{transform:translateX(5%) rotate(5deg);opacity:1}100%{transform:translateY(40%) scale(.3);opacity:0}}
+.g-sleepy .is-flash::after{content:"";position:absolute;z-index:1;inset:0;background:#FFF6B8;animation:sl-flash .9s ease-in-out both}
+@keyframes sl-flash{0%,100%{opacity:0}20%,60%{opacity:.8}40%{opacity:.25}}
+.g-sleepy .sl-beam{position:absolute;z-index:3;left:calc(var(--x)*var(--cell) + 5px);top:calc(var(--y)*var(--cell) + 5px);width:calc(var(--bw)*var(--cell) - 10px);height:calc(var(--bh)*var(--cell) - 10px);border-radius:18px;border:6px solid #FFE27A;background:#FFF3B070;pointer-events:none;animation:sl-beam .9s ease-in-out both}
+@keyframes sl-beam{0%,100%{opacity:0}20%,60%{opacity:1}40%{opacity:.45}}
+/* 地毯上等著的小貓 */
+.g-sleepy .sl-rug{position:relative;flex:none;min-width:min(82%,420px);height:calc(var(--kit)*1.14);display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:0 22px calc(var(--kit)*.13)}
+.g-sleepy .sl-rug::before{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:46%;border:4px solid #2F3A68;border-radius:50%;background:radial-gradient(ellipse,#FFF7FB 0 38%,#FFC4DC 39% 62%,#FFE3EF 63% 78%,#F79BC0 79%);box-shadow:0 5px 0 #2F3A6838}
+.g-sleepy.is-wide .sl-rug{min-width:0;width:calc(var(--kit)*1.4);height:auto;padding:0 6px calc(var(--kit)*.16);flex-direction:column;align-items:center}
+.g-sleepy.is-wide .sl-rug.is-many{width:calc(var(--kit)*2.3);flex-flow:row wrap}
+.g-sleepy.is-wide .sl-rug::before{height:calc(100% - var(--kit)*.38);border-radius:calc(var(--kit)*.6)}
+.g-sleepy .sl-kitten{flex:none;width:var(--kit);height:var(--kit);transform-origin:50% 100%;animation:sl-sit 1.8s ease-in-out infinite alternate;animation-delay:var(--dl)}
+.g-sleepy .sl-kitten>*{width:100%;height:100%;font-size:calc(var(--kit)*.8);display:grid;place-items:center;filter:drop-shadow(0 4px 0 #2F3A6826)}
+@keyframes sl-sit{from{transform:rotate(-3deg)}to{transform:rotate(3deg) scale(1.02,.98)}}
+.g-sleepy .sl-walker{position:absolute;z-index:8;pointer-events:none;will-change:transform}
+.g-sleepy .sl-walker>*{width:100%;height:100%;display:grid;place-items:center}
+/* 橫的手機：床頭放左邊 */
+.g-sleepy.is-wide .sl-bedframe{flex-direction:row}
+.g-sleepy.is-wide .sl-quilt{border-width:6px;border-radius:22px}
+.g-sleepy.is-wide .sl-head{width:var(--top);height:auto;align-self:stretch;margin:14px -8px 6px 0;padding:0 6px 0 0;border-radius:92% 0 0 92%/50% 0 0 50%;flex-direction:column;box-shadow:inset 7px 0 0 #FFF0DC}
+.g-sleepy.is-wide .sl-head::before,.g-sleepy.is-wide .sl-head::after{display:none}
+.g-sleepy.is-wide .sl-moon{width:30px;height:30px}

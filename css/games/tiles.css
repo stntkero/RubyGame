@@ -1,0 +1,32 @@
+/* ---------- 翻牌配對 ---------- */
+.g-tiles{position:relative;flex:1;width:100%;min-height:0;display:grid;place-items:center;touch-action:none}
+.tiles-board{position:relative}
+.tiles-mat{position:absolute;left:0;top:0;pointer-events:none}
+.tiles-mat svg{display:block;overflow:visible}
+.tiles-ruby{position:absolute;z-index:1;width:var(--ruby);height:var(--ruby);font-size:var(--ruby);display:grid;place-items:center;transform:translate(-50%,-50%);touch-action:none;transition:opacity .5s}
+/* 牌還很多的時候先不要從縫裡露出來 */
+.tiles-ruby.under{opacity:0}
+.tiles-ruby .art,.tiles-ruby .emoji{font-size:1em;transform-origin:50% 90%;animation:tiles-sleep 2.8s ease-in-out infinite}
+.tiles-ruby.awake{--ruby:var(--big)!important;z-index:900;transition:width .3s,height .3s;opacity:1}
+.tiles-ruby.awake .art,.tiles-ruby.awake .emoji{animation:tiles-hooray .45s ease-in-out infinite}
+/* 厚厚的象牙牌：上面是牌面，側邊是象牙色＋粉紅色底 */
+.tiles-tile{position:absolute;width:var(--tw);height:var(--th);touch-action:none;cursor:pointer}
+.tiles-in{position:absolute;inset:1px;border-radius:calc(var(--tw)*.2);border:3px solid #2F3A68;transition:transform .2s cubic-bezier(.3,1.7,.5,1),box-shadow .2s;
+  background:linear-gradient(0deg,#FF8FB5 0 calc(var(--d)*.55),#D9709A calc(var(--d)*.55) calc(var(--d)*.55 + 1.5px),#EBD3A4 calc(var(--d)*.55 + 1.5px));box-shadow:0 3px 0 rgba(47,58,104,.3),0 7px 8px rgba(47,58,104,.24)}
+.tiles-face{position:absolute;left:0;right:0;top:0;bottom:var(--d);border-radius:calc(var(--tw)*.17);display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(ellipse at 35% 20%,#FFFEF8 0 20%,#FFF8E6 58%,#F8E9C8);box-shadow:inset 0 0 0 2px #fff,inset 0 -3px 0 #EFDCB4,0 1.5px 0 #B99A63}
+.tiles-face .art,.tiles-face .emoji{font-size:min(calc(var(--tw)*.78),calc((var(--th) - var(--d))*.8));filter:drop-shadow(0 2px 1px rgba(47,58,104,.22))}
+/* 被壓住的牌蓋一層陰影 */
+.tiles-in::after{content:'';position:absolute;inset:-1px;border-radius:calc(var(--tw)*.19);background:#4A4F86;opacity:0;transition:opacity .3s;pointer-events:none}
+.tiles-tile.dim .tiles-in::after{opacity:.42}
+.tiles-tile.sel{z-index:800!important}
+.tiles-tile.sel .tiles-in{transform:translateY(-14px) scale(1.09);box-shadow:0 0 0 5px #FFD35C,0 22px 14px rgba(47,58,104,.34)}
+.tiles-tile.sel .tiles-face .art,.tiles-tile.sel .tiles-face .emoji{animation:tiles-dance .6s ease-in-out infinite}
+.tiles-tile.alert{z-index:780!important}
+.tiles-tile.alert .tiles-in{animation:tiles-alert .6s ease-out;box-shadow:0 0 0 5px #FFD35C,0 12px 10px rgba(47,58,104,.3)}
+.tiles-tile.gone{z-index:860!important;pointer-events:none}
+.tiles-pop{position:absolute;z-index:870;width:var(--tw);height:var(--tw);font-size:var(--tw);display:grid;place-items:center;pointer-events:none;transform:translate(-50%,-50%)}
+@keyframes tiles-sleep{0%,100%{transform:scale(1)}50%{transform:scale(1.03,.97)}}
+@keyframes tiles-hooray{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8%) rotate(4deg)}}
+@keyframes tiles-dance{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes tiles-alert{0%,100%{transform:none}25%{transform:translateY(-10px) rotate(-4deg)}55%{transform:translateY(-5px) rotate(4deg)}}

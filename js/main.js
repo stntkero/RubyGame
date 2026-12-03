@@ -1,16 +1,19 @@
 renderStaticArt();
 
-const PROMPTS={shadow:'幫它們找到影子',memory:'找出一樣的兩張',color:'把球放進一樣顏色的籃子',fire:'',bandage:'',maze:'',
-  puzzle:'把拼圖拼起來',shop:'',hide:'',feed:'',pattern:'下一個是什麼呢？',size:'從小排到大'};
-const PROMPT_EVERY_ROUND={pattern:1,size:1};
-
 /* ---------- 流程 ---------- */
 const stage=$('#stage');
 let current=null,round=0,gen=0,relayout=null;
-function show(id){if(id!=='house')stopRoomRuby();['home','game','house'].forEach(x=>$('#'+x).hidden=x!==id);resetHomeRubyIdle()}
-// 進度用星星表示：過一關亮一顆，也就是真的賺到一顆可以去露比的家用的星星
+function show(id){if(id!=='house')stopRoomRuby();['home','game','house'].forEach(x=>$('#'+x).hidden=x!==id);resetHomeRubyIdle();if(typeof deviceScreen==='function')deviceScreen(id)}
+// 進度用星星表示：過一關亮一顆，也就是真的賺到一顆可以去露比的家用的星星；派對模式改成五款遊戲的圖
 function renderProgress(earned=false){
   const p=$('#progress');p.innerHTML='';
+  if(party){
+    party.list.forEach((id,i)=>{
+      const d=document.createElement('i');d.className='party-dot'+(i<party.i||(earned&&i===party.i)?' on':i===party.i?' now':'');
+      d.innerHTML=art(gameInfo(id).icon);p.append(d);
+    });
+    return;
+  }
   const lit=earned&&round%5===0?5:round%5;
   for(let i=0;i<5;i++){
     const d=document.createElement('i');d.innerHTML=art('star');
@@ -19,9 +22,9 @@ function renderProgress(earned=false){
   }
 }
 function nextRound(){
-  stopHints();gen++;renderProgress();stage.innerHTML='';
-  const g=gen;
-  if(round>0&&PROMPT_EVERY_ROUND[current])say(PROMPTS[current]);
+  stopHints();gen++;FX.sweep();renderProgress();stage.innerHTML='';
+  const g=gen,info=gameInfo(current);
+  if(round>0&&info?.every)say(info.say);
   relayout=GAMES[current](stage,round+diff*2,()=>{if(g===gen)roundDone()});
   relayout();
 }
@@ -29,12 +32,15 @@ function roundDone(){
   stopHints();
   const g=gen;
   stars++;store.set('stars',stars);round++;renderProgress(true);
-  const big=round%5===0;
+  const big=!party&&round%5===0;
   setTimeout(()=>{
     if(g!==gen)return;
     sfx.win();say(pick(PRAISE,1)[0]);
     cheer(big);
-    setTimeout(()=>{if(g!==gen)return;$('#cheer').hidden=true;nextRound()},big?2600:1800);
+    setTimeout(()=>{
+      if(g!==gen)return;$('#cheer').hidden=true;
+      if(party)partyNext();else if(big)showEnd();else nextRound();
+    },big?2200:1500);
   },500);
 }
 function cheer(big){
@@ -42,12 +48,22 @@ function cheer(big){
   $('#cheer').hidden=false;el.style.animation='none';void el.offsetWidth;el.style.animation='';
   if(!reduceMotion)confetti(big?160:70);
 }
-function startGame(name){stopHints();gen++;current=name;round=0;show('game');if(PROMPTS[name])say(PROMPTS[name]);const g=gen;requestAnimationFrame(()=>{if(g===gen)nextRound()})}
+function startGame(name,inParty=false){
+  stopHints();gen++;current=name;round=0;
+  const info=gameInfo(name);
+  if(!inParty)remember(name);
+  $('#game').dataset.bg=info?.bg||info?.cat||'';
+  show('game');
+  if(info?.say)say(info.say);
+  const g=gen;requestAnimationFrame(()=>{if(g===gen)nextRound()});
+}
 var reloadOnHome=false; // 有新版待套用時，回首頁就重新整理
-function goHome(){stopHints();gen++;hushVoice();current=null;relayout=null;$('#cheer').hidden=true;stage.innerHTML='';$('#starCount').textContent=stars;show('home');paintHomeRuby();if(reloadOnHome)location.reload()}
+function goHome(){stopHints();gen++;FX.sweep();endParty();hideEnd();hushVoice();current=null;relayout=null;$('#cheer').hidden=true;stage.innerHTML='';$('#starCount').textContent=stars;buildLobby();show('home');paintHomeRuby();if(reloadOnHome)location.reload()}
 
-document.querySelectorAll('.game-btn[data-game]').forEach(b=>b.addEventListener('click',()=>{sfx.pop();startGame(b.dataset.game)}));
 document.querySelectorAll('.home-btn').forEach(b=>b.addEventListener('click',goHome));
+$('#retryBtn').addEventListener('click',()=>{if(!current||!$('#cheer').hidden)return;sfx.whoosh();nextRound()});
+$('#partyBtn').addEventListener('click',()=>{sfx.fanfare();startParty()});
+buildLobby();
 const soundBtn=$('#soundBtn');
 const musicBtn=$('#musicBtn');
 function paintSound(){soundBtn.innerHTML=art(soundOn?'soundon':'soundoff');soundBtn.setAttribute('aria-pressed',String(soundOn))}

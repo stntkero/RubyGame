@@ -1,0 +1,75 @@
+/* ---------- 規律接龍 ---------- */
+.g-pattern{position:relative;flex:1;width:100%;min-height:0;touch-action:none}
+.pattern-scene{position:absolute;border:4px solid #2F3A68;border-radius:30px;overflow:hidden;background:#EAF7FF;box-shadow:0 5px 0 #2F3A68,0 12px 18px rgba(47,58,104,.22);touch-action:none}
+.pattern-bg{position:absolute;inset:0;pointer-events:none}
+.pattern-bg svg{display:block}
+.pattern-row{position:absolute}
+.pattern-cell{position:absolute;top:0;width:var(--c);height:calc(var(--c)*1.36);touch-action:none;cursor:pointer}
+.pattern-body{position:absolute;inset:0;transform-origin:50% 96%}
+.pattern-back,.pattern-front{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pattern-head{position:absolute;left:0;top:0;width:var(--c);height:calc(var(--c)*1.36);z-index:30;transform-origin:50% 96%;touch-action:none;cursor:pointer}
+.pattern-item{position:absolute;left:50%;display:grid;place-items:center;transform-origin:50% 100%}
+.pattern-item .art,.pattern-item .emoji,.pattern-driver .art,.pattern-driver .emoji{font-size:1em}
+/* 缺口：大大的虛線洞，輪到的那一個會發光跳動 */
+.pattern-hole{position:absolute;left:50%;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 40% 32%,#FFFDF2 0 30%,#FFEFB5 75%,#FFE28C);border:calc(var(--c)*.045 + 1px) dashed #D98E12;box-shadow:inset 0 4px 8px rgba(154,96,10,.28),0 0 0 3px rgba(255,255,255,.85);transform:translate(-50%,-50%)}
+.pattern-hole b{font-size:calc(var(--c)*.5);line-height:1;color:#B8740A;text-shadow:0 2px 0 #fff}
+.pattern-cell.now .pattern-hole{animation:pattern-call 1.1s ease-in-out infinite;border-color:#E5672E;box-shadow:inset 0 4px 8px rgba(154,96,10,.28),0 0 0 4px #fff,0 0 calc(var(--c)*.3) calc(var(--c)*.08) #FFD35C}
+.pattern-cell.now{z-index:28!important}
+.pattern-cell.hot .pattern-hole{animation:none;scale:1.22;background:radial-gradient(circle at 40% 32%,#fff 0 30%,#C9F7D2 75%,#8FE0A8);border-color:#2E9F66;transition:scale .14s}
+/* 小火車 */
+.is-train .pattern-item{width:calc(var(--c)*.94);height:calc(var(--c)*.94);font-size:calc(var(--c)*.94);top:calc(var(--c)*.05);margin-left:calc(var(--c)*-.47);filter:drop-shadow(0 2px 1px rgba(47,58,104,.25))}
+.is-train .pattern-hole{top:calc(var(--c)*.46);width:calc(var(--c)*.84);height:calc(var(--c)*.84)}
+.pattern-driver{position:absolute;left:73.5%;top:calc(var(--c)*.61);width:calc(var(--c)*.34);height:calc(var(--c)*.34);font-size:calc(var(--c)*.34);transform:translate(-50%,-50%);display:grid;place-items:center}
+.g-pattern.rolling .pattern-wheel{animation:pattern-roll .5s linear infinite}
+.is-train .pattern-head{animation:pattern-chug .9s ease-in-out infinite}
+/* 毛毛蟲 */
+.is-worm .pattern-item{width:calc(var(--c)*.8);height:calc(var(--c)*.8);font-size:calc(var(--c)*.8);top:calc(var(--c)*.35);margin-left:calc(var(--c)*-.4)}
+.is-worm .pattern-hole{top:calc(var(--c)*.75);width:calc(var(--c)*.86);height:calc(var(--c)*.86)}
+.is-worm .pattern-head{animation:pattern-look 2.4s ease-in-out infinite}
+.g-pattern.won .pattern-eyes{animation:none}
+.pattern-eyes{animation:pattern-blink 3.6s infinite;transform-origin:50px 68px}
+.is-worm.dance .pattern-body{animation:pattern-wriggle .5s ease-in-out infinite}
+.is-worm.dance .pattern-cell:nth-child(even) .pattern-body{animation-delay:-.25s}
+/* 珠珠項鍊 */
+.pattern-string{position:absolute;inset:0;pointer-events:none;z-index:0}
+.pattern-string svg{overflow:visible;display:block}
+.is-beads .pattern-item{width:calc(var(--c)*.96);height:calc(var(--c)*.96);font-size:calc(var(--c)*.96);top:calc(var(--c)*.2);margin-left:calc(var(--c)*-.48);filter:drop-shadow(0 4px 2px rgba(94,40,90,.35))}
+.is-beads .pattern-hole{top:calc(var(--c)*.68);width:calc(var(--c)*.86);height:calc(var(--c)*.86)}
+.is-beads .pattern-body{transform-origin:50% 40%}
+.pattern-pearl{position:absolute;left:0;top:calc(var(--c)*.68);width:calc(var(--c)*.2);height:calc(var(--c)*.2);transform:translate(-50%,-50%);border-radius:50%;border:2.5px solid #2F3A68;background:radial-gradient(circle at 34% 28%,#fff 0 26%,#FFF1DD 52%,#E9C9B0)}
+.pattern-bow{position:absolute;left:calc(var(--c)*.34);top:calc(var(--c)*.56);width:calc(var(--c)*.74);height:calc(var(--c)*.74);font-size:calc(var(--c)*.74);transform:translate(-50%,-50%);display:grid;place-items:center;filter:drop-shadow(0 4px 2px rgba(94,40,90,.35))}
+.is-beads .pattern-head{animation:pattern-look 2.6s ease-in-out infinite}
+.pattern-end{position:absolute;right:calc(var(--c)*-.02);top:calc(var(--c)*.56);width:calc(var(--c)*.5);height:calc(var(--c)*.5);font-size:calc(var(--c)*.5);transform:translateY(-50%);display:grid;place-items:center;z-index:30;pointer-events:none;filter:drop-shadow(0 3px 2px rgba(94,40,90,.35))}
+.is-beads.dance .pattern-row{animation:pattern-swing .6s ease-in-out infinite;transform-origin:50% -60%}
+.pattern-cat{position:absolute;bottom:-4px;z-index:60;pointer-events:none;display:grid;place-items:center;animation:pattern-rise .5s cubic-bezier(.3,1.6,.5,1),pattern-hooray .45s .5s ease-in-out infinite;filter:drop-shadow(0 6px 4px rgba(47,58,104,.35))}
+.pattern-cat .art,.pattern-cat .emoji{font-size:1em}
+/* 選項盤 */
+.pattern-tray{position:absolute;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-evenly;align-content:center;align-items:center;border:4px solid #2F3A68;border-radius:30px;box-shadow:0 5px 0 #2F3A68,0 12px 18px rgba(47,58,104,.22);touch-action:none}
+.is-train .pattern-tray{background:linear-gradient(#FFE27A 0 9px,#2F3A68 9px 11px,transparent 11px),repeating-linear-gradient(90deg,transparent 0 44px,rgba(160,96,40,.22) 44px 46px),linear-gradient(#FFDDB0,#F5BC84)}
+.is-worm .pattern-tray{background:radial-gradient(circle at 14% 110%,#7CCB7C 0 34%,transparent 35%),radial-gradient(circle at 60% 118%,#86D486 0 38%,transparent 39%),radial-gradient(circle at 95% 112%,#74C47A 0 30%,transparent 31%),linear-gradient(#DDF7BE,#AEE39B)}
+.is-beads .pattern-tray{background:radial-gradient(ellipse at 50% 20%,#FFF3F8 0 30%,#FFCFE2 70%,#FFB3D1)}
+.pattern-piece{position:relative;width:var(--p);height:var(--p);touch-action:none;cursor:grab;transition:transform .26s cubic-bezier(.3,1.5,.5,1)}
+.pattern-chip{position:absolute;inset:0;border-radius:27%;border:4px solid #2F3A68;display:grid;place-items:center;background:radial-gradient(circle at 36% 26%,#fff 0 22%,#FFFBF0 58%,#FFEFCF);box-shadow:inset 0 0 0 3px #fff,0 6px 0 #2F3A68,0 10px 8px rgba(47,58,104,.28);animation:pattern-bob 2.2s ease-in-out infinite}
+.pattern-piece:nth-child(2) .pattern-chip{animation-delay:-.6s}
+.pattern-piece:nth-child(3) .pattern-chip{animation-delay:-1.2s}
+.pattern-piece:nth-child(4) .pattern-chip{animation-delay:-1.7s}
+.pattern-chip .art,.pattern-chip .emoji{font-size:calc(var(--p)*.76)}
+.pattern-piece.held{z-index:60;transition:none;cursor:grabbing}
+.pattern-piece.held .pattern-chip{animation:none;box-shadow:inset 0 0 0 3px #fff,0 6px 0 #2F3A68,0 24px 16px rgba(47,58,104,.34)}
+.pattern-piece.held .pattern-chip{transition:scale .16s cubic-bezier(.3,1.5,.5,1)}
+.pattern-piece.held.over .pattern-chip{scale:var(--k)}
+.pattern-piece.back{z-index:60}
+.pattern-piece.used{transition:none;scale:0}
+.pattern-piece:not(.used){transition:transform .26s cubic-bezier(.3,1.5,.5,1),scale .3s cubic-bezier(.3,1.8,.5,1)}
+.pattern-piece.held:not(.used){transition:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pattern-bg,:root:not([data-theme="light"]) .pattern-tray{filter:brightness(.9) saturate(.95)}}
+@keyframes pattern-call{0%,100%{scale:1}50%{scale:1.13}}
+@keyframes pattern-roll{to{transform:rotate(-360deg)}}
+@keyframes pattern-chug{0%,100%{transform:none}50%{transform:translateY(-2.5%) rotate(.8deg)}}
+@keyframes pattern-look{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes pattern-blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes pattern-wriggle{0%,100%{transform:translateY(0) scale(1.03,.97)}50%{transform:translateY(-12%) scale(.97,1.05)}}
+@keyframes pattern-swing{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+@keyframes pattern-rise{0%{transform:translateY(105%)}100%{transform:none}}
+@keyframes pattern-hooray{0%,100%{transform:rotate(-4deg)}50%{transform:translateY(-6%) rotate(4deg)}}
+@keyframes pattern-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}

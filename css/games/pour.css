@@ -1,0 +1,26 @@
+/* ---------- 倒果汁 ---------- */
+.g-pour{position:relative;flex:1;width:100%;min-height:0;touch-action:none}
+.pour-view{position:absolute;left:-12px;right:-12px;top:-70px;bottom:-14px;z-index:3;pointer-events:none}
+.pour-view canvas{display:block}
+/* 果汁攤 */
+.pour-stand{position:absolute;z-index:1;border:3px solid #2F3A68;border-radius:20px;background:linear-gradient(#FFEFD2,#FFF9EC 60%);box-shadow:0 5px 0 #2F3A68}
+.pour-awning{position:absolute;left:-6px;top:-5px;width:calc(100% + 12px);height:var(--aw);z-index:2;overflow:visible;filter:drop-shadow(0 3px 0 #2F3A6822)}
+.pour-awning path{stroke:#2F3A68;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.pour-guests{position:absolute;left:0;right:0;bottom:0;top:calc(var(--aw)*.62);display:grid;grid-template-columns:repeat(var(--cols),1fr);border-radius:0 0 16px 16px;overflow:hidden}
+.pour-guest{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:clamp(14px,calc(var(--pet)*.2),26px)}
+/* 櫃台 */
+.pour-guest::after{content:'';position:absolute;left:0;right:0;bottom:0;height:clamp(18px,calc(var(--pet)*.26),34px);background:linear-gradient(#FFD9AE 0 5px,#F2B683 5px);border-top:3px solid #2F3A68}
+.pour-pet{position:relative;width:var(--pet);height:var(--pet);display:grid;place-items:center;font-size:calc(var(--pet)*.84);animation:pour-sway 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s);transform-origin:50% 100%}
+.pour-pet .art{width:94%;height:94%}
+.pour-ticket{position:absolute;z-index:2;bottom:clamp(2px,calc(var(--pet)*.04),6px);width:clamp(30px,calc(var(--pet)*.42),60px);aspect-ratio:1;border-radius:50%;background:var(--c);border:3px solid #2F3A68;display:grid;place-items:center;box-shadow:inset 0 -3px 0 #2F3A6826,inset 0 2px 0 #ffffffb0;font-size:clamp(20px,calc(var(--pet)*.28),40px)}
+.pour-ticket img{width:82%;height:82%}
+.pour-ticket .art{width:78%;height:78%}
+.pour-guest.drinking .pour-pet{animation:none}
+.pour-guest.happy .pour-pet{animation:pour-hop .9s cubic-bezier(.3,.7,.4,1) infinite}
+@keyframes pour-sway{0%,100%{transform:rotate(-2.5deg) scaleY(1)}50%{transform:rotate(2.5deg) scaleY(1.03)}}
+@keyframes pour-hop{0%,60%,100%{transform:none}10%{transform:scale(1.06,.92)}30%{transform:translateY(-9%) scale(.97,1.04)}50%{transform:scale(1.04,.95)}}
+/* 放杯子的木架 */
+.pour-shelf{position:absolute;height:20px;border:3px solid #2F3A68;border-radius:12px;background:linear-gradient(#FFE0B8 0 5px,#F2B683 5px);box-shadow:0 4px 0 #2F3A68}
+.pour-helper{position:absolute;left:0;bottom:0;width:104px;height:104px;font-size:88px;display:grid;place-items:center;z-index:4;pointer-events:none;animation:pour-help 1.9s cubic-bezier(.3,1.3,.5,1) both}
+.pour-helper .art{width:100%;height:100%}
+@keyframes pour-help{0%{transform:scale(.2) translateY(40%);opacity:0}18%{transform:scale(1.1);opacity:1}26%,82%{transform:none;opacity:1}100%{transform:scale(.2) translateY(40%);opacity:0}}

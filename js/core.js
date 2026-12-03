@@ -150,6 +150,22 @@ function hintDrag(fromEl,toEl){
   return stop;
 }
 function hintTap(el){return hintDrag(el,el)}
+// 畫布遊戲用：沒有 DOM 元素的提示目標，fn 回傳螢幕座標 [x,y]
+function pointTarget(fn){
+  const g=gen;
+  return {get isConnected(){return g===gen},getBoundingClientRect(){const [x,y]=fn();return {left:x-1,right:x+1,top:y-1,bottom:y+1,width:2,height:2}}};
+}
+// 沿著好幾個點示範（連線類遊戲）
+function hintPath(list){
+  if(!list.length||list.some(t=>!t?.isConnected))return ()=>{};
+  const pts=list.map(t=>{const r=t.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]});
+  const paw=div('hint-paw hint-path');paw.setAttribute('aria-hidden','true');paw.innerHTML=art('hint_paw');document.body.append(paw);
+  const at=([x,y],o,s=1)=>({opacity:o,transform:`translate(${x}px,${y}px) translate(-50%,-15%) scale(${s})`});
+  const ms=900+pts.length*320;
+  if(paw.animate)paw.animate([at(pts[0],0),at(pts[0],.7,.9),...pts.slice(1).map(p=>at(p,.7,.9)),at(pts.at(-1),0)],{duration:ms,fill:'forwards'});
+  let off=false;const stop=()=>{if(off)return;off=true;clearTimeout(timer);paw.remove();hintStops.delete(stop)};
+  const timer=setTimeout(stop,ms);hintStops.add(stop);return stop;
+}
 // 普通很快就示範；挑戰、超級挑戰讓小孩先自己想，但卡很久還是會幫忙，不會一直卡住
 const HINT_DELAY={2:20000,3:30000};
 function idleHint(getPair,{first,every=8000}={}){
@@ -157,6 +173,8 @@ function idleHint(getPair,{first,every=8000}={}){
   if(wait){first=wait;every=wait}
   else if(first===undefined)first=typeof round==='number'&&round===0?3000:5000;
   const g=gen,anchor=stage.firstElementChild;
+  // 自動試玩工具（tools/e2e）用同一份「下一步」來玩；計時遊戲可以另外給 getPair.auto
+  if(typeof window!=='undefined')window.__hint={gen:g,next:getPair.auto||getPair};
   let timer=0,animation=()=>{},stopped=false;
   const valid=()=>g===gen&&stage.isConnected&&anchor?.isConnected;
   const stop=()=>{
@@ -168,7 +186,7 @@ function idleHint(getPair,{first,every=8000}={}){
     if(!valid()){stop();return}
     clearTimeout(timer);
     const pair=getPair(prefer);animation();
-    if(pair)animation=pair.tap?hintTap(pair.tap):hintDrag(pair.from,pair.to);
+    if(pair)animation=pair.path?hintPath(pair.path):pair.tap?hintTap(pair.tap):hintDrag(pair.from,pair.to);
     timer=setTimeout(play,every);
   };
   const playNow=el=>play(el);

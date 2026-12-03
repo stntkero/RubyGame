@@ -1,5 +1,5 @@
 // 遊戲裡所有會念出來的台詞。新增遊戲或台詞時加在這裡，然後跑 `node gen.mjs`
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import vm from 'node:vm';
 
 // 直接讀 js/data.js 拿到 THINGS / COLORS / SHOP / NUMS / PRAISE，資料改了台詞自動跟著變
@@ -50,6 +50,14 @@ export function allLines() {
   // 找找看（任務 28）
   for (let n = 2; n <= 6; n++) add('找出' + N(n) + '隻小貓');
   ['找到了！', '全部找到了！'].forEach(add);
+  // 遊戲目錄的開場句、每款遊戲自己列出的句子（GAMES.<id>.lines）
+  const g = {GAMES: {}};
+  vm.createContext(g);
+  vm.runInContext(readFileSync(new URL('../../js/data.js', import.meta.url), 'utf8') + readFileSync(new URL('../../js/catalog.js', import.meta.url), 'utf8') + ';this.CATALOG=CATALOG', g);
+  g.CATALOG.forEach(x => x.say && add(x.say));
+  const dir = new URL('../../js/games/', import.meta.url);
+  for (const file of readdirSync(dir).filter(x => x.endsWith('.js'))) vm.runInContext(readFileSync(new URL(file, dir), 'utf8'), g);
+  Object.values(g.GAMES).forEach(fn => (fn.lines || []).forEach(add));
   return [...L];
 }
 

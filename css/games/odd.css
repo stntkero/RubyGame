@@ -1,0 +1,38 @@
+/* ---------- 誰不一樣 ---------- */
+.g-odd{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:8px;touch-action:none}
+.g-odd.side{flex-direction:row;justify-content:center;gap:14px}
+.odd-top{display:flex;align-items:center;justify-content:center;gap:16px;flex-shrink:0}
+.g-odd.side .odd-top{flex-direction:column;gap:10px;width:var(--top)}
+.odd-ruby{position:relative;width:var(--top);height:var(--top);font-size:var(--top);flex-shrink:0;touch-action:none}
+.odd-cat{display:grid;place-items:center;width:100%;height:100%;transform-origin:50% 100%}
+.odd-cat .art,.odd-cat .emoji{font-size:1em;transform-origin:50% 95%;animation:odd-breathe 2.6s ease-in-out infinite}
+.odd-cat.yay .art,.odd-cat.yay .emoji{animation:odd-yay .45s ease-in-out infinite}
+/* 露比的放大鏡 */
+.odd-glass{position:absolute;left:-17%;top:24%;width:44%;pointer-events:none;transform-origin:80% 80%;animation:odd-search 3s ease-in-out infinite}
+.odd-glass svg{display:block;width:100%;overflow:visible}
+.odd-lamps{display:flex;gap:8px;padding:6px 12px;background:rgba(255,253,247,.9);border:3px solid #2F3A68;border-radius:999px;box-shadow:0 4px 0 #2F3A68}
+.g-odd.side .odd-glass{left:-4%}
+.g-odd.side .odd-lamps{flex-direction:column;padding:10px 6px}
+.odd-lamp{width:calc(var(--top)*.46);height:calc(var(--top)*.46);font-size:calc(var(--top)*.44);display:grid;place-items:center}
+.g-odd.side .odd-lamp{width:32px;height:32px;font-size:31px}
+.odd-lamp .art,.odd-lamp .emoji{filter:grayscale(1) opacity(.3);transition:filter .3s}
+.odd-lamp.on .art,.odd-lamp.on .emoji{filter:none}
+.odd-grid{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding-bottom:var(--edge)}
+/* 卡片：奶油色厚卡，動物後面一個柔柔的圓 */
+.odd-tile{position:relative;width:var(--w);height:var(--h);cursor:pointer;touch-action:none}
+.odd-in{position:absolute;inset:0;display:grid;place-items:center;border-radius:calc(var(--w)*.2);border:3px solid #2F3A68;color:#2F3A68;transition:translate .1s,box-shadow .1s;
+  background:radial-gradient(circle at 50% 50%,var(--tint) 0 calc(var(--pic)*.54),transparent calc(var(--pic)*.54 + 1px)),linear-gradient(160deg,#FFFFFF,#FFF7E6);
+  box-shadow:inset 0 0 0 3px #fff,0 var(--edge) 0 #2F3A68,0 calc(var(--edge) + 6px) 10px rgba(47,58,104,.22)}
+.odd-tile:active .odd-in{translate:0 4px;box-shadow:inset 0 0 0 3px #fff,0 calc(var(--edge) - 4px) 0 #2F3A68}
+.odd-tile.tried .odd-pic{opacity:.45}
+.odd-tile.found{z-index:5}
+.odd-tile.found .odd-in{background:radial-gradient(circle,#FFF3B8,#FFD35C);box-shadow:0 0 0 5px #fff,0 var(--edge) 0 5px #2F3A68,0 22px 18px rgba(47,58,104,.3)}
+.odd-pic{position:relative;width:var(--pic);height:var(--pic);font-size:var(--pic);transition:opacity .25s}
+.odd-pic>.art,.odd-pic>.emoji{display:grid;place-items:center;width:100%;height:100%;font-size:.94em;animation:odd-breathe 3s ease-in-out infinite;transform-origin:50% 95%}
+/* 要戴帽子的題目，身體縮小一點留位置 */
+.odd-pic.room{width:calc(var(--pic)*.84);height:calc(var(--pic)*.84);font-size:calc(var(--pic)*.84);margin-top:calc(var(--pic)*.2)}
+.odd-wear{position:absolute;width:calc(var(--k)*1em);height:calc(var(--k)*1em);font-size:1em;transform:translate(-50%,-50%);display:grid;place-items:center;pointer-events:none}
+.odd-wear .art,.odd-wear .emoji{font-size:calc(var(--k)*1em)}
+@keyframes odd-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.015,.975)}}
+@keyframes odd-yay{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-9%) rotate(5deg)}}
+@keyframes odd-search{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg) translate(4%,-6%)}}

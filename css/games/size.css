@@ -1,0 +1,5 @@
+/* 大小 */
+.scale-hint{display:flex;align-items:flex-end;gap:10px;font-size:calc(var(--s)*.55)}
+.scale-hint .arrow{font-size:.6em;opacity:.7;padding-bottom:.2em}
+.scale-hint .arrow.emoji{font-family:inherit;line-height:normal}
+.scale-hint .small-hint{font-size:.45em}
