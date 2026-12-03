@@ -34,11 +34,17 @@ const sfx={
 };
 /* 配音：有預先產生的 mp3（js/voice-map.js）就用 Web Audio 播，沒有或失敗才用手機語音；說話時背景音樂自動變小聲 */
 const getAC=getAudioContext;
-const voiceBuf={};let voiceSrc=null,sayId=0;
+// 解壓縮後的聲音很占記憶體（400 句會超過 100MB），只留最近用過的幾句
+const voiceBuf=new Map(),VOICE_KEEP=24;let voiceSrc=null,sayId=0;
 const duck=on=>{if(typeof bgmDuck==='function')bgmDuck(on)};
+const fetchVoice=f=>fetch('assets/voice/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()});
 function loadVoice(f){
-  return voiceBuf[f]=voiceBuf[f]||fetch('assets/voice/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
-    .then(b=>new Promise((ok,no)=>getAC().decodeAudioData(b,ok,no))).catch(e=>{delete voiceBuf[f];throw e});
+  let p=voiceBuf.get(f);
+  if(p)voiceBuf.delete(f);
+  else p=fetchVoice(f).then(b=>new Promise((ok,no)=>getAC().decodeAudioData(b,ok,no))).catch(e=>{voiceBuf.delete(f);throw e});
+  voiceBuf.set(f,p);
+  if(voiceBuf.size>VOICE_KEEP)voiceBuf.delete(voiceBuf.keys().next().value);
+  return p;
 }
 function stopVoice(){
   sayId++;
@@ -70,11 +76,12 @@ function say(text){
     s.onended=()=>{if(voiceSrc===s){voiceSrc=null;duck(false)}};
   }).catch(()=>{if(id===sayId)speak(text,id)});
 }
-// 第一次觸碰時解鎖音訊（iOS 需要），並在背景預先載入所有配音
+// 第一次觸碰時解鎖音訊（iOS 需要），並在背景把所有配音檔先下載好（只下載、不解壓縮；離線也念得出來）
 document.addEventListener('pointerdown',()=>{
   try{if(getAC().state==='suspended')ac.resume()}catch(e){return}
   if(typeof VOICE_FILES==='undefined')return;
-  Object.values(VOICE_FILES).reduce((p,f)=>p.then(()=>loadVoice(f)).catch(()=>{}),Promise.resolve());
+  if(navigator.connection?.saveData)return;
+  Object.values(VOICE_FILES).reduce((p,f)=>p.then(()=>fetchVoice(f)).catch(()=>{}),Promise.resolve());
 },{once:true,capture:true});
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 // 拖曳時 東西浮在手指上方，才不會被手指蓋住；移動不到 TAP_SLOP 算「點一下」
