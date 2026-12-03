@@ -1,7 +1,7 @@
 // 無頭瀏覽器測試工具（不需要安裝任何套件）：用本機的 Edge/Chrome ＋ DevTools 協定，送真的觸控事件
 // 每次 launch() 都有自己的網頁伺服器和瀏覽器設定檔，可以同時開很多個
 import http from 'node:http';
-import {spawn} from 'node:child_process';
+import {spawn, spawnSync} from 'node:child_process';
 import {readFileSync, existsSync, mkdtempSync, rmSync, writeFileSync, statSync} from 'node:fs';
 import {join, extname, dirname, resolve} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -61,6 +61,17 @@ export async function launch({width = 375, height = 667, dark = false, reduced =
   if (Object.keys(storage).length) await send('Page.addScriptToEvaluateOnNewDocument', {source: `try{const s=${JSON.stringify(storage)};for(const k in s)if(localStorage.getItem(k)==null)localStorage.setItem(k,JSON.stringify(s[k]))}catch(e){}`});
   // 測試時不需要手機語音
   await send('Page.addScriptToEvaluateOnNewDocument', {source: 'window.__said=[];const __ss=window.speechSynthesis;if(__ss)__ss.speak=u=>window.__said.push(u.text)'});
+  // Edge 會把自己換成另一個行程：記住真正的瀏覽器行程編號，關的時候整組關掉
+  let browserPid = 0;
+  try { browserPid = (await send('SystemInfo.getProcessInfo')).processInfo.find(p => p.type === 'browser')?.id || 0; } catch { /* 頁面層級的連線可能不提供 */ }
+  if (!browserPid) {
+    try {
+      const v = await (await fetch(`http://127.0.0.1:${port}/json/version`)).json(), b = new WebSocket(v.webSocketDebuggerUrl);
+      await new Promise((ok, no) => { b.onopen = ok; b.onerror = no; });
+      browserPid = await new Promise(ok => { b.onmessage = e => ok(JSON.parse(e.data).result?.processInfo?.find(p => p.type === 'browser')?.id || 0); b.send(JSON.stringify({id: 1, method: 'SystemInfo.getProcessInfo'})); });
+      b.close();
+    } catch { /* 拿不到就只用一般方式關 */ }
+  }
   const page = {
     errors, url, width, height, send,
     async eval(expr) {
@@ -100,7 +111,7 @@ export async function launch({width = 375, height = 667, dark = false, reduced =
       for(const e of document.querySelectorAll('#stage button,#stage .piece,#stage [data-tap]')){if(!vis(e))continue;const r=e.getBoundingClientRect();if(Math.min(r.width,r.height)<40)out.push('small-target '+e.className+' '+Math.round(r.width)+'x'+Math.round(r.height))}
       const st=document.querySelector('#stage');if(st.scrollHeight>st.clientHeight+3)out.push('stage-overflow '+st.scrollHeight+'>'+st.clientHeight);
       return [...new Set(out)].slice(0,12)})()`),
-    async close() { try { await Promise.race([send('Browser.close'), sleep(1500)]); ws.close(); } catch { /* closed */ } proc.kill(); server.close(); await sleep(400); try { rmSync(dir, {recursive: true, force: true}); } catch { /* locked */ } }
+    async close() { try { await Promise.race([send('Browser.close'), sleep(1500)]); ws.close(); } catch { /* closed */ } if (browserPid) spawnSync('taskkill', ['/PID', String(browserPid), '/T', '/F'], {stdio: 'ignore'}); proc.kill(); server.close(); server.closeAllConnections?.(); await sleep(400); try { rmSync(dir, {recursive: true, force: true}); } catch { /* locked */ } }
   };
   return page;
 }
