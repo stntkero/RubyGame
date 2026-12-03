@@ -46,7 +46,10 @@ function roomIdle(callback,clock={setTimeout:(fn,ms)=>setTimeout(fn,ms),clearTim
   const reset=()=>{pause();if(!disposed)timer=clock.setTimeout(()=>{timer=null;if(!disposed)callback()},4000+clock.random()*3000)};
   return {reset,pause,dispose(){pause();disposed=true}};
 }
-function stopRoomRuby(){if(roomWalker){roomWalker.dispose();roomWalker=null}}
+function stopRoomRuby(){
+  // 拖到一半離開房間：手上那件不要飄在別的畫面上
+  if(roomWalker){roomWalker.dispose();roomWalker=null;document.querySelectorAll('body>.room-dragging').forEach(e=>e.remove())}
+}
 function saveHome(){
   stars=homeState.stars;
   for(const key of ['stars','owned','worn','room'])store.set(key,homeState[key]);
@@ -54,8 +57,13 @@ function saveHome(){
 }
 function homePriceTag(id){return `<span class="home-price" aria-hidden="true">${art('star').repeat(homePrice(id))}</span>`}
 function homePurchase(id,button){
-  if(!homeBuy(homeState,id)){wrong(button);say('星星不夠，再去玩遊戲吧');return false}
-  saveHome();tone(1250,.08,'triangle');tone(1650,.12,'triangle',.06);
+  const pill=$('#houseStars').parentElement;
+  if(!homeBuy(homeState,id)){wrong(button);FX.shake(pill,6);say('星星不夠，再去玩遊戲吧');return false}
+  // 星星從上面的星星數飛到買的東西
+  const to=FX.center(button),from=$('#houseShop').hidden?pill:$('.shop-header .stars')||pill;
+  for(let i=0;i<homePrice(id);i++)setTimeout(()=>{if(!$('#house').hidden)FX.fly(art('star'),from,[to.x,to.y],{size:34,ms:380,arc:40,toScale:.6})},i*70);
+  saveHome();tone(1250,.08,'triangle');tone(1650,.12,'triangle',.06);buzz(25);
+  FX.burst([to.x,to.y],{n:14,size:7,speed:260});FX.ring([to.x,to.y],{r:70});
   if(!reduceMotion)confetti(24);say('買到了！');return true;
 }
 function homeItemButton(it,shop=false){
@@ -68,11 +76,13 @@ function homeItemButton(it,shop=false){
   if(!shop){b.setAttribute('aria-pressed',String(!!homeState.worn[it.id]))}
   b.addEventListener('click',()=>{
     if(shop){
-      if(owned){sfx.pop();return}
-      if(homePurchase(it.id,b)){renderHouse();closeHomeShop();const target=$(`[data-tray-item="${it.id}"]`);if(target)rubyBounce(target)}
+      if(homeState.owned.includes(it.id)){sfx.pop();FX.wobble(b.firstElementChild);return}
+      if(homePurchase(it.id,b)){renderHouse();closeHomeShop();const target=$(`[data-tray-item="${it.id}"]`);if(target){rubyBounce(target);FX.burst(target,{n:10,size:6,speed:200})}}
     }else{
       if(!owned&&!homePurchase(it.id,b))return;
-      homeWear(homeState,it.id);saveHome();sfx.pop();renderHouse();rubyBounce($('#wardrobeRuby'));
+      const on=homeWear(homeState,it.id)&&homeState.worn[it.id];saveHome();sfx.pop();buzz(15);renderHouse();
+      const ruby=$('#wardrobeRuby');rubyBounce(ruby);
+      if(on){sfx.sparkle();FX.burst(ruby,{n:16,shape:'heart',colors:['#FF7AA8','#FFD35C','#fff'],size:9,speed:300,g:200})}
     }
   });return b;
 }
@@ -83,10 +93,13 @@ function renderHouse(){
   const content=$('#houseContent');content.replaceChildren();
   if(houseTab==='wardrobe'){
     const preview=div('wardrobe-preview'),ruby=rubyFigure('wardrobe-ruby');ruby.id='wardrobeRuby';
-    // 點露比身上的配件就直接拿下來
-    ruby.addEventListener('click',e=>{const id=wearAt(ruby,e.clientX,e.clientY);if(!id)return;homeWear(homeState,id);saveHome();sfx.pop();renderHouse();rubyBounce($('#wardrobeRuby'))});preview.append(ruby);content.append(preview);
+    // 點露比身上的配件就直接拿下來（小配件點旁邊一點點也算）
+    const wearNear=(x,y)=>{for(const r of [0,7,14])for(let k=0;k<(r?8:1);k++){const id=wearAt(ruby,x+Math.cos(k*Math.PI/4)*r,y+Math.sin(k*Math.PI/4)*r);if(id)return id}return null};
+    ruby.addEventListener('click',e=>{const id=wearNear(e.clientX,e.clientY);if(!id){sfx.pop();FX.squash(ruby);FX.burst([e.clientX,e.clientY],{n:6,shape:'heart',colors:['#FF7AA8','#FF9EC0'],size:8,speed:160,g:80});return}homeWear(homeState,id);saveHome();sfx.pop();renderHouse();rubyBounce($('#wardrobeRuby'))});preview.append(ruby);content.append(preview);
     const grid=div('wardrobe-grid');WEARABLES.forEach(it=>grid.append(homeItemButton(it)));content.append(grid);
-  }else if(houseTab==='room')renderRoom(content);
+    // 換裝會整個重畫：圖同步解碼才不會閃一下
+    content.querySelectorAll('img').forEach(i=>{i.decoding='sync'});
+  }else if(houseTab==='room'){renderRoom(content);content.querySelectorAll('img').forEach(i=>{i.decoding='sync'})}
   else{
     const album=div('album');album.setAttribute('aria-label','貼紙簿');
     const stickers=store.get('stickers',[]);
@@ -95,7 +108,14 @@ function renderHouse(){
       const id=EMOJI_IDS[st.e];
       if(id)album.insertAdjacentHTML('beforeend',art(id,st.big?'big':''));
       else {const e=document.createElement('span');e.className='emoji'+(st.big?' big':'');e.textContent=st.e;album.append(e)}
-    });content.append(album);
+    });
+    // 摸摸貼紙：跳一下、唱一個音
+    album.addEventListener('click',e=>{
+      const i=[...album.children].findIndex(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}),el=album.children[i];
+      if(!el||!stickers.length)return;
+      sfx.note(i%10);buzz(10);FX.pop(el,1.35,420);FX.burst(el,{n:6,size:6,speed:170});
+    });
+    content.append(album);
   }
 }
 function renderRoom(content){
@@ -105,7 +125,8 @@ function renderRoom(content){
   // 還沒有家具時商店按鈕會晃，引導去買
   const cart=document.createElement('button');cart.className='icon-btn room-cart'+(hasFurniture?'':' wiggle');cart.setAttribute('aria-label','商店');cart.innerHTML=art('cart');cart.onclick=openHomeShop;scene.append(cart);
   const tray=div('room-tray');tray.id='roomTray';tray.setAttribute('aria-label','收納盒，把家具拖進房間');
-  tray.innerHTML=art('store_tray','tray-hint');
+  // 空的收納盒畫幾個虛線格子，一看就知道是放東西的地方
+  tray.innerHTML='<i class="tray-slots" aria-hidden="true"></i>';
   ROOM_ITEMS.filter(it=>homeState.owned.includes(it.id)).forEach(it=>{
     const placement=homeState.room.find(p=>p.id===it.id),b=document.createElement('button');
     b.className='room-object tier-'+it.tier;b.dataset.id=it.id;b.setAttribute('aria-label',it.n+'，拖曳移動');b.innerHTML=art(it.id);
@@ -115,7 +136,7 @@ function renderRoom(content){
   });
   content.append(scene,tray);
   // 收納盒裡有家具就示範一次「拖進房間」
-  setTimeout(()=>{const first=tray.querySelector('.room-object');if(first&&first.isConnected&&scene.isConnected&&$('#houseShop').hidden)hintDrag(first,scene)},1200);
+  setTimeout(()=>{const first=tray.querySelector('.room-object');if(first&&first.isConnected&&scene.isConnected&&!$('#house').hidden&&$('#houseShop').hidden&&!$('body>.room-object'))hintDrag(first,scene)},1200);
   roomWalker=walkRoomRuby(scene,ruby,content);
 }
 // 找出手指點到的是哪件配件：「穿在身上」的圖層蓋住整隻露比，所以要看該點的圖片是不是透明的
@@ -227,8 +248,9 @@ function positionRoomObject(b,p){
 }
 function roomDraggable(b,id,scene,tray){
   b.addEventListener('pointerdown',e=>{
-    if(e.button!==0)return;e.preventDefault();sfx.pop();
-    const rect=b.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,wasInRoom=b.classList.contains('in-room');
+    // 已經有一隻手指拖著它：第二隻手指不算
+    if(e.button!==0||b.classList.contains('room-dragging'))return;e.preventDefault();sfx.pop();buzz(12);stopHints();
+    const pid=e.pointerId,rect=b.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,wasInRoom=b.classList.contains('in-room');
     b.classList.add('room-dragging');
     // 拖曳時移到最上層，才不會被下方的收納盒蓋住
     document.body.append(b);try{b.setPointerCapture(e.pointerId)}catch(_){}
@@ -236,12 +258,24 @@ function roomDraggable(b,id,scene,tray){
     const it=ROOM_ITEMS.find(it=>it.id===id),rubyW=parseFloat(scene.style.getPropertyValue('--ruby-w'))||100,S=Math.round(rubyW*(it&&it.k||1));
     const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
     b.style.position='fixed';b.style.transform='none';b.style.width=b.style.height=S+'px';b.style.fontSize=Math.round(S*.85)+'px';
-    const move=ev=>{b.style.left=cx-S/2+ev.clientX-sx+'px';b.style.top=cy-S/2+ev.clientY-sy+'px'};move(e);
+    const move=ev=>{if(ev.pointerId!==pid)return;b.style.left=cx-S/2+ev.clientX-sx+'px';b.style.top=cy-S/2+ev.clientY-sy+'px'};move(e);
     const finish=ev=>{
+      if(ev.pointerId!==undefined&&ev.pointerId!==pid)return;
       b.removeEventListener('pointermove',move);b.removeEventListener('pointerup',finish);b.removeEventListener('pointercancel',finish);b.removeEventListener('lostpointercapture',cancel);
       b.remove();
-      const tap=ev.type!=='pointercancel'&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<8;
+      // 拖到一半就離開房間（返回手勢）：放回原位，不動存檔
+      if(!scene.isConnected||$('#house').hidden||houseTab!=='room')return;
+      // 收納盒裡手抖一下也算點
+      const moved=Math.hypot(ev.clientX-sx,ev.clientY-sy),tb=tray.getBoundingClientRect();
+      const tap=ev.type!=='pointercancel'&&(moved<8||(!wasInRoom&&moved<26&&ev.clientX>=tb.left&&ev.clientX<=tb.right&&ev.clientY>=tb.top));
       if(tap&&wasInRoom){homeStore(homeState,id);saveHome();sfx.pop();renderHouse();return}
+      // 收納盒裡點一下就自己跳進房間（不用會拖）：吊飾、窗簾在牆上，其他在地板
+      if(tap){
+        const wall=['curtains','star_mobile'].includes(id);
+        homePlace(homeState,id,20+Math.random()*55,wall?24:72+Math.random()*16);saveHome();sfx.snap();renderHouse();
+        const placed=$(`#roomScene [data-id="${id}"]`);if(placed){FX.squash(placed);FX.burst(placed,{n:10,size:6,speed:200})}
+        return;
+      }
       if(ev.type!=='pointercancel'){
         const r=scene.getBoundingClientRect(),t=tray.getBoundingClientRect();
         if(ev.clientX>=t.left&&ev.clientX<=t.right&&ev.clientY>=t.top&&ev.clientY<=t.bottom)homeStore(homeState,id);
@@ -252,6 +286,7 @@ function roomDraggable(b,id,scene,tray){
         saveHome();sfx.pop();
       }
       renderHouse();
+      const placed=$(`#roomScene [data-id="${id}"]`);if(placed&&ev.type==='pointerup'){FX.squash(placed);sfx.thud()}
     };
     const cancel=()=>finish({type:'pointercancel'});
     b.addEventListener('pointermove',move);b.addEventListener('pointerup',finish);b.addEventListener('pointercancel',finish);b.addEventListener('lostpointercapture',cancel);
@@ -260,12 +295,15 @@ function roomDraggable(b,id,scene,tray){
 function openHomeShop(){
   sfx.pop();shopOpener=$('.room-cart');
   const sheet=$('#houseShop');sheet.replaceChildren();sheet.hidden=false;
-  const header=div('shop-header'),close=document.createElement('button');close.className='icon-btn';close.setAttribute('aria-label','關閉商店');close.innerHTML=art('close');close.onclick=closeHomeShop;
-  header.innerHTML=`<span>${art('cart')} 商店</span>`;header.append(close);sheet.append(header);
+  stopHints();
+  const header=div('shop-header'),close=document.createElement('button');close.className='icon-btn shop-close';close.setAttribute('aria-label','關閉商店');close.onclick=()=>{sfx.pop();closeHomeShop()};
+  // 星星數跟著顯示，小孩才知道還買得起什麼
+  header.innerHTML=`<span class="shop-cart">${art('cart')}</span><span class="stars">${art('star')} <b>${stars}</b></span>`;header.append(close);sheet.append(header);
   const grid=div('house-shop-grid');ROOM_ITEMS.forEach(it=>grid.append(homeItemButton(it,true)));sheet.append(grid);
   $('#houseContent').inert=true;$('.house-tabs').inert=true;$('#house .bar').inert=true;close.focus();
 }
 function closeHomeShop(){
+  if($('#houseShop').hidden)return;
   $('#houseShop').hidden=true;$('#houseContent').inert=false;$('.house-tabs').inert=false;$('#house .bar').inert=false;
   if(!shopOpener?.isConnected)shopOpener=$('.room-cart');shopOpener?.focus();
 }
@@ -275,7 +313,7 @@ function initRubyHome(){
   homeState={stars,owned:Array.isArray(owned)?[...new Set(owned.filter(id=>homeItem(id)))]:[],worn:{},room:[]};
   WEARABLES.forEach(it=>{if(worn&&(worn[it.id]===true||worn[it.slot]===it.id)&&homeState.owned.includes(it.id))homeState.worn[it.id]=true});
   if(Array.isArray(room))room.forEach(p=>{if(p)homePlace(homeState,p.id,p.x,p.y)});
-  const icons={wardrobe:'wardrobe',room:'room_tab',stickers:'sticker_album'},labels={wardrobe:'衣櫃',room:'房間',stickers:'貼紙'};
+  const icons={wardrobe:'pink_bow',room:'room_bed',stickers:'rainbow'},labels={wardrobe:'衣櫃',room:'房間',stickers:'貼紙'};
   document.querySelectorAll('[data-house-tab]').forEach(b=>{
     // 貼紙簿是舊版留下的：現在不再發貼紙，只有舊存檔裡有貼紙才顯示
     if(b.dataset.houseTab==='stickers')b.hidden=!store.get('stickers',[]).length;
@@ -286,7 +324,16 @@ function initRubyHome(){
   });
   const open=()=>{homeState.stars=stars;sfx.pop();show('house');renderHouse()};
   $('#houseBtn').onclick=open;$('#starsBtn').onclick=open;
-  $('#homeRuby').onclick=()=>{sfx.pop();rubyBounce($('#homeRuby').firstElementChild)};
+  // 摸摸首頁的露比：開心跳一下、冒愛心，音一次比一次高
+  let pets=0;
+  $('#homeRuby').onclick=()=>{
+    const b=$('#homeRuby');sfx.note(pets++%8+2);buzz(12);FX.burst(b,{n:9,shape:'heart',colors:['#FF7AA8','#FF9EC0','#fff'],size:8,speed:200,g:120});
+    if(!homeRubySleeping&&b.firstElementChild&&!b.querySelector('.home-ruby-cheer')){
+      b.innerHTML=art('ruby_cheer','home-ruby-cheer');
+      setTimeout(()=>{if(b.querySelector('.home-ruby-cheer'))paintHomeRuby()},900);
+    }
+    rubyBounce(b.firstElementChild);
+  };
   $('#houseShop').addEventListener('keydown',e=>{
     if(e.key==='Escape'){closeHomeShop();return}
     if(e.key==='Tab'){

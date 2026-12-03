@@ -4,74 +4,111 @@
 #home .icon-btn{width:48px;height:48px}
 #home .stars{min-height:48px;padding:4px 16px}
 .lobby-hero{display:flex;align-items:center;gap:8px;width:min(100%,680px);margin:0 auto;padding:0 14px 4px;flex-shrink:0}
-#homeRuby{width:clamp(56px,10vh,84px);height:clamp(56px,10vh,84px);flex-shrink:0}
-#homeRuby>.home-ruby-sleep{width:100%;height:100%;font-size:60px}
-.lobby-title{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+#homeRuby{width:clamp(56px,10.5vh,96px);height:clamp(56px,10.5vh,96px);flex-shrink:0;transform-origin:50% 90%;animation:ruby-breathe 2.6s ease-in-out infinite}
+#homeRuby>.home-ruby-sleep,#homeRuby>.home-ruby-cheer{width:100%;height:100%;font-size:60px}
+@keyframes ruby-breathe{0%,100%{transform:scale(1) rotate(-1.5deg)}50%{transform:scale(1.03,.98) rotate(2deg)}}
+.lobby-title{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
 .title{display:flex;justify-content:center;gap:3px;margin:0;font-weight:400;font-size:clamp(16px,5vw,32px)}
-.title span{display:grid;place-items:center;width:1.5em;height:1.5em;background:var(--t);color:#2F3A68;border:3px solid var(--ink);border-radius:.36em;box-shadow:0 4px 0 var(--ink);transform:rotate(var(--r))}
+.title span{display:grid;place-items:center;width:1.5em;height:1.5em;background:linear-gradient(#ffffff80,#fff0 50%),var(--t);color:#2F3A68;border:3px solid #2F3A68;border-radius:.36em;box-shadow:0 4px 0 #2F3A68;transform:rotate(var(--r))}
+/* 難度：一顆、兩顆、三顆星（跟遊戲方塊上的徽章一樣），不識字也看得懂 */
 .diff{display:flex;justify-content:center;gap:5px}
-.diff button{min-height:34px;padding:1px 9px;border-radius:999px;border:2px solid var(--ink);background:var(--paper);font-size:13px;white-space:nowrap}
-.diff button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.diff button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:46px;min-height:44px;padding:1px 6px;border-radius:16px;border:3px solid #2F3A68;background:#FFFDF7;color:#2F3A68;font-size:12px;line-height:1.1;white-space:nowrap;transition:transform .12s}
+.diff-stars{display:flex;justify-content:center;font-size:16px;line-height:1}
+.diff button[aria-pressed="true"]{background:#2F3A68;color:#FFFDF7;box-shadow:0 0 0 3px #FFD35C}
+.diff button:active{transform:scale(.94)}
 /* 派對按鈕：一直跳的禮物盒 */
-.party-btn{position:relative;flex-shrink:0;width:clamp(72px,20vw,104px);height:clamp(72px,20vw,104px);border-radius:30px;display:grid;place-items:center;
+.party-btn{position:relative;flex-shrink:0;width:clamp(68px,20vw,108px);height:clamp(68px,20vw,108px);border-radius:30px;display:grid;place-items:center;
   background:conic-gradient(from 20deg,#FF9EC0,#FFD35C,#A8E6B8,#9FD8FF,#C9B5FF,#FF9EC0);border:4px solid #fff;box-shadow:0 5px 0 #D9689A,0 0 0 3px #2F3A6833;transition:transform .08s,box-shadow .08s}
+.party-btn::before{content:'';position:absolute;inset:-8px;border-radius:36px;border:4px solid #FFD35C;opacity:0;animation:party-halo 1.8s ease-out infinite;pointer-events:none}
 .party-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #D9689A}
-.party-btn .art,.party-btn .emoji{font-size:clamp(52px,15vw,80px);animation:party-jump 1.8s ease-in-out infinite;filter:drop-shadow(0 3px 2px #2F3A6855)}
+.party-btn .art,.party-btn .emoji{font-size:clamp(50px,15vw,84px);animation:party-jump 1.8s ease-in-out infinite;filter:drop-shadow(0 3px 2px #2F3A6855)}
 @keyframes party-jump{0%,55%,100%{transform:translateY(0) rotate(0)}65%{transform:translateY(4px) scale(1.08,.9)}78%{transform:translateY(-10px) rotate(-6deg) scale(.96,1.06)}90%{transform:translateY(0) rotate(5deg) scale(1.04,.96)}}
+@keyframes party-halo{0%,60%{opacity:0;transform:scale(.9)}72%{opacity:.9}100%{opacity:0;transform:scale(1.12)}}
 /* 分類頁籤 */
-.lobby-tabs{display:flex;justify-content:center;gap:7px;padding:4px 10px 8px;flex-shrink:0}
-.lobby-tabs button{position:relative;flex:1;max-width:92px;min-height:56px;display:grid;place-items:center;border-radius:20px;border:3px solid #2F3A68;background:color-mix(in srgb,var(--c) 70%,#fff);box-shadow:0 4px 0 #2F3A68;transition:transform .12s}
+.lobby-tabs{display:flex;justify-content:center;gap:7px;padding:6px 12px 10px;flex-shrink:0}
+.lobby-tabs button{position:relative;flex:1;max-width:92px;min-height:54px;display:grid;place-items:center;border-radius:20px;border:3px solid #2F3A68;background:linear-gradient(#ffffff80,#fff0 55%),color-mix(in srgb,var(--c) 70%,#fff);box-shadow:0 4px 0 #2F3A68;transition:transform .14s}
 .lobby-tabs .art,.lobby-tabs .emoji{font-size:38px}
-.lobby-tabs button[aria-pressed="true"]{background:var(--c);transform:translateY(-4px) scale(1.06);box-shadow:0 7px 0 #2F3A68,0 0 0 4px #fff}
-/* 遊戲方塊 */
-.menu{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;width:min(100%,760px);margin:0 auto;padding:4px 12px 100px;scrollbar-width:none}
+.lobby-tabs button[aria-pressed="true"]{background:linear-gradient(#ffffff80,#fff0 55%),var(--c);transform:translateY(-3px) scale(1.06);box-shadow:0 7px 0 #2F3A68,0 0 0 4px #fff}
+.lobby-tabs button[aria-pressed="true"] .art{animation:tab-sway 2.4s ease-in-out infinite}
+@keyframes tab-sway{0%,100%{rotate:-5deg}50%{rotate:6deg}}
+/* 遊戲方塊：每一類一塊同色的底板，上下邊緣淡出 */
+.menu{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;width:min(100%,780px);margin:0 auto;padding:12px 10px 18px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(#0000,#000 12px,#000 calc(100% - 18px),#0000);mask-image:linear-gradient(#0000,#000 12px,#000 calc(100% - 18px),#0000)}
 .menu::-webkit-scrollbar{display:none}
-.menu-head{display:flex;align-items:center;gap:8px;margin:10px 2px 7px;font-size:17px;color:#2F3A68}
-.menu-head>span:first-child{display:grid;place-items:center;width:38px;height:38px;border-radius:14px;background:var(--c);border:3px solid #2F3A68;font-size:26px}
-.menu-head b{font-weight:400;background:#fffdf7e6;border-radius:999px;padding:2px 12px}
-.menu-head:first-child{margin-top:2px}
-.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
-.game-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:7px 2px 6px;background:linear-gradient(#ffffff70,#ffffff00 45%),var(--c);color:#2F3A68;border:3px solid #2F3A68;border-radius:24px;box-shadow:0 5px 0 #2F3A68;font-size:clamp(13px,3.8vw,19px);line-height:1.2;transition:transform .08s,box-shadow .08s;touch-action:pan-y}
-.game-btn:active{transform:translateY(4px);box-shadow:0 1px 0 #2F3A68}
-.tile-art{font-size:clamp(58px,18vw,96px);line-height:1;display:grid;place-items:center}
-.tile-name{white-space:nowrap}
-.tile-badge{position:absolute;right:-5px;top:-7px;display:flex;gap:0;background:#FFFDF7;border:2px solid #2F3A68;border-radius:999px;padding:1px 4px;font-size:14px;line-height:1}
+.menu-sec{position:relative;padding:11px 10px 15px;margin-bottom:10px;border-radius:30px;border:3px solid #ffffffd0;background:color-mix(in srgb,var(--c) 38%,#ffffffd9)}
+/* 分類名牌壓在底板的上緣，不多占一排 */
+.menu-sec:has(.menu-head){padding-top:30px;margin-top:20px}
+.menu-head{position:absolute;left:12px;top:-20px;display:flex;align-items:center;gap:7px;padding-right:14px;border-radius:17px;background:#FFFDF7;border:3px solid #2F3A68;font-size:17px;color:#2F3A68;z-index:2}
+.menu-head>span:first-child{display:grid;place-items:center;width:38px;height:36px;border-radius:13px;background:var(--c);font-size:29px}
+.menu-head b{font-weight:400}
+.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
+.menu-grid[data-cols="2"] .tile-art{font-size:clamp(58px,10vh,104px)}
+.game-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;padding:8px 2px 6px;background:linear-gradient(#ffffff8c,#ffffff00 48%),var(--c);color:#2F3A68;border:3px solid #2F3A68;border-radius:24px;box-shadow:0 5px 0 #2F3A68;font-size:clamp(13px,3.8vw,19px);line-height:1.2;transition:transform .08s,box-shadow .08s;touch-action:pan-y}
+.game-btn::after{content:'';position:absolute;left:9px;top:7px;width:24px;height:9px;border-radius:99px;background:#ffffffb8;rotate:-18deg;pointer-events:none}
+.game-btn:active{transform:translateY(4px) scale(.97);box-shadow:0 1px 0 #2F3A68}
+.tile-art{font-size:clamp(58px,18vw,96px);line-height:1;display:grid;place-items:center;transform-origin:50% 95%}
+.tile-art .art,.tile-art .emoji{scale:var(--k,1)}
+.tile-name{white-space:nowrap;max-width:100%}
+.tile-badge{position:absolute;right:-5px;top:-8px;display:flex;gap:0;background:#FFFDF7;border:2px solid #2F3A68;border-radius:999px;padding:1px 4px;font-size:15px;line-height:1;z-index:1}
 .tile-badge:empty{display:none}
+/* 兩格寬的方塊：補滿最後一排，圖放大、後面有小圓點 */
+.game-btn.wide{flex-direction:row;gap:clamp(6px,3vw,20px);font-size:clamp(15px,4.6vw,24px);background:radial-gradient(circle at 12px 12px,#ffffff66 0 4px,#0000 4.6px) 0 0/26px 26px,linear-gradient(#ffffff80,#ffffff00 60%),var(--c)}
+.game-btn.wide .tile-art{font-size:clamp(66px,21vw,116px)}
+.game-btn.wide .tile-name{background:#fffdf7c9;border-radius:99px;padding:3px .7em}
 /* 下方固定的露比的家 */
-.lobby-dock{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:26px 14px max(10px,env(safe-area-inset-bottom));pointer-events:none;background:linear-gradient(transparent,#ffffffb0 60%)}
-#houseBtn{pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,420px);min-height:60px;padding:2px 16px;background:#FFE7A0;border:3px solid #2F3A68;border-radius:26px;box-shadow:0 5px 0 #2F3A68;color:#2F3A68;font-size:clamp(17px,4.6vw,22px)}
+.lobby-dock{flex-shrink:0;display:flex;justify-content:center;padding:4px 14px 12px}
+#houseBtn{display:flex;align-items:center;justify-content:center;gap:12px;width:min(100%,420px);min-height:60px;padding:2px 16px;background:linear-gradient(#ffffff80,#fff0 50%),#FFE08A;border:3px solid #2F3A68;border-radius:26px;box-shadow:0 5px 0 #2F3A68;color:#2F3A68;font-size:clamp(17px,4.6vw,22px);white-space:nowrap}
 #houseBtn:active{transform:translateY(4px);box-shadow:0 1px 0 #2F3A68}
 #houseBtn .art,#houseBtn .emoji{font-size:46px}
-.parent-tip{margin:16px 4px 0;text-align:center;font-size:12px;line-height:1.5;background:#fffdf7d0;color:#2F3A68;border-radius:12px;padding:4px 10px}
+.parent-tip{margin:4px 4px 0;text-align:center;font-size:12px;line-height:1.5;background:#fffdf7d0;color:#2F3A68;border-radius:12px;padding:4px 10px}
 @media (display-mode:standalone){.parent-tip{display:none}}
 .standalone .parent-tip{display:none}
-@media (min-width:620px){.menu-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.tile-art{font-size:104px}}
-@media (max-height:600px) and (orientation:portrait){.tile-art{font-size:54px}.lobby-tabs button{min-height:46px}.lobby-tabs .art,.lobby-tabs .emoji{font-size:30px}}
+@media (max-width:359px){.lobby-hero{gap:5px;padding:0 9px 3px}.diff{gap:4px}.diff button{min-width:44px;padding:1px;font-size:11px}.diff-stars{font-size:14px}#homeRuby{width:52px;height:52px}.lobby-tabs{gap:5px;padding:5px 9px 9px}}
+@media (min-width:620px){.tile-art{font-size:104px}.game-btn.wide .tile-art{font-size:122px}.diff button{min-width:72px;font-size:15px}.diff-stars{font-size:19px}.menu-sec{padding:12px 14px 16px}.menu-grid{gap:14px}}
+@media (max-height:600px) and (orientation:portrait){.tile-art{font-size:56px}.game-btn.wide .tile-art{font-size:64px}.lobby-tabs button{min-height:46px}.lobby-tabs .art,.lobby-tabs .emoji{font-size:30px}.lobby-dock{padding-bottom:9px}#houseBtn{min-height:52px}#houseBtn .art,#houseBtn .emoji{font-size:38px}}
+/* 平板直向：招牌和頁籤放大 */
+@media (min-width:620px) and (min-height:700px){.lobby-hero{padding-bottom:8px}.lobby-tabs{gap:14px;padding:8px 14px 14px}.lobby-tabs button{max-width:116px;min-height:70px}.lobby-tabs .art,.lobby-tabs .emoji{font-size:50px}.menu-head{font-size:22px}}
+/* 橫向手機：左邊招牌、右邊遊戲 */
 @media (orientation:landscape) and (max-height:560px){
-  #home{display:grid;grid-template-columns:minmax(190px,30%) 1fr;grid-template-rows:auto 1fr auto}
+  #home{display:grid;grid-template-columns:minmax(216px,31%) 1fr;grid-template-rows:auto 1fr auto}
   #home[hidden]{display:none}
-  .home-top{grid-column:1;grid-row:1}
-  .lobby-hero{grid-column:1;grid-row:2;flex-direction:column;justify-content:center;gap:6px}
+  .home-top{grid-column:1;grid-row:1;padding:6px 0 2px 12px;gap:6px}
+  #home .icon-btn{width:46px;height:46px}
+  #home .stars{min-height:46px;padding:4px 10px;font-size:18px}
+  .audio-controls{gap:5px}
+  .lobby-hero{grid-column:1;grid-row:2;flex-direction:column;justify-content:center;gap:10px;padding:0 0 0 12px}
   .lobby-hero #homeRuby{display:none}
   .lobby-title{flex:none}
   .title{font-size:20px}
-  .diff{flex-wrap:wrap}
-  .lobby-tabs{grid-column:2;grid-row:1;align-self:center;padding:6px 10px}
+  .diff button{min-width:52px;font-size:12px;padding:1px 5px}.diff-stars{font-size:15px}
+  .party-btn{width:88px;height:88px}.party-btn .art,.party-btn .emoji{font-size:66px}
+  .lobby-tabs{grid-column:2;grid-row:1;align-self:center;padding:9px 12px 5px}
   .lobby-tabs button{min-height:44px}.lobby-tabs .art,.lobby-tabs .emoji{font-size:30px}
   .menu{grid-column:2;grid-row:2/4;padding-bottom:20px}
-  .menu-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .tile-art{font-size:64px}
-  .lobby-dock{position:static;grid-column:1;grid-row:3;padding:4px 12px 8px;background:none}
+  .game-btn{font-size:clamp(12px,2.1vw,17px)}
+  .game-btn.wide{font-size:clamp(13px,2.3vw,18px);gap:6px}
+  .tile-art{font-size:62px}.game-btn.wide .tile-art{font-size:68px}
+  .lobby-dock{grid-column:1;grid-row:3;padding:2px 0 10px 12px}
+  #houseBtn{min-height:54px;gap:8px;padding:2px 8px;font-size:17px}#houseBtn .art,#houseBtn .emoji{font-size:40px}
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lobby-dock{background:linear-gradient(transparent,#1b2350cc 60%)}}
+/* 夜晚首頁：月亮往上移，不要被招牌蓋住 */
+@media (prefers-color-scheme:dark) and (max-aspect-ratio:3/5){:root:not([data-theme="light"]) #home{background-size:auto 108%;background-position:center -20px}}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .menu-sec{background:color-mix(in srgb,var(--c) 30%,#2b3470cc);border-color:#ffffff38}
+}
+/* 進遊戲的轉場 */
+.launch{position:fixed;inset:0;z-index:97;overflow:hidden}
+.launch-disc{position:absolute;border-radius:50%;will-change:transform}
+.launch-art{position:absolute;left:0;top:0;font-size:min(46vw,46vh,260px);line-height:1;will-change:transform;filter:drop-shadow(0 8px 4px #2F3A6844)}
 
 /* 遊戲中的上排 */
 .bar{gap:6px;flex-shrink:0;z-index:2}
-@media (max-width:360px){.bar{padding:10px 8px}.progress{gap:2px;padding:4px 6px}.progress i{width:25px;height:25px;font-size:23px}.progress .party-dot{width:30px;height:30px;font-size:24px}}
 #retryBtn .art,#retryBtn .emoji{font-size:32px}
 .progress .party-dot{width:34px;height:34px;border-radius:12px;font-size:28px;filter:grayscale(1) opacity(.35)}
 .progress .party-dot.on,.progress .party-dot.now{filter:none}
 .progress .party-dot.now{outline:3px solid #FF7AA8;outline-offset:-1px}
+.progress .party-dot.new{animation:boing .7s}
+@media (max-width:360px){.bar{padding:10px 8px}.progress{gap:2px;padding:4px 6px}.progress i{width:25px;height:25px;font-size:23px}.progress .party-dot{width:29px;height:29px;font-size:24px}}
 /* 各分類的背景（夜間模式蓋一層深藍，圖還沒好就用漸層） */
 :root #game#game[data-bg="relax"]{background:url(../assets/game/bg/party-relax-portrait.webp) center/cover no-repeat,linear-gradient(#FFE3EF,#FFF6E8)}
 :root #game#game[data-bg="brain"]{background:url(../assets/game/bg/party-brain-portrait.webp) center/cover no-repeat,linear-gradient(#D9F5E5,#F4FBEF)}
@@ -82,25 +119,57 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #game[data-bg]:not([data-bg="space"])::before{content:'';position:absolute;inset:0;background:#1d2350;opacity:.38;pointer-events:none}}
 #game>*{position:relative}
 #stage{isolation:isolate}
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:95}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99}
 .fx-fly{position:fixed;z-index:94;pointer-events:none;display:grid;place-items:center}
 .fx-fly>.art,.fx-fly>.emoji{width:100%;height:100%}
 .fx-canvas{position:absolute;inset:0;touch-action:none}
 
-/* 過五關的獎勵畫面／派對中場卡 */
-.end-panel{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.2vh,20px);padding:18px;background:radial-gradient(circle at 50% 32%,#fff8dc,#ffd6e7 60%,#d7c4ff)}
-.end-panel[hidden]{display:none}
-.end-ruby{font-size:clamp(120px,27vh,230px);line-height:1;animation:boing .8s cubic-bezier(.3,1.6,.5,1)}
-.end-stars{display:flex;gap:4px;font-size:clamp(34px,10vw,56px)}
+/* 過五關的獎勵畫面／派對中場卡（要在遊戲的所有東西上面，粒子再上面） */
+.end-panel{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3.4vh,36px);padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));overflow:hidden;background:radial-gradient(circle at 50% 32%,#fff8dc,#ffd6e7 60%,#d7c4ff)}
+.end-panel[hidden],.party-card[hidden]{display:none}
+/* 慢慢轉的光芒 */
+.end-panel::before,.party-card::before{content:'';position:absolute;left:50%;top:34%;width:64vmax;height:64vmax;margin:-32vmax;background:repeating-conic-gradient(#ffffff66 0 10deg,#fff0 10.6deg 23.4deg,#ffffff66 24deg);-webkit-mask-image:radial-gradient(closest-side,#000 8%,#0000 98%);mask-image:radial-gradient(closest-side,#000 8%,#0000 98%);will-change:transform;animation:end-rays 40s linear infinite;pointer-events:none}
+/* 小張圖放大著轉，手機才不會吃力 */
+@keyframes end-rays{from{transform:scale(2.6)}to{transform:scale(2.6) rotate(360deg)}}
+.end-top,.end-main{position:relative;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2vh,18px);width:100%}
+.end-ruby{position:relative;font-size:clamp(120px,30vh,280px);line-height:1;animation:boing .8s cubic-bezier(.3,1.6,.5,1),end-ruby-hop 1.3s .9s ease-in-out infinite}
+@keyframes end-ruby-hop{0%,60%,100%{translate:0 0;scale:1}68%{translate:0 4px;scale:1.05 .94}82%{translate:0 -16px;scale:.97 1.04}94%{translate:0 0;scale:1.03 .97}}
+.end-trophy{position:absolute;right:-.28em;bottom:-.04em;font-size:.46em}
+.end-stars{display:flex;justify-content:center;gap:4px;font-size:clamp(38px,11vw,66px)}
 .end-stars>*{animation:boing .6s backwards}
-.end-row{display:flex;gap:14px;justify-content:center;width:100%;max-width:520px}
-.end-row .game-btn{flex:1;max-width:150px}
-.end-row .tile-art{font-size:clamp(60px,20vw,104px)}
-.end-again{outline:5px solid #FF7AA8;outline-offset:3px;animation:end-pulse 1.4s ease-in-out infinite}
+.after-party .end-stars{font-size:clamp(32px,9vw,58px)}
+.end-stars .bonus{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 5px #FF7AA8)}
+.end-row{display:flex;gap:clamp(12px,3.6vw,22px);justify-content:center;width:100%;max-width:640px;padding:0 4px}
+.end-row .game-btn{flex:1;max-width:190px;min-height:clamp(112px,19vh,190px);animation:end-tile .5s calc(.5s + var(--i)*.12s) cubic-bezier(.3,1.5,.5,1) backwards}
+@keyframes end-tile{from{transform:translateY(60px) scale(.6);opacity:0}}
+.end-row .tile-art{font-size:clamp(60px,20vw,120px)}
+.end-row .tile-badge{font-size:18px}
+.end-row .tile-art .art{scale:min(var(--k,1),1.15)}
+/* 還在連點的手指：先看獎勵，等一下才能按 */
+.arming .end-main{pointer-events:none}
+.game-btn.end-again{outline:5px solid #FF7AA8;outline-offset:3px;animation:end-tile .5s .5s cubic-bezier(.3,1.5,.5,1) backwards,end-pulse 1.4s 1.2s ease-in-out infinite}
 @keyframes end-pulse{50%{scale:1.05}}
-.end-again::after{content:"";position:absolute;right:-14px;top:-16px;width:46px;height:46px;background:#fffdf7 var(--refresh) center/34px no-repeat;border:3px solid #2F3A68;border-radius:50%}
-.end-home{width:64px;height:64px;font-size:34px}
-.party-card{position:fixed;inset:0;z-index:98;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:conic-gradient(from 0deg at 50% 45%,#ffd35c,#ff9ec0,#9fd8ff,#a8e6b8,#c9b5ff,#ffd35c);color:#2F3A68;font-size:28px}
-.party-card[hidden]{display:none}
-.party-card .tile-art{font-size:clamp(130px,40vw,220px);width:clamp(180px,56vw,300px);height:clamp(180px,56vw,300px);border-radius:44px;background:#fffdf7;border:6px solid #2F3A68;animation:boing .7s cubic-bezier(.3,1.6,.5,1)}
+.game-btn.end-again::after{left:-13px;top:-27px;width:48px;height:48px;rotate:none;background:#fffdf7 var(--refresh) center/34px no-repeat;border:3px solid #2F3A68;border-radius:50%}
+.end-home{width:68px;height:68px;font-size:38px;background:#FFFDF7;border-color:#2F3A68;box-shadow:0 4px 0 #2F3A68}
+.party-card{position:fixed;inset:0;z-index:96;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4vh,20px);overflow:hidden;padding:12px;background:radial-gradient(circle at 50% 40%,#fff6,#fff0 55%),conic-gradient(from 0deg at 50% 45%,#ffd35c,#ff9ec0,#9fd8ff,#a8e6b8,#c9b5ff,#ffd35c);color:#2F3A68;font-size:28px}
+.party-card>*{position:relative}
+.party-card .tile-art{font-size:min(40vw,34vh,230px);width:min(60vw,46vh,320px);height:min(60vw,46vh,320px);flex-shrink:0;border-radius:44px;background:linear-gradient(#ffffffa0,#fff0 50%),var(--c);border:6px solid #2F3A68;box-shadow:0 10px 0 #2F3A68;transform-origin:50% 50%;animation:boing .7s cubic-bezier(.3,1.6,.5,1)}
 .party-card b{font-weight:400;background:#fffdf7;border-radius:999px;padding:4px 22px;border:3px solid #2F3A68}
+/* 派對路線：五款遊戲，現在這款放大 */
+.party-path{display:flex;align-items:center;gap:clamp(8px,2.6vw,18px)}
+.party-path i{position:relative;display:grid;place-items:center;width:clamp(40px,11vw,58px);height:clamp(40px,11vw,58px);border-radius:18px;background:#fffdf7;border:3px solid #2F3A68;font-size:clamp(28px,8vw,42px);line-height:1}
+.party-path i:not(.on):not(.now) .art{filter:grayscale(1) opacity(.45)}
+.party-path .now{scale:1.2;border-color:#FF4F93;box-shadow:0 0 0 4px #fff;animation:end-pulse2 .8s ease-in-out infinite}
+@keyframes end-pulse2{50%{scale:1.32}}
+.party-done{position:absolute;right:-10px;bottom:-9px;font-size:26px}
+@media (orientation:landscape) and (max-height:560px){
+  .end-panel{flex-direction:row;gap:14px}
+  .end-top{width:36%}.end-main{width:60%;flex-direction:column}
+  .end-ruby{font-size:min(46vh,220px)}
+  .end-stars,.after-party .end-stars{font-size:min(5.6vw,40px);gap:2px;flex-wrap:wrap}
+  .end-row .game-btn{min-height:0;max-width:150px}
+  .end-row .tile-art{font-size:min(22vh,92px)}
+  .end-home{width:58px;height:58px;font-size:32px}
+  .party-card{font-size:20px;gap:8px}
+  .party-path i{width:40px;height:40px;font-size:30px}
+}

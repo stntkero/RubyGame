@@ -33,15 +33,16 @@
 .g-sea .sea-left{position:absolute;inset:26%;display:grid;place-items:center;font-size:calc(var(--cell)*.4);opacity:.8;animation:sea-show .5s .3s cubic-bezier(.3,1.5,.5,1) backwards}
 .g-sea .sea-left>*{width:100%;height:100%}
 /* 海浪蓋子 */
-.g-sea .sea-cover{position:absolute;inset:0;border-radius:24%;overflow:hidden;background:linear-gradient(var(--a),var(--b) 55%);border:3px solid #2F3A68;box-shadow:0 4px 0 var(--d),0 4px 0 1px #2F3A68;animation:sea-float 2.6s ease-in-out infinite;animation-delay:var(--dl)}
+.g-sea .sea-cover{position:absolute;inset:0;border-radius:24%;overflow:hidden;background:linear-gradient(var(--a),var(--b) 55%);border:3px solid #2F3A68;box-shadow:0 4px 0 var(--d),0 4px 0 1px #2F3A68}
 .g-sea .sea-cover::after{content:"";position:absolute;left:12%;top:10%;width:30%;height:15%;border-radius:99px;background:#ffffffd0;rotate:-14deg}
 @keyframes sea-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
 .g-sea .sea-wave{position:absolute;left:0;right:0;bottom:-1px;height:56%;overflow:hidden}
 .g-sea .sea-wave::before{content:"";position:absolute;inset:0 -200% 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none'%3E%3Cpath d='M0 18Q25 -6 50 14T100 18V60H0Z' fill='%23fff' opacity='.75'/%3E%3Cpath d='M0 26Q25 2 50 22T100 26V60H0Z' fill='%23fff' opacity='.28'/%3E%3C/svg%3E") 0 0/33.334% 100%;animation:sea-flow 4.5s linear infinite;animation-delay:calc(var(--dl)*-1.7)}
 .g-sea .sea-wave.is-front{height:38%}
 .g-sea .sea-wave.is-front::before{background:var(--front) 0 0/33.334% 100%;animation:sea-flow 3.2s linear infinite reverse}
-/* 格子多的時候少一些動畫，手機才順：浪不流動，每三格才有一格輕輕浮 */
-.g-sea.is-many .sea-wave::before,.g-sea.is-many .sea-cell:not(.is-peek):not(:nth-child(3n))>.sea-cover{animation:none}
+/* 浪在流就不要整格浮（兩個一起動手機會卡）；格子多的時候浪不流，每三格有一格輕輕浮 */
+.g-sea.is-many .sea-wave::before{animation:none}
+.g-sea.is-many .sea-cell:nth-child(3n):not(.is-peek)>.sea-cover{animation:sea-float 2.6s ease-in-out infinite;animation-delay:var(--dl)}
 @keyframes sea-flow{to{transform:translateX(-33.334%)}}
 .g-sea .is-peek>.sea-cover{animation:sea-peek .7s ease-in-out infinite;box-shadow:0 4px 0 var(--d),0 4px 0 1px #2F3A68,0 0 0 5px #FFE38A}
 @keyframes sea-peek{0%,100%{transform:rotate(-4deg) scale(1.02)}50%{transform:rotate(4deg) translateY(-5%) scale(1.04)}}

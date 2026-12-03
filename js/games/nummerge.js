@@ -103,6 +103,15 @@ function nmStart(lv,rand=Math.random){
   return cells;
 }
 const NM_FACE='<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="#2F3A68" stroke-width="5" stroke-linecap="round"><path d="M36 18C30 2 18 0 14 8M64 18C70 2 82 0 86 8" stroke="#FFFDF7" stroke-width="10"/><path d="M36 16C30 2 18 0 14 8M64 16C70 2 82 0 86 8"/><circle cx="14" cy="9" r="6" fill="#FFD35C" stroke-width="4"/><circle cx="86" cy="9" r="6" fill="#FFD35C" stroke-width="4"/><circle cx="50" cy="56" r="40" fill="url(#nmhead)"/><defs><radialGradient id="nmhead" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#E6FBB8"/><stop offset="1" stop-color="#9BDB6C"/></radialGradient></defs><ellipse cx="36" cy="30" rx="9" ry="5" fill="#fff" stroke="none" opacity=".8" transform="rotate(-24 36 30)"/><g fill="#2F3A68" stroke="none"><circle cx="34" cy="53" r="7.5"/><circle cx="66" cy="53" r="7.5"/></g><g fill="#fff" stroke="none"><circle cx="36.5" cy="50" r="2.8"/><circle cx="68.5" cy="50" r="2.8"/></g><g fill="#FF9EC0" stroke="none" opacity=".9"><ellipse cx="22" cy="66" rx="7" ry="5"/><ellipse cx="78" cy="66" rx="7" ry="5"/></g><path d="M40 68q10 12 20 0z" fill="#FF5A7A" stroke-width="4" stroke-linejoin="round"/></svg>';
+// 毛毛蟲的身體怎麼彎：[每節往右幾個身寬, 上下起伏（一節一節輪流）]，挑能讓毛毛蟲最大的
+const NM_WAVES=[[.86,[0,.15,.1,-.09,-.15]],[.72,[-.2,.2]],[.62,[0,.56,0,-.56]]];
+// w×h 裡毛毛蟲（n 節）能多大、每一節的位子（都以身寬為 1）
+function nmWorm(n,w,h){
+  return NM_WAVES.map(([dx,ys])=>{
+    const y=k=>ys[k%ys.length],list=ys.slice(0,n),top=Math.max(.1-Math.min(...list),.26-ys[0]),tall=top+Math.max(...list)+1.12,wide=(n-1)*dx+1.08;
+    return {d:Math.min(w/wide,h/tall,104),wide,tall,at:k=>[k*dx,top+y(k)]};
+  }).reduce((a,b)=>b.d>a.d*1.06?b:a);
+}
 // 數字磚的內容：大數字＋一樣多的點點（五個一排）
 function nmFaceOf(n){return `<b>${n}</b><span class="nm-dots">${'<i></i>'.repeat(n)}</span>`}
 
@@ -374,11 +383,11 @@ GAMES.nummerge=function(stage,L,done){
 
   // 毛毛蟲從左到右排一行小波浪，1、2、3 一看就是順序
   function layWorm(w,h){
-    const d=Math.min(w/(parts.length*.86+.22),h/1.5,104);
-    worm.style.width=w+'px';worm.style.height=d*1.5+'px';worm.style.setProperty('--seg',d+'px');
+    const {d,wide,tall,at}=nmWorm(parts.length,w,h);
+    worm.style.width=w+'px';worm.style.height=d*tall+'px';worm.style.setProperty('--seg',d+'px');
     parts.forEach((p,k)=>{
-      p.style.left=(w-(parts.length*.86+.14)*d)/2+k*d*.86+'px';
-      p.style.top=d*(.3+Math.sin(k*1.25)*.16)+'px';
+      const [x,y]=at(k);
+      p.style.left=(w-(wide-.08)*d)/2+x*d+'px';p.style.top=y*d+'px';
     });
   }
   return ()=>{
@@ -392,7 +401,7 @@ GAMES.nummerge=function(stage,L,done){
     layWorm(wide?Math.min(W-full-gap*2,440):W,(wide?H:H-full-gap*2)-budH);
     board.querySelectorAll('.nm-hole').forEach((e,i)=>{const [x,y]=spot(i);e.style.translate=`${x}px ${y}px`});
     cells.forEach((t,i)=>{if(t)put(t,i)});
-    draw();
+    next.style.translate='0 0';draw();
   };
 };
 GAMES.nummerge.lines=NM_SAY;

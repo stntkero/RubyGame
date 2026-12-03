@@ -11,19 +11,54 @@ let stars=store.get('stars',0),soundOn=store.get('sound',true),diff=store.get('d
 if(![1,2,3].includes(diff)){diff=1;store.set('diff',diff)}
 
 /* ---------- 聲音 ---------- */
-let ac;
+let ac,audioBus=null;
 function getAudioContext(){
-  return ac||(ac=new (window.AudioContext||window.webkitAudioContext)());
+  if(!ac){
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    // 來電或切 App 之後恢復：音樂接著放
+    ac.onstatechange=()=>{if(ac.state==='running'&&!document.hidden&&typeof bgmStart==='function'&&bgmWanted)bgmStart()};
+  }
+  return ac;
+}
+// 音效和配音的總出口：平常原音原量，很多聲音疊在一起才壓住，不會爆音（背景音樂走自己的路）
+function audioOut(){
+  const a=getAudioContext();
+  if(!audioBus){
+    if(!a.createDynamicsCompressor)return a.destination;
+    const limit=a.createDynamicsCompressor(),trim=a.createGain();
+    audioBus=a.createGain();
+    limit.threshold.value=-3;limit.knee.value=0;limit.ratio.value=20;limit.attack.value=.001;limit.release.value=.1;
+    trim.gain.value=.822; // 抵銷壓縮器自動補的音量
+    audioBus.connect(limit).connect(trim).connect(a.destination);
+  }
+  return audioBus;
+}
+// 靜音：正在響的音效也馬上停
+let audioMuted=false;
+function audioMute(on){if(!audioBus||on===audioMuted)return;audioMuted=on;audioBus.gain.setTargetAtTime(on?0:1,ac.currentTime,.01)}
+// iOS 來電、切到別的 App 之後聲音會停在 suspended／interrupted：叫醒它
+function wakeAudio(){
+  const a=getAudioContext();
+  if(a.state!=='running'&&a.state!=='closed')a.resume()?.catch?.(()=>{});
+  return a;
+}
+// 同時最多幾個聲音；聲音還沒解鎖時只留最前面幾個，不會解鎖後一口氣全部響
+let audioEnds=[];
+function audioSlot(sec){
+  const a=wakeAudio(),now=a.currentTime;
+  audioEnds=audioEnds.filter(t=>t>now);
+  if(audioEnds.length>=(a.state==='running'?40:3))return false;
+  audioEnds.push(now+sec);return true;
 }
 function tone(freq,dur=.15,type='sine',delay=0,vol=.2){
-  if(!soundOn)return;
+  if(!soundOn){audioMute(true);return}
   try{
-    ac=getAudioContext();
-    if(ac.state==='suspended')ac.resume();
+    if(!audioSlot(delay+dur))return;
+    const out=audioOut();audioMute(false);
     const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
     o.type=type;o.frequency.setValueAtTime(freq,t);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur+.05);
+    o.connect(g).connect(out);o.onended=()=>g.disconnect();o.start(t);o.stop(t+dur+.05);
   }catch(e){}
 }
 const sfx={
@@ -69,20 +104,27 @@ function say(text){
   stopVoice();
   const id=sayId,f=typeof VOICE_FILES!=='undefined'&&VOICE_FILES[text];
   if(!f){speak(text,id);return}
-  try{if(getAC().state==='suspended')ac.resume()}catch(e){speak(text,id);return}
+  try{wakeAudio()}catch(e){speak(text,id);return}
   loadVoice(f).then(buf=>{
     if(id!==sayId||!soundOn)return;
-    const s=ac.createBufferSource();s.buffer=buf;s.connect(ac.destination);s.start();voiceSrc=s;duck(true);
+    const s=ac.createBufferSource();s.buffer=buf;s.connect(audioOut());audioMute(false);s.start();voiceSrc=s;duck(true);
     s.onended=()=>{if(voiceSrc===s){voiceSrc=null;duck(false)}};
   }).catch(()=>{if(id===sayId)speak(text,id)});
 }
-// 第一次觸碰時解鎖音訊（iOS 需要），並在背景把所有配音檔先下載好（只下載、不解壓縮；離線也念得出來）
-document.addEventListener('pointerdown',()=>{
-  try{if(getAC().state==='suspended')ac.resume()}catch(e){return}
-  if(typeof VOICE_FILES==='undefined')return;
-  if(navigator.connection?.saveData)return;
-  Object.values(VOICE_FILES).reduce((p,f)=>p.then(()=>fetchVoice(f)).catch(()=>{}),Promise.resolve());
-},{once:true,capture:true});
+// 每次碰畫面都確認聲音是醒的（iOS 要在手指放開時才准解鎖，中斷後也要再解鎖一次）。配音檔由 main.js 在閒下來時存好
+['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,()=>{if(soundOn)try{wakeAudio()}catch(e){}},{capture:true,passive:true}));
+// 切到背景：聲音整個停下來，省電也不會一直念；回來再叫醒
+document.addEventListener('visibilitychange',()=>{
+  if(!ac)return;
+  try{
+    if(document.hidden){stopVoice();ac.suspend()?.catch?.(()=>{});return}
+    if(!soundOn)return;
+    wakeAudio();
+    // iOS 偶爾顯示正在播卻沒有聲音（時間不走）：重開一次
+    const t=ac.currentTime;
+    setTimeout(()=>{if(!document.hidden&&ac.state==='running'&&ac.currentTime===t)ac.suspend().then(wakeAudio).catch(()=>{})},600);
+  }catch(e){}
+});
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 // 拖曳時 東西浮在手指上方，才不會被手指蓋住；移動不到 TAP_SLOP 算「點一下」
 const TAP_SLOP=10,DRAG_LIFT=22;
@@ -221,19 +263,22 @@ function sizeFor(stage,cols,rowsTotal){
 }
 const cv=$('#confetti'),cx=cv.getContext('2d');let parts=[],raf=0;
 function confetti(n){
-  const dpr=devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+  const dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
   const cs=['#FF5A5F','#FFC93C','#3FA7F5','#4CC38A','#9B6BFF','#FF7AA8'];
   for(let i=0;i<n;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*15,vy:-Math.random()*15-4,
     r:Math.random()*7+6,c:cs[i%6],a:Math.random()*6,life:0});
-  if(!raf)tick();
+  if(!raf){confettiAt=0;raf=requestAnimationFrame(tick)}
 }
-function tick(){
+let confettiAt=0;
+function tick(now){
+  // 以 60 格為準：螢幕是 120 格不會變兩倍快，慢手機也不會變慢動作
+  const k=confettiAt?Math.min(3,(now-confettiAt)/16.67):1;confettiAt=now;
   cx.clearRect(0,0,innerWidth,innerHeight);
-  parts.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;p.life++;
+  parts.forEach(p=>{p.vy+=.35*k;p.x+=p.vx*k;p.y+=p.vy*k;p.a+=.2*k;p.life+=k;
     cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});
   parts=parts.filter(p=>p.y<innerHeight+40&&p.life<240);
   raf=parts.length?requestAnimationFrame(tick):0;
-  if(!raf)cx.clearRect(0,0,innerWidth,innerHeight);
+  if(!raf)cv.width=cv.height=1; // 放完就把整張畫布的記憶體還回去
 }
 
 const GAMES={};

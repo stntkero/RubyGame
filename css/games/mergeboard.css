@@ -14,6 +14,10 @@
 .mb-bubble::before,.mb-bubble::after{content:'';position:absolute;border-radius:50%;background:#fff;border:3px solid #2F3A68}
 .mb-bubble::before{width:22%;height:22%;left:-9%;bottom:6%}
 .mb-bubble::after{width:12%;height:12%;left:-17%;bottom:-3%}
+.mb-shop.stack .mb-guest{gap:0}
+.mb-shop.stack .mb-bubble{width:calc(var(--pet)*.86);height:calc(var(--pet)*.86);font-size:calc(var(--pet)*.65);margin:0 0 calc(var(--pet)*.46) calc(var(--pet)*-.14)}
+.mb-shop.stack .mb-bubble::before{left:0;bottom:-7%}
+.mb-shop.stack .mb-bubble::after{left:-6%;bottom:-17%}
 .mb-bubble>.art,.mb-bubble>.emoji{animation:mb-want 1.8s ease-in-out infinite}
 .mb-guest.hot .mb-bubble{background:#FFF3B0;scale:1.1}
 .mb-guest.yay .mb-pet .art,.mb-guest.yay .mb-pet .emoji{animation:mb-jump .46s ease-in-out infinite}
