@@ -38,7 +38,7 @@ function mergeCall(i){
       const o=a.createOscillator(),k=a.createGain();
       o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
       k.gain.setValueAtTime(.0001,t);k.gain.exponentialRampToValueAtTime(vol,t+dur*.25);k.gain.exponentialRampToValueAtTime(.0001,t+dur);
-      o.connect(k).connect(a.destination);o.start(t);o.stop(t+dur+.02);t+=dur+.02;
+      o.connect(k).connect(audioOut());o.start(t);o.stop(t+dur+.02);t+=dur+.02;
     }
   }catch(e){}
 }

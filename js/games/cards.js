@@ -18,7 +18,7 @@ const CD_LEVELS=[
   [10,[[[3,4],[3,4]],[[2,3,4],[2,3]]],5,.8],
   [10,[[[2,3,4],[2,4]],[[1,2,3,4],[2,3]]],5,.7],
   [10,[[[2,3,4],[3,4]],[[3,4],[2,3,4]]],5,.7],
-  [10,[[[2,3,4],[2,3,4]],[[3,4,3],[3,5]]],4,.6]
+  [10,[[[2,3,4],[2,3,4]],[[3,4,3],[4,4]]],4,.6]
 ];
 function cdLevel(L){
   const [max,shapes,run,useful]=CD_LEVELS[Math.max(0,Math.min(CD_LEVELS.length-1,L-2))];
@@ -271,9 +271,9 @@ GAMES.cards=function(stage,L,done){
     const W=root.clientWidth,H=root.clientHeight,wide=W>H*1.25,gap=10,pad=12;
     let bw,bh,tw,th,tx,ty,mw,mh,sx,sy,bx,by;
     if(wide){
-      bh=Math.min((H-pad*2-gap)/1.85,190);bw=bh/CD_RATIO;
+      bh=Math.min((H-pad*2-gap-12)/1.85,190);bw=bh/CD_RATIO;
       tw=bw*2.45+pad;th=H;tx=W-tw;ty=0;mw=W-tw-gap;mh=H;
-      bx=tx+(tw-bw)/2;by=pad;sx=tx+(tw-bw*.85)/2;sy=H-pad-bh*.85;
+      bx=tx+(tw-bw)/2;by=pad;sx=tx+(tw-bw*.85)/2;sy=H-pad-12-bh*.85;
     }else{
       bw=Math.min(Math.max(92,Math.min(H*.24,230))/CD_RATIO,(W-pad*2)/3.7);bh=bw*CD_RATIO;
       tw=W;th=bh+pad*2;tx=0;ty=H-th;mw=W;mh=H-th-gap;

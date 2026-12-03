@@ -8,6 +8,7 @@ import './puzzle-test.mjs';
 import './rescue-test.mjs';
 import './hide-test.mjs';
 import './home-test.mjs';
+import './lobby-test.mjs';
 import './reactions-test.mjs';
 import './sw-test.mjs';
 import {readdirSync} from 'node:fs';

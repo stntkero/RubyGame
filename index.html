@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#CDEBFF">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/lobby.css">
 <link rel="stylesheet" href="css/games/shop.css">
@@ -118,7 +118,7 @@
           <span style="--t:#FFD35C;--r:-6deg">寶</span><span style="--t:#FF9EC0;--r:4deg">貝</span><span style="--t:#9FD8FF;--r:-3deg">動</span><span style="--t:#A8E6B8;--r:5deg">動</span><span style="--t:#C9B5FF;--r:-4deg">腦</span>
         </h1>
         <div class="diff" role="group" aria-label="難度">
-          <button data-diff="1">普通</button><button data-diff="2">挑戰</button><button data-diff="3">超級挑戰</button>
+          <button data-diff="1"><span class="diff-stars"><span data-art="star"></span></span>普通</button><button data-diff="2"><span class="diff-stars"><span data-art="star"></span><span data-art="star"></span></span>挑戰</button><button data-diff="3"><span class="diff-stars"><span data-art="star"></span><span data-art="star"></span><span data-art="star"></span></span>超級挑戰</button>
         </div>
       </div>
       <button id="partyBtn" class="party-btn" aria-label="派對：連玩五款"><span data-art="party_gift"></span></button>

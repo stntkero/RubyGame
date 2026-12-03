@@ -87,7 +87,8 @@ let seaTheme=Math.floor(Math.random()*SEA_THEMES.length);
 GAMES.sea=function(stage,L,done){
   const base=seaLevel(L),lv=stage.clientWidth>stage.clientHeight*1.15?seaWide(base):base,{w,h}=lv;
   const theme=SEA_THEMES[seaTheme=(seaTheme+1)%SEA_THEMES.length],items=seaHide(lv),guide=diff===1;
-  const look=it=>it.id==='eel'?SEA_EEL:art(it.id);
+  // sync：圖要跟動畫同一格出現，不可以先空白一下
+  const look=it=>it.id==='eel'?SEA_EEL:art(it.id).replace('<img','<img decoding="sync"');
   const root=div('g-sea'),row=div('sea-row'),board=div('sea-board'),grid=div('sea-grid');
   root.style.cssText=`--w:${w};--h:${h};--a:${theme.a};--b:${theme.b};--c:${theme.c};--d:${theme.d}`;
   root.style.setProperty('--front',seaFront(theme.c));
@@ -104,7 +105,7 @@ GAMES.sea=function(stage,L,done){
     el.append(pit,cover);grid.append(el);
     return {i,el,pit,cover,item:items.find(it=>it.cells.includes(i))};
   });
-  root.classList.toggle('is-many',w*h>20);
+  root.classList.toggle('is-many',w*h>12);
   board.append(grid);root.append(row,board);
 
   /* ---------- 版面 ---------- */

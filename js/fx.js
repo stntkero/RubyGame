@@ -1,14 +1,20 @@
 /* 共用特效與音效：粒子、光圈、飛行、震動、動畫迴圈、畫布。所有計時都綁 gen，離開遊戲就自動停 */
 const FX_COLORS=['#FF5A5F','#FFC93C','#3FA7F5','#4CC38A','#9B6BFF','#FF7AA8'];
 const FX=(()=>{
-  let cvs=null,ctx=null,parts=[],raf=0,last=0,dpr=1;
+  let cvs=null,ctx=null,parts=[],raf=0,last=0,W=0,H=0,stale=true;
   const MAX=320;
   function layer(){
     if(cvs)return;
     cvs=document.createElement('canvas');cvs.id='fx';cvs.setAttribute('aria-hidden','true');document.body.append(cvs);
-    ctx=cvs.getContext('2d');fit();addEventListener('resize',fit);
+    ctx=cvs.getContext('2d');addEventListener('resize',()=>{stale=true});
   }
-  function fit(){dpr=Math.min(2,devicePixelRatio||1);cvs.width=innerWidth*dpr;cvs.height=innerHeight*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  // 有東西要畫時才準備畫布；大小沒變就不重配（每格讀 innerWidth 會逼瀏覽器重排，所以記起來）
+  function fit(){
+    if(!stale)return;stale=false;
+    const dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;
+    const w=Math.round(W*dpr),h=Math.round(H*dpr);
+    if(cvs.width!==w||cvs.height!==h){cvs.width=w;cvs.height=h;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  }
   function star(x,y,r){
     ctx.beginPath();
     for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,k=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*k,y+Math.sin(a)*k)}
@@ -20,8 +26,9 @@ const FX=(()=>{
   }
   function tick(now){
     const dt=Math.min(.033,last?(now-last)/1000:.016);last=now;
-    ctx.clearRect(0,0,innerWidth,innerHeight);
-    parts=parts.filter(p=>(p.t+=dt)<p.life);
+    fit();ctx.clearRect(0,0,W,H);
+    let n=0;for(const p of parts)if((p.t+=dt)<p.life)parts[n++]=p;
+    parts.length=n;
     for(const p of parts){
       const k=p.t/p.life;
       if(p.kind==='ring'){
@@ -42,9 +49,9 @@ const FX=(()=>{
       else{ctx.beginPath();ctx.arc(p.x,p.y,r,0,7);ctx.fill()}
     }
     ctx.globalAlpha=1;
-    if(parts.length)raf=requestAnimationFrame(tick);else{raf=0;last=0;ctx.clearRect(0,0,innerWidth,innerHeight)}
+    if(parts.length)raf=requestAnimationFrame(tick);else{raf=0;last=0;cvs.style.visibility='hidden'} // 沒東西就藏起來，不用每格疊一張全螢幕透明圖
   }
-  const start=()=>{if(!raf){last=0;raf=requestAnimationFrame(tick)}};
+  const start=()=>{if(!raf){last=0;cvs.style.visibility='';raf=requestAnimationFrame(tick)}};
   const add=p=>{layer();if(parts.length>=MAX)parts.shift();parts.push(p);start()};
   const xy=o=>{
     if(o&&typeof o.getBoundingClientRect==='function'){const r=o.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height}}
@@ -123,7 +130,8 @@ const FX=(()=>{
       const a=ASSETS[id]||{emoji:'⭐'},c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
       x.font='104px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(a.emoji,64,70);
       s={img:c,ready:!a.img};sprites.set(id,s);
-      if(a.img){const im=new Image();im.onload=()=>{s.img=im;s.ready=true};im.src=a.img}
+      // 先在背景解碼好再換上，第一次畫才不會卡一下
+      if(a.img){const im=new Image(),ok=()=>{s.img=im;s.ready=true};im.onload=()=>im.decode?im.decode().then(ok,ok):ok();im.src=a.img}
       return s;
     },
     draw(c,id,x,y,size,rot=0,h=size){const im=FX.sprite(id).img;if(rot){c.save();c.translate(x,y);c.rotate(rot);c.drawImage(im,-size/2,-h/2,size,h);c.restore()}else c.drawImage(im,x-size/2,y-h/2,size,h)},
@@ -136,15 +144,16 @@ const FX=(()=>{
 let noiseBuf=null;
 // 雜訊音：倒水、揮動、落地。from→to 是濾波頻率的變化
 function noise(dur=.3,{type='lowpass',from=1200,to=400,q=1,vol=.12,delay=0}={}){
-  if(!soundOn)return;
+  if(!soundOn){audioMute(true);return}
   try{
-    const a=getAudioContext();if(a.state==='suspended')a.resume();
+    if(!audioSlot(delay+dur))return;
+    const a=getAudioContext(),out=audioOut();audioMute(false);
     if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
     const t=a.currentTime+delay,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();
     s.buffer=noiseBuf;s.loop=true;f.type=type;f.Q.value=q;
     f.frequency.setValueAtTime(from,t);f.frequency.exponentialRampToValueAtTime(Math.max(40,to),t+dur);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+Math.min(.04,dur/3));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+dur+.05);
+    s.connect(f).connect(g).connect(out);s.onended=()=>g.disconnect();s.start(t);s.stop(t+dur+.05);
   }catch(e){}
 }
 const SCALE=[523,587,659,698,784,880,988,1047,1175,1319,1397,1568];

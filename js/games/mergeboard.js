@@ -15,13 +15,13 @@ const MB_LEVELS=[
   [4,4,1,1,[2,3,3],[1,1,1,1,1,1],0],
   [4,4,1,1,[3,3,3],[2,2,1,1],0],
   [4,4,2,2,[3,3,3],[1,1,1,1,2],0],
-  [5,4,2,2,[3,4,3],[2,2,2,1,1],0],
-  [5,4,2,2,[4,3,3],[2,2,1,1,1],.1],
-  [5,4,2,2,[4,3,4],[2,2,2,2,2],.2],
-  [5,5,2,2,[4,4,3],[2,2,2,2,1],.3],
-  [5,5,2,2,[4,4,4],[3,2,2,2,2],.3],
-  [5,5,2,2,[5,3,4],[3,3,2,2,2],.5],
-  [5,5,2,2,[5,3,4],[3,3,2,2,1],.5]
+  [4,5,2,2,[3,4,3],[2,2,2,1,1],0],
+  [4,5,2,2,[4,3,3],[2,2,1,1,1],.1],
+  [4,5,2,2,[4,3,4],[2,2,2,2,2],.2],
+  [4,5,2,2,[4,4,3],[2,2,2,2,1],.3],
+  [4,5,2,2,[4,4,4],[3,2,2,2,2],.3],
+  [4,5,2,2,[5,3,4],[3,3,2,2,2],.5],
+  [4,5,2,2,[5,3,4],[3,3,2,2,1],.5]
 ];
 function mbLevel(L){
   const [cols,rows,chains,slots,orders,start,lucky]=MB_LEVELS[Math.max(0,Math.min(MB_LEVELS.length-1,L-2))];
@@ -104,7 +104,9 @@ GAMES.mergeboard=function(stage,L,done){
     if(geo)put(t);
     grab(t);return t;
   }
-  const paint=t=>{t.pic.innerHTML=art(`chain_${t.k}${t.l}`)};
+  // 圖要跟動畫同一格出現，不可以先空白一下
+  const show=(el,id)=>{el.innerHTML=art(id);el.firstElementChild.decoding='sync'};
+  const paint=t=>show(t.pic,`chain_${t.k}${t.l}`);
   function drop(t){if(cells[t.i]===t)cells[t.i]=null;items.splice(items.indexOf(t),1);t.el.remove()}
   // 從 (ax,ay) 拋物線飛到 (bx,by)（都是物品左上角）
   function arc(t,[ax,ay],[bx,by],ms,up,s0,s1,then){
@@ -120,7 +122,7 @@ GAMES.mergeboard=function(stage,L,done){
   function nextUp(){
     const list=open().length?open():queue.slice(0,1);
     if(list.length)upcoming=mbNext(view(),list,lv.lucky);
-    peek.innerHTML=art(`chain_${upcoming.k}${upcoming.l}`);peek.classList.toggle('lucky',upcoming.l>1);
+    show(peek,`chain_${upcoming.k}${upcoming.l}`);peek.classList.toggle('lucky',upcoming.l>1);
     anim(peek,[{translate:'0 60%',scale:.6},{translate:'0 -14%',scale:1.08,offset:.6},{translate:'0 0',scale:1}],320);
   }
   function dig(){
@@ -292,7 +294,7 @@ GAMES.mergeboard=function(stage,L,done){
   }
   function thank(g){
     const n=served++;
-    g.bubble.innerHTML=art('heart');FX.pop(g.bubble,1.35,420);
+    show(g.bubble,'heart');FX.pop(g.bubble,1.35,420);
     g.el.classList.add('yay');cheer(1100);
     FX.burst(g.pet,{n:16,shape:'heart',colors:['#FF7AA8','#FF5A5F','#FFB3CF'],speed:240,size:8});
     FX.ring(g.bubble,{color:'#FF7AA8',r:80});
@@ -379,7 +381,10 @@ GAMES.mergeboard=function(stage,L,done){
   function seats(){
     const n=finished?animals.length:lv.slots;
     crowd.style.gridTemplateColumns=`repeat(${n},1fr)`;
-    shop.style.setProperty('--pet',Math.min(geo.shopH*.68,geo.shopW/n*(finished?.86:.43))+'px');
+    // 店夠高就把泡泡疊到右上角，客人才夠大
+    const side=Math.min(geo.shopH*.68,geo.shopW/n*(finished?.86:.43)),tall=Math.min(geo.shopH*.58,geo.shopW/n*.56),stack=!finished&&tall>side*1.1;
+    shop.classList.toggle('stack',stack);
+    shop.style.setProperty('--pet',(stack?tall:side)+'px');
   }
 
   bag.addEventListener('pointerdown',e=>{e.preventDefault();if(finished)return;if(ready)dig();else{FX.squash(bag,300);sfx.bubble();buzz(12)}});
@@ -405,17 +410,19 @@ GAMES.mergeboard=function(stage,L,done){
   const fit=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
   const at=(el,x,y,w,h)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=h+'px'};
   return ()=>{
-    const W=root.clientWidth,H=root.clientHeight,wide=W>H*1.25,flip=wide&&lv.rows>lv.cols;
-    const [c,r]=flip?[lv.rows,lv.cols]:[lv.cols,lv.rows],edge=MB_PAD*2;
-    let shopH,footH,cell,x,y,shopW=W,shopX=0,footY;
+    const W=root.clientWidth,H=root.clientHeight,wide=W>H*1.25,edge=MB_PAD*2;
+    let shopH,footH,x,y,shopW=W,shopX=0,footY;
+    // 地墊直的或橫的擺，哪一種格子大就用哪一種
+    const better=size=>{const a=size(lv.cols,lv.rows),b=size(lv.rows,lv.cols);return b>a?[lv.rows,lv.cols,Math.floor(b),true]:[lv.cols,lv.rows,Math.floor(a),false]};
+    let c,r,cell,flip;
     if(wide){
-      cell=Math.floor(Math.min((H-edge)/r,(W*.6-edge)/c,120));
+      [c,r,cell,flip]=better((c,r)=>Math.min((H-edge)/r,(W*.6-edge)/c,120));
       const rw=c*cell+edge;shopW=Math.min(W-rw-MB_GAP*2,420);
       shopX=(W-rw-shopW-MB_GAP*2)/2;x=shopX+shopW+MB_GAP*2;y=(H-r*cell-edge)/2;
       shopH=H*.56;footH=H*.4;footY=H-footH;
     }else{
-      shopH=fit(H*.2,88,200);footH=fit(H*(r>5?.135:.155),62,150);
-      cell=Math.floor(Math.min((W-edge)/c,(H-shopH-footH-MB_GAP*2-edge)/r,150));
+      shopH=fit(H*.2,88,200);footH=fit(H*.155,62,150);
+      [c,r,cell,flip]=better((c,r)=>Math.min((W-edge)/c,(H-shopH-footH-MB_GAP*2-edge)/r,150));
       const rugH=r*cell+edge,spare=H-shopH-footH-MB_GAP*2-rugH;
       shopH+=Math.min(spare*.48,70);footH+=Math.min(spare*.44,60);
       const gap=(H-shopH-footH-rugH)/2;

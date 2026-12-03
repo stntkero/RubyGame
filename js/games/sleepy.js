@@ -77,34 +77,33 @@ function sleepyWhole(n,reg,i){
   for(const k of seen)for(const q of sleepySides(n,k))if(rest.includes(q))seen.add(q);
   return seen.size===rest.length;
 }
-// 一題：隨機的睡法 → 從每隻貓長出一塊顏色 → 還有別的睡法就改一格顏色把它擋掉，直到只剩一種、而且推理得出來
-function sleepyMake({n,given,apart},skill,rand=Math.random){
+// 試出一題：隨機的睡法 → 從每隻貓長出一塊顏色 → 還有別的睡法就改一格顏色把它擋掉，直到只剩一種、而且推理得出來；試不出來回傳 null
+function sleepyTry({n,given,apart},skill,rand=Math.random){
   const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-  for(;;){
-    const home=mix([...Array(n).keys()]);
-    if(apart&&home.some((x,y)=>y&&Math.abs(x-home[y-1])<2))continue;
-    const all=home.map((x,y)=>y*n+x),start=mix(all).slice(0,given),reg=Array(n*n).fill(-1);
-    all.forEach((i,y)=>{reg[i]=y});
-    while(reg.includes(-1)){
-      const edge=reg.flatMap((r,k)=>r<0?[]:sleepySides(n,k).filter(q=>reg[q]<0).map(q=>[q,r]));
-      // 抽兩個，讓比較小的那一塊長大，床單才不會一塊超大、一塊只有一格
-      const size=e=>reg.filter(r=>r===e[1]).length,a=edge[Math.floor(rand()*edge.length)],b=edge[Math.floor(rand()*edge.length)],[i,r]=size(b)<size(a)?b:a;
-      reg[i]=r;
-    }
-    const p={n,apart,reg,home,start};
-    for(let t=0;t<30;t++){
-      const other=sleepyOther(p,start);
-      if(!other){
-        const solved=sleepySolve(p,start,skill);
-        if(solved&&all.every(i=>solved.has(i)))return p;
-        break;
-      }
-      const moves=other.filter(i=>!all.includes(i)&&sleepyWhole(n,reg,i)).flatMap(i=>sleepySides(n,i).filter(q=>reg[q]!==reg[i]).map(q=>[i,reg[q]]));
-      if(!moves.length)break;
-      const [i,r]=moves[Math.floor(rand()*moves.length)];reg[i]=r;
-    }
+  const home=mix([...Array(n).keys()]);
+  if(apart&&home.some((x,y)=>y&&Math.abs(x-home[y-1])<2))return null;
+  const all=home.map((x,y)=>y*n+x),start=mix(all).slice(0,given),reg=Array(n*n).fill(-1);
+  all.forEach((i,y)=>{reg[i]=y});
+  while(reg.includes(-1)){
+    const edge=reg.flatMap((r,k)=>r<0?[]:sleepySides(n,k).filter(q=>reg[q]<0).map(q=>[q,r]));
+    // 抽兩個，讓比較小的那一塊長大，床單才不會一塊超大、一塊只有一格
+    const size=e=>reg.filter(r=>r===e[1]).length,a=edge[Math.floor(rand()*edge.length)],b=edge[Math.floor(rand()*edge.length)],[i,r]=size(b)<size(a)?b:a;
+    reg[i]=r;
   }
+  const p={n,apart,reg,home,start};
+  for(let t=0;t<30;t++){
+    const other=sleepyOther(p,start);
+    if(!other){
+      const solved=sleepySolve(p,start,skill);
+      return solved&&all.every(i=>solved.has(i))?p:null;
+    }
+    const moves=other.filter(i=>!all.includes(i)&&sleepyWhole(n,reg,i)).flatMap(i=>sleepySides(n,i).filter(q=>reg[q]!==reg[i]).map(q=>[i,reg[q]]));
+    if(!moves.length)return null;
+    const [i,r]=moves[Math.floor(rand()*moves.length)];reg[i]=r;
+  }
+  return null;
 }
+function sleepyMake(lv,skill,rand=Math.random){for(;;){const p=sleepyTry(lv,skill,rand);if(p)return p}}
 
 /* ---------- 美術 ---------- */
 // [睡著的圖, 醒著的圖]
@@ -127,18 +126,27 @@ const SLEEPY_SONG=[4,2,4,7,4,2,5,4];   // 每睡一隻彈一個音
 GAMES.sleepy=function(stage,L,done){
   const lv=sleepyLevel(L,diff>1),root=div('g-sleepy'),bed=div('sl-bedframe'),head=div('sl-head'),quilt=div('sl-quilt'),rug=div('sl-rug');
   const g=gen,valid=()=>g===gen&&root.isConnected;
+  // 圖要跟動畫同一格出現，不可以先空白一下
+  const pic=id=>art(id).replace('<img','<img decoding="sync"');
   const moons=lv.boards.map(()=>{const m=div('sl-moon');m.innerHTML=SLEEPY_MOON;head.append(m);return m});
   const night=div('sl-night');night.innerHTML=SLEEPY_MOON;
   bed.append(head,quilt);root.append(night,bed,rug);
+  [...SLEEPY_CATS.flat(),'paw_no'].forEach(id=>{const src=ASSETS[id].img;if(src)new Image().src=src});
   let turn=-1,p=null,cells=[],cats=new Map(),no=new Set(),waiting=[],asleep=0,sung=0,busy=true,finished=false,saidAt=-9e9,meowAt=0,held=null;
-  // 題目先想好，換床單的時候才不會卡一下
+  // 題目先想好：每次只想幾毫秒，慢手機才不會卡一下
   const boards=[],board=k=>boards[k]||(boards[k]=sleepyMake(lv.boards[k],lv.skill));
+  function ahead(k){
+    if(k>=lv.boards.length||boards[k])return;
+    const t=performance.now();
+    do{boards[k]=sleepyTry(lv.boards[k],lv.skill)}while(!boards[k]&&performance.now()-t<5);
+    FX.after(24,()=>ahead(boards[k]?k+1:k));
+  }
 
   /* ---------- 一題 ---------- */
   function deal(){
     turn++;busy=true;asleep=0;no=new Set();cats=new Map();
     p=board(turn);
-    if(turn+1<lv.boards.length)FX.after(1500,()=>board(turn+1));
+    FX.after(900,()=>ahead(turn+1));
     const {n}=p,sheets=pick(SLEEPY_SHEETS,n),looks=pick(SLEEPY_CATS,n);
     quilt.innerHTML='';rug.innerHTML='';root.style.setProperty('--n',n);
     const round=[[0,'borderTopLeftRadius'],[n-1,'borderTopRightRadius'],[n*n-n,'borderBottomLeftRadius'],[n*n-1,'borderBottomRightRadius']];
@@ -183,7 +191,7 @@ GAMES.sleepy=function(stage,L,done){
     const {n}=p,wide=W>H*1.15,k=n-p.start.length;let cell,kit,top;
     if(wide){
       top=52;kit=Math.min(130,(H-30)/Math.min(k,3)-6,W*.16);
-      cell=Math.min((H-36)/n,(W-top-kit*(k>3?2:1)-110)/n,140);
+      cell=Math.min((H-46)/n,(W-top-kit*(k>3?2:1)-110)/n,140);
     }else{
       top=Math.max(44,Math.min(84,H*.1));kit=Math.min(Math.max(72,Math.min(150,H*.17)),(W-44)/Math.max(3,k)-4);
       cell=Math.min((W-20-28)/n,(H-top-kit-28-52)/n,190);
@@ -198,7 +206,7 @@ GAMES.sleepy=function(stage,L,done){
   // 小貓在床上捲成一團
   function tuck(i,look){
     const c=cells[i],cat=div('sl-cat');
-    cat.innerHTML=`<div class="sl-sleep">${art(look[0])}</div><div class="sl-awake">${art(look[1])}</div>${SLEEPY_ZZZ}`;
+    cat.innerHTML=`<div class="sl-sleep">${pic(look[0])}</div><div class="sl-awake">${pic(look[1])}</div>${SLEEPY_ZZZ}`;
     c.append(cat);c.classList.add('is-cat');
     if(!reduceMotion)cat.animate([{scale:'.6 1.2',translate:'0 -24%'},{scale:'1.22 .78',translate:'0 4%',offset:.4},{scale:'.94 1.08',offset:.7},{scale:'1 1',translate:'0 0'}],{duration:420,easing:'ease-out'});
     sfx.note(SLEEPY_SONG[sung%8],.35);tone(SCALE[SLEEPY_SONG[sung++%8]]/2,.5,'sine',.02,.12);sfx.thud();buzz(22);
@@ -222,7 +230,7 @@ GAMES.sleepy=function(stage,L,done){
   // 等在地毯上的小貓跳啊跳，跳到床上
   function walk(i,kitten){
     const a=FX.center(kitten.el),b=FX.center(cells[i]),o=root.getBoundingClientRect(),s=a.w;
-    const el=div('sl-walker');el.innerHTML=art(kitten.look[1]);
+    const el=div('sl-walker');el.innerHTML=pic(kitten.look[1]);
     el.style.cssText=`left:${a.x-o.left-s/2}px;top:${a.y-o.top-s/2}px;width:${s}px;height:${s}px;font-size:${s*.8}px`;
     root.append(el);kitten.el.style.visibility='hidden';
     const dx=b.x-a.x,dy=b.y-a.y,far=Math.hypot(dx,dy),hops=far<cells[i].clientWidth?1:Math.max(2,Math.min(4,Math.round(far/110))),to=cells[i].clientWidth*.8/s;
@@ -295,7 +303,7 @@ GAMES.sleepy=function(stage,L,done){
   // 小貓從床裡探頭，搖搖頭
   function peek(c){
     const look=waiting[0]?.look;if(!look)return;
-    const el=div('sl-peek');el.innerHTML=art(look[1]);c.append(el);meow();FX.after(900,()=>el.remove());
+    const el=div('sl-peek');el.innerHTML=pic(look[1]);c.append(el);meow();FX.after(900,()=>el.remove());
   }
   // 對的床：睡過去，回傳 true（kit 是拖過來的那一隻，沒有就派一隻等著的）
   function tap(i,kit){
