@@ -35,7 +35,7 @@ export async function launch({width = 375, height = 667, dark = false, reduced =
   for (let i = 0; i < 400 && !port; i++) { await sleep(100); try { port = readFileSync(portFile, 'utf8').split('\n')[0].trim(); } catch { /* not ready */ } }
   if (!port) throw new Error('browser did not start');
   let target;
-  for (let i = 0; i < 50 && !target; i++) {
+  for (let i = 0; i < 300 && !target; i++) {
     try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch { /* not ready */ }
     if (!target) await sleep(100);
   }
