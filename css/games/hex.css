@@ -1,1 +1,24 @@
-/* hex */
+/* ---------- 疊疊六角 ---------- */
+.g-hex{position:relative;flex:1;width:100%;min-height:0;touch-action:none}
+.hex-view{position:absolute;left:-12px;right:-12px;top:-70px;bottom:-14px;z-index:3;pointer-events:none}
+.hex-view canvas{display:block}
+.hex-plate{position:absolute;left:0;top:0;z-index:2;pointer-events:none}
+/* 花園：要開的花一盆一盆排好 */
+.hex-pots{position:absolute;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-evenly;align-content:center;align-items:flex-end;row-gap:8px;border:3px solid #2F3A68;border-radius:24px;background:linear-gradient(#D4EEFF,#F3FBFF 45%,#E6F8DC);box-shadow:0 5px 0 #2F3A68}
+.hex-pot{position:relative;width:var(--pot);--c:#FF8FB5;transform-origin:50% 100%}
+.hex-pot::before{content:'';position:absolute;left:-6%;right:-6%;bottom:-4px;height:calc(var(--pot)*.24);border-radius:50%;background:#A6DE9B}
+.hex-pot svg{position:relative;display:block;width:100%;height:calc(var(--pot)*1.794);overflow:visible;transform-origin:50% 100%;animation:hex-sway 2.8s ease-in-out infinite;will-change:transform}
+.hex-pot:nth-child(2n) svg{animation-delay:-1.4s}
+.hex-bloom{transform:scale(0);transform-origin:50px 48px;transform-box:view-box}
+.hex-pot.bloomed .hex-bud{display:none}
+.hex-pot.bloomed .hex-bloom{animation:hex-bloom .6s cubic-bezier(.3,1.5,.5,1) both}
+.hex-pot.dance{animation:hex-dance .55s ease-in-out infinite}
+@keyframes hex-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes hex-bloom{0%{transform:scale(0) rotate(-120deg)}60%{transform:scale(1.35) rotate(10deg)}100%{transform:scale(1.1) rotate(0)}}
+@keyframes hex-dance{0%,100%{transform:translateY(0) scale(1.05,.95)}50%{transform:translateY(-10%) scale(.97,1.05)}}
+/* 下面的托盤 */
+.hex-tray{position:absolute;z-index:1;display:grid;gap:8px;padding:8px;border:3px solid #2F3A68;border-radius:24px;background:linear-gradient(#FFE3B8,#F6C48C);box-shadow:0 5px 0 #2F3A68}
+.hex-slot{min-width:0;min-height:0;border-radius:18px;background:#FFF6E2;box-shadow:inset 0 4px 0 #C98F4B66}
+.hex-helper{position:absolute;left:0;bottom:0;width:104px;height:104px;font-size:88px;display:grid;place-items:center;z-index:4;pointer-events:none;animation:hex-help .5s cubic-bezier(.3,1.4,.5,1) both}
+.hex-helper .art{width:100%;height:100%}
+@keyframes hex-help{0%{transform:scale(.2) translateY(40%);opacity:0}100%{transform:none;opacity:1}}

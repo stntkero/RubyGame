@@ -1,1 +1,41 @@
-/* screw */
+/* 轉螺絲 */
+.g-screw{position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;overflow:hidden;touch-action:none;--d:48px}
+.g-screw svg{display:block;overflow:visible}
+/* 牆：木框＋柔和的光芒，後面站著驚喜 */
+.g-screw .sc-wall{position:absolute;border:4px solid #2F3A68;border-radius:26px;background:#FFF4DC;box-shadow:inset 0 0 0 9px #F3C793,inset 0 0 0 12px #2F3A6833,inset 0 10px 18px 10px #2F3A681f,0 7px 0 #C68F5B,0 7px 0 4px #2F3A68;overflow:hidden}
+.g-screw .sc-rays{position:absolute;inset:0;background:repeating-conic-gradient(#FFE3A366 0 10deg,transparent 10deg 20deg)}
+.g-screw .sc-glow{position:absolute;inset:0;background:radial-gradient(circle,#FFF6C8 10%,#FFE59A00 62%);opacity:.5;animation:sc-shine 2.6s ease-in-out infinite}
+.g-screw .sc-pegs{position:absolute;inset:14px;background:radial-gradient(circle,#2F3A681c 0 2.5px,transparent 3px) 0 0/24px 24px}
+.g-screw.is-won .sc-glow{opacity:1;animation:none}
+@keyframes sc-shine{50%{opacity:.85}}
+.g-screw .sc-prize{position:absolute;display:grid;place-items:center;z-index:2;filter:drop-shadow(0 5px 0 #2F3A6833);animation:sc-breathe 2.6s ease-in-out infinite}
+.g-screw.is-won .sc-prize{z-index:30;animation:sc-hop .46s ease-out infinite alternate}
+@keyframes sc-hop{to{translate:0 -7%}}
+@keyframes sc-breathe{50%{translate:0 -2%}}
+/* 板子 */
+.g-screw .sc-plate,.g-screw .sc-screw{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.g-screw .sc-plate>svg{position:absolute;transform-origin:50% 50%}
+.g-screw .sc-wow{display:none}
+.g-screw .is-loose .sc-wow{display:block}
+.g-screw .is-loose .sc-calm{display:none}
+.g-screw .is-glow{animation:sc-glow .6s ease-out}
+@keyframes sc-glow{0%,100%{filter:none}35%{filter:brightness(1.18) drop-shadow(0 0 10px #FFD35C)}}
+/* 螺絲 */
+.g-screw .sc-in,.g-screw .sc-drop{position:absolute;width:var(--d);height:var(--d);left:calc(var(--d)/-2);top:calc(var(--d)/-2)}
+.g-screw .sc-drop{border-radius:50%;background:#2F3A68;opacity:.3}
+.g-screw .sc-in>svg{width:100%;height:100%}
+.g-screw .is-free .sc-in>svg{animation:sc-call 2.8s ease-in-out var(--dl) infinite}
+@keyframes sc-call{0%,70%,100%{rotate:0deg;scale:1}78%{rotate:-16deg;scale:1.08}88%{rotate:9deg;scale:1.05}}
+/* 工具盒 */
+.g-screw .sc-box{position:absolute;left:0;top:0;z-index:40;will-change:transform}
+.g-screw .sc-grip{position:absolute;left:50%;top:-9px;width:38%;max-width:120px;height:30px;translate:-50% 0;border:4px solid #2F3A68;border-radius:16px 16px 0 0;background:linear-gradient(var(--l),var(--c))}
+.g-screw .sc-grip::after{content:'';position:absolute;inset:7px 9px 0;border:3px solid #2F3A68;border-radius:9px 9px 0 0;background:#fff8}
+.g-screw .sc-body{position:absolute;inset:10px 0 6px;display:flex;align-items:center;justify-content:space-around;padding:0 10px;border:4px solid #2F3A68;border-radius:20px;background:linear-gradient(var(--l),var(--c) 60%);box-shadow:inset 0 4px 0 #ffffffb0,inset 0 -7px 0 #2F3A6820,0 6px 0 var(--dk),0 6px 0 3px #2F3A68}
+.g-screw .sc-hole{width:var(--hole);height:var(--hole);flex:none}
+.g-screw .sc-lid{position:absolute;inset:10px 0 6px;z-index:5;display:grid;place-items:center;border:4px solid #2F3A68;border-radius:20px;background:linear-gradient(var(--l),var(--c) 70%);box-shadow:inset 0 5px 0 #ffffffc0,inset 0 -8px 0 #2F3A6822;transform:scaleY(0);transform-origin:50% 0;transition:transform .22s cubic-bezier(.3,1.5,.5,1)}
+.g-screw .sc-lid svg{height:min(44%,46px);fill:#2F3A68}
+.g-screw .is-shut .sc-lid{transform:none}
+/* 暫存槽 */
+.g-screw .sc-tray{position:absolute;z-index:38;display:flex;align-items:center;justify-content:center;border:4px solid #2F3A68;border-radius:999px;background:linear-gradient(#FFF9EC,#F2DFC2);box-shadow:inset 0 3px 0 #fff,0 4px 0 #C9A878,0 4px 0 3px #2F3A68}
+.g-screw .sc-slot{width:var(--cell);height:var(--cell);flex:none;display:grid;place-items:center}
+.g-screw .sc-slot::before{content:'';width:80%;height:80%;border-radius:50%;background:#D9BE97;border:3px solid #A88A62;box-shadow:inset 0 4px 5px #2F3A6844}

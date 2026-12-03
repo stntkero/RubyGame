@@ -1,1 +1,76 @@
-/* blocks */
+/* 方塊拼拼 */
+.g-blocks{position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;overflow:hidden;touch-action:none}
+/* 花盆：消一排開一朵 */
+.g-blocks .bk-pot{position:absolute;display:flex;justify-content:center;align-items:flex-end;padding:0 24px 26px;gap:2px;container-type:size}
+.g-blocks .bk-spot{position:relative;flex:1 1 0;height:100%;min-width:0;display:grid;place-items:end center;--k:min(112cqh,calc(106cqw/var(--goal)))}
+.g-blocks .bk-bud{height:calc(var(--k)*.82);transform-origin:50% 100%;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff);animation:bk-sway 2.6s ease-in-out infinite alternate;transition:opacity .2s}
+.g-blocks .bk-spot:nth-child(even) .bk-bud{animation-delay:-1.3s}
+@keyframes bk-sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.g-blocks .bk-flower{position:absolute;left:50%;bottom:-7px;width:var(--k);height:var(--k);margin-left:calc(var(--k)/-2);display:grid;place-items:center;font-size:calc(var(--k)*.86);transform:scale(0);transform-origin:50% 100%}
+.g-blocks .bk-flower .art{width:100%;height:100%}
+.g-blocks .is-on .bk-bud{opacity:0}
+.g-blocks .is-on .bk-flower{transform:none;animation:bk-bloom .65s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bk-bloom{0%{transform:scale(.1,.1)}45%{transform:scale(.8,1.35)}70%{transform:scale(1.15,.9)}100%{transform:none}}
+.g-blocks.is-won .is-on .bk-flower{animation:bk-dance .5s ease-in-out infinite alternate}
+@keyframes bk-dance{from{transform:rotate(-8deg) scale(1.02)}to{transform:rotate(8deg) scale(1.08)}}
+.g-blocks .bk-front{position:absolute;left:0;right:0;bottom:0;height:32px;border:4px solid #2F3A68;border-radius:8px 8px 18px 18px;background:linear-gradient(#FFD9B8,#F0A878);box-shadow:inset 0 5px 0 #FFF1E0,inset 0 -5px 0 #D88B5C88,0 4px 0 #2F3A6833}
+.g-blocks .bk-front::before{content:"";position:absolute;inset:7px 14px 6px;border-radius:99px;background:radial-gradient(circle at 50% 50%,#FFF4E6 0 3.5px,transparent 4px) 0 50%/22px 100% repeat-x}
+/* 盤子 */
+.g-blocks .bk-board{position:absolute;border-radius:calc(var(--u)*.3 + 8px);background:linear-gradient(var(--fl),var(--f) 45%);box-shadow:inset 0 5px 0 #ffffffb0,0 0 0 4px #2F3A68,0 9px 0 var(--fd),0 9px 0 4px #2F3A68,0 18px 14px 4px #2F3A6828}
+.g-blocks .bk-floor{position:absolute;display:grid;grid-template-columns:repeat(var(--n),1fr);grid-auto-rows:1fr;border-radius:calc(var(--u)*.26);background:var(--b);box-shadow:0 0 0 3.5px #2F3A68,inset 0 6px 0 #2F3A681a;overflow:hidden}
+.g-blocks .bk-tile{margin:5%;border-radius:26%;background:var(--a);box-shadow:inset 0 3px 0 #2F3A6814,inset 0 -2px 0 #fff}
+.g-blocks .bk-tile.is-odd{background:color-mix(in srgb,var(--f) 22%,var(--a))}
+.g-blocks .bk-tile.is-glow{background:#FFF3B0;box-shadow:0 0 0 3px #FFD35C}
+.g-blocks .bk-tile.is-call{animation:bk-call .7s ease-in-out infinite alternate}
+@keyframes bk-call{from{background:#FFFDF0;box-shadow:inset 0 0 0 3px #FFE38A}to{background:#FFF0A8;box-shadow:inset 0 0 0 4px #FFC93C}}
+.g-blocks .bk-layer{position:absolute}
+/* 寶石：四面斜角＋中間的正面＋高光 */
+.g-blocks .bk-gem{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:var(--u);height:var(--u);font-size:var(--u);display:grid;place-items:center}
+.g-blocks .bk-gem>b{position:absolute;inset:.025em;border-radius:.27em;border:max(2px,.045em) solid #2F3A68;background:conic-gradient(from -45deg,var(--l) 0 90deg,var(--m) 90deg 180deg,var(--d) 180deg 270deg,var(--c) 270deg 360deg);box-shadow:0 .055em 0 #2F3A6840}
+.g-blocks .bk-gem>b::before{content:"";position:absolute;inset:17%;border-radius:.15em;background:linear-gradient(135deg,var(--l),var(--c) 48%,var(--m));box-shadow:0 0 .03em #ffffff80}
+.g-blocks .bk-gem>b::after{content:"";position:absolute;left:11%;top:9%;width:30%;height:17%;border-radius:50%;background:#fff;opacity:.92;transform:rotate(-28deg)}
+.g-blocks .bk-face{position:relative;width:62%;height:auto;margin-top:8%;overflow:visible}
+.g-blocks .bk-face,.g-blocks .bk-calm{fill:#2F3A68}
+.g-blocks .bk-wow{display:none}
+.g-blocks :is(.is-held,.is-glow,.is-bye,.is-drop) .bk-wow{display:block}
+.g-blocks :is(.is-held,.is-glow,.is-bye,.is-drop) .bk-calm{display:none}
+.g-blocks.is-won .bk-wow{display:block}
+.g-blocks.is-won .bk-calm{display:none}
+.g-blocks .bk-blink{animation:bk-blink 4.6s var(--dl,0s) infinite}
+@keyframes bk-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.g-blocks .bk-gem.is-glow>b{box-shadow:0 0 0 .05em #FFF3B0,0 0 .22em .06em #FFD35C}
+.g-blocks .bk-gem.is-glow{animation:bk-hum .42s ease-in-out infinite alternate}
+@keyframes bk-hum{to{transform:scale(1.07)}}
+.g-blocks .bk-gem.is-bye{z-index:3}
+/* 落點預覽 */
+.g-blocks .bk-ghost{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:var(--u);height:var(--u);font-size:var(--u)}
+.g-blocks .bk-ghost::before{content:"";position:absolute;inset:.06em;border-radius:.25em;border:max(2.5px,.05em) dashed var(--c);background:linear-gradient(135deg,var(--l),color-mix(in srgb,var(--c) 60%,#fff));opacity:.85}
+/* 消排的光 */
+.g-blocks .bk-beam{position:absolute;z-index:2;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));width:calc(var(--u)*var(--n));height:var(--u);border-radius:calc(var(--u)*.4);background:linear-gradient(transparent,#FFF8D6 30%,#fff 50%,#FFF8D6 70%,transparent);opacity:0;animation:bk-beam .5s ease-out}
+.g-blocks .bk-beam.is-tall{width:var(--u);height:calc(var(--u)*var(--n));background:linear-gradient(90deg,transparent,#FFF8D6 30%,#fff 50%,#FFF8D6 70%,transparent)}
+@keyframes bk-beam{0%{opacity:0;transform:scale(.3,.6)}30%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1,.2)}}
+.g-blocks .bk-beam.is-tall{animation-name:bk-beam-tall}
+@keyframes bk-beam-tall{0%{opacity:0;transform:scale(.6,.3)}30%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(.2,1)}}
+/* 大星星 */
+.g-blocks .bk-stars{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;font-size:min(calc(var(--u)*1.9),110px);pointer-events:none;filter:drop-shadow(0 6px 0 #2F3A6833)}
+.g-blocks .bk-stars>*{margin:0 -.06em;animation:bk-star 1.05s cubic-bezier(.3,1.5,.5,1) both}
+.g-blocks .bk-stars>:nth-child(2){animation-delay:.1s;font-size:1.25em;width:1em}
+.g-blocks .bk-stars>:nth-child(3){animation-delay:.2s}
+@keyframes bk-star{0%{transform:scale(0) rotate(-140deg)}35%{transform:scale(1.15) rotate(8deg)}50%,78%{transform:none;opacity:1}100%{transform:translateY(-40%) scale(.6);opacity:0}}
+/* 下面的托盤與形狀 */
+.g-blocks .bk-tray{position:absolute;display:flex;border-radius:30px;background:linear-gradient(#FFFDF7,#FBF0E2);border:4px solid #2F3A68;box-shadow:inset 0 6px 0 #fff,inset 0 -7px 0 #EBD8BE,0 6px 0 #2F3A6826}
+.g-blocks .bk-slot{flex:1;position:relative}
+.g-blocks .bk-slot::before{content:"";position:absolute;inset:9px 7px 14px;border-radius:22px;background:color-mix(in srgb,var(--f) 34%,#FFFDF7);box-shadow:inset 0 4px 0 #2F3A6814}
+.g-blocks .bk-piece{position:absolute;left:0;top:0;z-index:5;pointer-events:none;will-change:transform}
+.g-blocks .bk-piece.is-held{z-index:20}
+.g-blocks .bk-piece.is-drop{z-index:15}
+.g-blocks .bk-body{position:absolute;inset:0;animation:bk-float 1.9s var(--dl,0s) ease-in-out infinite alternate}
+@keyframes bk-float{from{transform:translateY(3%)}to{transform:translateY(-5%)}}
+.g-blocks :is(.is-held,.is-drop) .bk-body{animation:none}
+.g-blocks .is-held .bk-gem>b{box-shadow:0 .26em .1em #2F3A6838}
+.g-blocks .is-stuck{opacity:.45}
+/* 小貓掃地 */
+.g-blocks .bk-cat{position:absolute;left:0;z-index:9;pointer-events:none}
+.g-blocks .bk-cat>.art,.g-blocks .bk-cat>.emoji{width:100%;height:100%;font-size:80px}
+.g-blocks .bk-broom{position:absolute;left:66%;top:24%;height:80%;animation:bk-broom .26s ease-in-out infinite alternate;transform-origin:50% 10%}
+@keyframes bk-broom{from{transform:rotate(-34deg)}to{transform:rotate(12deg)}}

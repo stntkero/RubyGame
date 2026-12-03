@@ -1,1 +1,23 @@
-/* merge */
+/* merge 動物泡泡：畫布鋪滿整個遊戲區，上面一條「小→大」的進度 */
+.g-merge{position:relative;flex:1;min-height:0;width:calc(100% + 24px);container-type:size;touch-action:none}
+.g-merge .bb-hud{position:absolute;left:50%;top:0;translate:-50% 0;--hud:clamp(46px,10cqh,84px);--d:min(calc(var(--hud)*.58),calc((100cqw - var(--hud)*1.3 - 44px)/(var(--n)*1.3 - 1.3)));height:var(--hud);
+  display:flex;align-items:center;gap:calc(var(--d)*.3);padding:0 calc(var(--hud)*.22);background:linear-gradient(#FFFDF7,#FFF0F5);border:3px solid #2F3A68;border-radius:999px;box-shadow:0 4px 0 #2F3A68;pointer-events:none}
+.g-merge .bb-dot{position:relative;width:var(--d);height:var(--d);transition:scale .3s}
+.g-merge .bb-dot+.bb-dot::before{content:"";position:absolute;left:calc(var(--d)*-.25);top:50%;translate:0 -50%;border:calc(var(--d)*.13) solid transparent;border-left:calc(var(--d)*.18) solid #FF9EC0;border-right:0}
+.g-merge .bb-dot>*{filter:grayscale(1) sepia(1) hue-rotate(205deg) saturate(1.8) brightness(.92) opacity(.55);transition:filter .35s}
+.g-merge .bb-dot.on>*{filter:none}
+.g-merge .bb-dot.goal{width:calc(var(--hud)*.82);height:calc(var(--hud)*.82);margin-left:calc(var(--d)*.12)}
+.g-merge .bb-dot.goal::after{content:"";position:absolute;inset:-9%;border-radius:50%;border:4px solid #FFD35C;box-shadow:0 0 0 3px #fff8,0 0 14px #FFD35C;animation:g-merge-glow 1.5s ease-in-out infinite}
+.g-merge .bb-dot.goal>*{filter:grayscale(1) sepia(1) hue-rotate(205deg) saturate(2) brightness(.92) opacity(.78)}
+.g-merge .bb-dot.near>*{animation:g-merge-near 1.1s ease-in-out infinite}
+.g-merge .bb-dot.goal.won>*{filter:none}
+@keyframes g-merge-glow{50%{scale:1.09;opacity:.6}}
+@keyframes g-merge-near{25%{rotate:-9deg}75%{rotate:9deg}}
+.g-merge-orb{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff,var(--c) 45%);display:grid;place-items:center;container-type:size;line-height:1}
+.g-merge-orb>.art{width:100cqw;height:100cqw;font-size:100cqw}
+.g-merge-orb>.emoji{font-size:66cqw;width:auto;height:auto}
+@container (min-aspect-ratio:5/4){
+  .g-merge .bb-hud{left:12px;top:0;translate:0 0;width:112px;height:100%;--d:34px;--hud:78px;border-radius:26px;flex-flow:row wrap;align-content:center;justify-content:center;gap:8px;padding:6px}
+  .g-merge .bb-dot.goal{order:-1;margin:4px 12px 6px}
+  .g-merge .bb-dot+.bb-dot::before{display:none}
+}

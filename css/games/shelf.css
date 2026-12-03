@@ -1,1 +1,59 @@
-/* shelf */
+/* ---------- 收玩具 ---------- */
+.g-shelf{position:relative;flex:1;width:100%;min-height:0;touch-action:none}
+.shelf-head{position:absolute;z-index:3;display:flex;align-items:flex-end;justify-content:center;gap:14px;pointer-events:none}
+.g-shelf.side .shelf-head{flex-direction:column-reverse;align-items:center;justify-content:flex-start;gap:10px}
+.shelf-ruby{width:var(--ruby);height:var(--ruby);font-size:var(--ruby);flex-shrink:0;display:grid;place-items:center;pointer-events:auto;touch-action:none;margin-bottom:calc(var(--ruby)*-.04)}
+.shelf-ruby .art,.shelf-ruby .emoji{font-size:.94em;transform-origin:50% 96%;animation:shelf-breathe 2.6s ease-in-out infinite}
+.shelf-ruby.yay .art,.shelf-ruby.yay .emoji{animation:shelf-cheer .5s ease-in-out infinite}
+.shelf-pile{display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:1px 4px;max-width:calc(100% - var(--ruby) - 14px)}
+.g-shelf.side .shelf-pile{max-width:100%}
+.shelf-gift svg{display:block;width:100%;height:100%;overflow:visible}
+.shelf-gift{transform-origin:50% 100%}
+.shelf-pile .shelf-gift{width:var(--g);height:var(--g)}
+.shelf-pile .shelf-gift.wait{filter:brightness(0) invert(1) opacity(.62)}
+.shelf-lid{transition:transform .18s cubic-bezier(.3,1.6,.5,1);transform-origin:10% 100%;transform-box:fill-box}
+/* 櫃子 */
+.shelf-cab{position:absolute;border-radius:22px;border:4px solid #2F3A68;background:
+  linear-gradient(90deg,#ffffff59 0 4px,transparent 4px calc(100% - 4px),#8a4b1c40 calc(100% - 4px)),
+  repeating-linear-gradient(92deg,#a05a2214 0 2px,transparent 2px 19px,#ffffff1f 19px 21px,transparent 21px 37px),
+  linear-gradient(#F8C583,#E9A458 60%,#D98E45);box-shadow:inset 0 5px 0 #FFE0AE,inset 0 -8px 0 #B9702F,0 8px 0 #2F3A68,0 16px 18px rgba(47,58,104,.3)}
+/* 屋簷：比櫃子寬一點，露比坐在上面 */
+.shelf-cab::before{content:'';position:absolute;left:-8px;right:-8px;top:-10px;height:20px;border-radius:12px;border:4px solid #2F3A68;background:linear-gradient(#FFE3B5,#F2B268 55%,#D98E45);box-shadow:inset 0 2px 0 #FFF3DC,0 4px 0 rgba(47,58,104,.25)}
+/* 最下面的小抽屜 */
+.shelf-cab::after{content:'';position:absolute;left:22%;right:22%;bottom:11px;height:21px;border-radius:7px;border:3px solid #2F3A68;background:radial-gradient(circle,#FF8FB8 0 5px,#2F3A68 5.5px 8px,transparent 8.5px),linear-gradient(#FFDCA6,#EDB06A);box-shadow:inset 0 2px 0 #FFF0D2}
+.g-shelf.side .shelf-cab::after{content:none}
+.shelf-cell{position:absolute;border-radius:14px 14px 5px 5px;border:3px solid #2F3A68;touch-action:none;background:
+  radial-gradient(circle,#ffffff9c 0 3px,transparent 3.5px) 0 0/22px 22px,radial-gradient(circle,#ffffff9c 0 3px,transparent 3.5px) 11px 11px/22px 22px,var(--tint);
+  box-shadow:inset 0 12px 12px -4px rgba(112,62,24,.42),inset 8px 0 9px -6px rgba(112,62,24,.28),inset -8px 0 9px -6px rgba(112,62,24,.28);transition:scale .15s}
+/* 層板：玩具站的地方 */
+.shelf-cell::before{content:'';position:absolute;left:-6px;right:-6px;bottom:calc(var(--board)*-.86);height:calc(var(--board) + 2px);border-radius:8px;border:3px solid #2F3A68;background:linear-gradient(#FFE6BC 0 34%,#EDAE63 40%,#D58A40)}
+.shelf-cell::after{content:'';position:absolute;inset:0;border-radius:inherit;background:radial-gradient(ellipse at 50% 70%,#FFF3A6,#FFD35C 70%);opacity:0;transition:opacity .2s;pointer-events:none}
+.shelf-cell.hot{scale:1.03;z-index:2}
+.shelf-cell.hot::after{opacity:.62}
+.shelf-cell.win::after{opacity:1}
+.shelf-cell.full::after{background:#FF9D9D;opacity:.35}
+.shelf-slot{position:absolute;top:0;bottom:0;width:33.333%;pointer-events:none}
+.shelf-slot:nth-child(2){left:33.333%}
+.shelf-slot:nth-child(3){left:66.667%}
+.shelf-slot::after{content:'';position:absolute;left:50%;bottom:-1px;width:min(86%,calc(var(--toy)*.8));height:calc(var(--toy)*.17);border-radius:50%;transform:translateX(-50%);background:rgba(112,62,24,.14);border:2px dashed rgba(112,62,24,.34)}
+/* 玩具 */
+.shelf-toy{position:absolute;left:0;top:0;width:var(--tw);height:var(--th);z-index:10;touch-action:none;display:grid;place-items:end center;cursor:grab;will-change:transform}
+.shelf-toy.back{z-index:6;pointer-events:none}
+.shelf-toy.fly{z-index:30}
+.shelf-toy.drag{z-index:60;cursor:grabbing}
+.shelf-pic{width:var(--toy);height:var(--toy);font-size:var(--toy);display:grid;place-items:end center;transform-origin:50% 100%;transition:filter .35s}
+.shelf-pic .art,.shelf-pic .emoji{font-size:.94em;object-position:50% 100%;transform-origin:50% 100%;filter:drop-shadow(0 3px 2px rgba(47,58,104,.25));animation:shelf-breathe 3.4s ease-in-out var(--d,0s) infinite}
+/* 圖下面有留白的玩具往下移，才會站在層板上 */
+.shelf-pic .art{position:relative;top:calc(var(--foot,0)*1em)}
+.shelf-toy.back .shelf-pic{filter:brightness(0) opacity(.3)}
+.shelf-toy.back .shelf-pic .art,.shelf-toy.back .shelf-pic .emoji{animation:none}
+.shelf-toy.drag .shelf-pic{filter:drop-shadow(0 16px 8px rgba(47,58,104,.32))}
+.shelf-shade{position:absolute;left:50%;bottom:-2px;width:calc(var(--toy)*.72);height:calc(var(--toy)*.14);border-radius:50%;background:rgba(84,44,14,.34);transform:translateX(-50%);transition:opacity .15s}
+.shelf-toy.back .shelf-shade,.shelf-toy.fly .shelf-shade,.shelf-toy.drag .shelf-shade{opacity:0}
+/* 裝玩具的禮盒 */
+.g-shelf>.shelf-gift{position:absolute;width:var(--gift);height:var(--gift);transform:translate(-50%,-100%);z-index:28;pointer-events:none;filter:drop-shadow(0 5px 3px rgba(47,58,104,.3))}
+.g-shelf>.shelf-gift.open{z-index:32}
+.shelf-gift.open .shelf-lid{transform:translate(-14px,-16px) rotate(-34deg)}
+.g-shelf>.shelf-gift.fly{z-index:70}
+@keyframes shelf-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.025,.97)}}
+@keyframes shelf-cheer{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9%) rotate(4deg)}}

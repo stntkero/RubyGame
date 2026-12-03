@@ -1,1 +1,48 @@
-/* pop */
+/* 糖果爆爆 */
+.g-pop{position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;overflow:hidden;touch-action:none}
+/* 糖果罐 */
+.g-pop .pp-shelf{position:absolute;display:flex;align-items:stretch;justify-content:center;gap:clamp(8px,4%,22px)}
+.g-pop .pp-jar{--fill:0;position:relative;flex:1 1 0;max-width:150px;display:flex;flex-direction:column;align-items:center}
+.g-pop .pp-lid{width:76%;aspect-ratio:100/27;max-height:25%;flex:none;position:relative;z-index:2;margin-bottom:-6px;transform:translateY(-1px) rotate(-5deg);transform-origin:15% 100%;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.g-pop .pp-glass{position:relative;flex:1;width:100%;min-height:0;border:4px solid #2F3A68;border-radius:20px 20px 28px 28px;background:linear-gradient(105deg,#fff,#EEF6FF 45%,#FBFDFF);box-shadow:inset 0 -6px 0 #2F3A6810,0 5px 0 #2F3A6826;overflow:hidden;display:grid;place-items:center}
+.g-pop .pp-juice{position:absolute;inset:0;background:0 0/26px 26px repeat,linear-gradient(var(--l),var(--c));background-color:var(--l);clip-path:inset(calc((1 - var(--fill))*100%) 0 0);transition:clip-path .35s cubic-bezier(.3,1.4,.5,1)}
+.g-pop .pp-juice::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--l),var(--c));opacity:.55}
+.g-pop .pp-glass::after{content:"";position:absolute;left:9%;top:12%;width:9%;height:56%;border-radius:99px;background:#ffffffcc}
+.g-pop .pp-want{position:absolute;inset:8% 8%;display:grid;place-items:center;container-type:size;animation:pp-bob 1.6s ease-in-out infinite alternate}
+.g-pop .pp-want>*{width:min(88cqw,88cqh);height:min(88cqw,88cqh);font-size:min(70cqw,70cqh);filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 3px 0 #2F3A6830)}
+.g-pop .pp-want.is-wide>*{scale:1.3;rotate:-16deg}
+@keyframes pp-bob{from{transform:rotate(-5deg) scale(.97)}to{transform:rotate(5deg) scale(1.03)}}
+.g-pop .pp-num{position:absolute;z-index:3;right:-4px;bottom:-5px;min-width:46px;height:40px;padding:0 9px;border:4px solid #2F3A68;border-radius:99px;background:#FFFDF7;color:#2F3A68;font-size:25px;line-height:31px;font-weight:700;text-align:center;box-shadow:0 3px 0 #2F3A6830}
+.g-pop .is-full .pp-lid{transform:none}
+.g-pop .is-full .pp-num{background:#8BE0A0;font-size:0}
+.g-pop .is-full .pp-num::before{content:"";position:absolute;left:50%;top:44%;width:9px;height:17px;border:solid #fff;border-width:0 5px 5px 0;transform:translate(-50%,-55%) rotate(42deg)}
+.g-pop.is-won .pp-jar{animation:pp-dance .4s ease-in-out infinite alternate}
+@keyframes pp-dance{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-3%)}}
+/* 格盤 */
+.g-pop .pp-board{position:absolute;border-radius:28px;background:linear-gradient(var(--fl),var(--f) 45%);box-shadow:inset 0 5px 0 #ffffffb0,0 0 0 4px #2F3A68,0 9px 0 var(--fd),0 9px 0 4px #2F3A68,0 18px 14px 4px #2F3A6828}
+.g-pop .pp-field{position:absolute;border-radius:19px;overflow:hidden;background:var(--b);box-shadow:0 0 0 3.5px #2F3A68,inset 0 7px 0 #2F3A6814;display:grid;grid-template-columns:repeat(var(--w),1fr);grid-auto-rows:1fr}
+.g-pop .pp-tile{margin:4%;border-radius:28%;background:var(--a);box-shadow:inset 0 3px 0 #2F3A680f}
+.g-pop .pp-tile.is-odd{background:color-mix(in srgb,var(--f) 18%,var(--a))}
+.g-pop .pp-layer{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.g-pop .pp-candy{position:absolute;left:0;top:0;width:var(--u);height:var(--u);will-change:transform}
+.g-pop .pp-img{position:absolute;inset:5%;display:grid;place-items:center;transform-origin:50% 92%}
+.g-pop .pp-special{overflow:visible}
+.g-pop .pp-img>*{width:100%;height:100%;font-size:calc(var(--u)*.72);display:grid;place-items:center;filter:drop-shadow(0 2.5px 0 #2F3A6830)}
+.g-pop .pp-img.is-wide{inset:-3%}
+.g-pop .pp-img.is-wide>*{rotate:-26deg}
+.g-pop .is-next>.pp-img>*{animation:pp-call .9s ease-in-out infinite alternate}
+@keyframes pp-call{from{transform:none}to{transform:scale(1.09) translateY(-3%)}}
+.g-pop .is-special{z-index:2}
+.g-pop .is-special>.pp-img{animation:pp-special .7s ease-in-out infinite alternate}
+@keyframes pp-special{from{rotate:-7deg}to{rotate:7deg}}
+.g-pop .pp-spark{transform-origin:84px 13px;animation:pp-spark .35s ease-in-out infinite alternate}
+@keyframes pp-spark{from{transform:scale(.7) rotate(-20deg)}to{transform:scale(1.15) rotate(20deg)}}
+.g-pop .pp-spin{transform-origin:50px 50px;animation:pp-spin 5s linear infinite}
+@keyframes pp-spin{to{transform:rotate(360deg)}}
+.g-pop .pp-beam{position:absolute;z-index:3;height:10px;margin-top:-5px;border-radius:9px;transform-origin:0 50%;background:linear-gradient(90deg,#FF8A98,#FFE07A,#8EE0A0,#86CBFF,#BFA0FF);opacity:0;animation:pp-beam .4s ease-out both}
+@keyframes pp-beam{0%{opacity:0;clip-path:inset(0 100% 0 0)}40%{opacity:1;clip-path:inset(0)}100%{opacity:0;clip-path:inset(0 0 0 80%)}}
+.g-pop .pp-wow{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;font-size:min(calc(var(--u)*1.5),110px);pointer-events:none;filter:drop-shadow(0 6px 0 #2F3A6833)}
+.g-pop .pp-wow>*{animation:pp-star 1s cubic-bezier(.3,1.5,.5,1) both}
+.g-pop .pp-wow>:nth-child(2){animation-delay:.1s}
+.g-pop .pp-wow>:nth-child(3){animation-delay:.2s}
+@keyframes pp-star{0%{transform:scale(0) rotate(-140deg)}35%{transform:scale(1.15) rotate(8deg)}50%,78%{transform:none;opacity:1}100%{transform:translateY(-40%) scale(.6);opacity:0}}

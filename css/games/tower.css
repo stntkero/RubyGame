@@ -1,1 +1,7 @@
-/* tower */
+/* tower 疊蛋糕：畫布鋪滿整個螢幕，畫布座標就是螢幕座標；天空延伸到上排按鈕後面（不支援 :has 的舊瀏覽器就不蓋到按鈕） */
+.g-tower{position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;touch-action:none}
+.g-tower-view{position:fixed;inset:0;pointer-events:none;clip-path:inset(calc(80px + env(safe-area-inset-top,0px)) 0 0)}
+@supports selector(:has(a)){
+  .g-tower-view{clip-path:none}
+  #game:has(.g-tower) .bar{z-index:2}
+}

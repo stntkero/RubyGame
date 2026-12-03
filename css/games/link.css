@@ -1,1 +1,68 @@
-/* link */
+/* 泡泡連線 */
+.g-link{position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;overflow:hidden;isolation:isolate;touch-action:none}
+.g-link .lk-defs{position:absolute;width:0;height:0}
+/* 上面的收集圈 */
+.g-link .lk-shelf{position:absolute;display:flex;flex-wrap:nowrap;align-items:center;align-content:center;justify-content:center;gap:10px 16px}
+.g-link.is-wide .lk-shelf{flex-wrap:wrap}
+.g-link .lk-goal{--on:0;position:relative;flex:none;width:var(--gs);height:var(--gs);border-radius:50%;border:4px solid #2F3A68;background:#FFFDF7;box-shadow:0 5px 0 #2F3A6830}
+.g-link .lk-goal::before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle at 36% 28%,#fff 10%,var(--l) 70%)}
+.g-link .lk-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.g-link .lk-ring circle{fill:none}
+.g-link .lk-ring-bg{stroke:#E6E9F8;stroke-width:8}
+.g-link .lk-ring-on{stroke:var(--c);stroke-width:8;stroke-linecap:round;stroke-dasharray:var(--on) 100;opacity:min(1,var(--on));transition:stroke-dasharray .35s cubic-bezier(.3,1.4,.5,1)}
+.g-link .lk-face{position:absolute;inset:13%;animation:lk-bob 1.7s ease-in-out infinite alternate}
+.g-link .lk-ruby{position:relative;flex:none;align-self:flex-end;width:var(--ruby);height:var(--ruby);margin:0 -4px -14px 0}
+.g-link .lk-ruby>*{position:absolute;inset:0;width:100%;height:100%;font-size:calc(var(--ruby)*.8)}
+.g-link .lk-ruby-sit{animation:lk-sway 2.4s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes lk-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg) scaleY(1.02)}}
+.g-link .lk-ruby-yay,.g-link .is-yay>.lk-ruby-sit{visibility:hidden}
+.g-link .is-yay>.lk-ruby-yay{visibility:visible}
+.g-link.is-wide .lk-ruby{display:none}
+.g-link .lk-face>*{width:100%;height:100%;font-size:calc(var(--gs)*.6);display:grid;place-items:center}
+@keyframes lk-bob{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+.g-link .lk-num{--n:clamp(16px,calc(var(--gs)*.29),27px);position:absolute;right:-9px;bottom:-9px;min-width:1.85em;height:1.6em;padding:0 .3em;border:.16em solid #2F3A68;border-radius:99px;background:#FFFDF7;color:#2F3A68;font-size:var(--n);line-height:1.24em;font-weight:700;text-align:center;box-shadow:0 3px 0 #2F3A6830}
+.g-link .is-full .lk-ring-on{stroke:#FFCF4A}
+.g-link .is-full .lk-num{background:#8BE0A0;color:transparent}
+.g-link .is-full .lk-num::before{content:"";position:absolute;left:50%;top:44%;width:.38em;height:.7em;border:solid #fff;border-width:0 .2em .2em 0;transform:translate(-50%,-55%) rotate(42deg)}
+.g-link.is-won .lk-goal{animation:lk-dance .4s ease-in-out infinite alternate}
+@keyframes lk-dance{from{transform:rotate(-6deg)}to{transform:rotate(6deg) translateY(-6%)}}
+/* 泡泡浴缸 */
+.g-link .lk-tub{position:absolute;border-radius:24px 24px 46px 46px;background:linear-gradient(#fff,var(--fl) 12%,var(--f) 60%);box-shadow:inset 0 -8px 0 var(--fd),inset 8px 0 0 #ffffff80,0 0 0 4px #2F3A68,0 20px 16px 2px #2F3A6828}
+.g-link .lk-tub::before,.g-link .lk-tub::after{content:"";position:absolute;z-index:-1;bottom:-13px;width:15%;max-width:54px;height:20px;border:4px solid #2F3A68;border-radius:0 0 14px 14px;background:linear-gradient(#FFE79A,#FFC445)}
+.g-link .lk-tub::before{left:12%}
+.g-link .lk-tub::after{right:12%}
+.g-link .lk-field{position:absolute;z-index:1;border-radius:14px 14px 34px 34px;box-shadow:0 0 0 3.5px #2F3A68,inset 0 8px 0 #2F3A6812;background:radial-gradient(circle,var(--a) 0 40%,#ffffff00 41.5%) 0 0/calc(100%/var(--w)) calc(100%/var(--h)),var(--b)}
+.g-link .lk-layer{position:absolute;inset:0;clip-path:inset(-16px -40px -40px);pointer-events:none}
+.g-link .lk-foam{position:absolute;z-index:6;left:-8px;top:-30px;pointer-events:none;filter:drop-shadow(0 3px 0 #2F3A6820);animation:lk-foam 3s ease-in-out infinite alternate}
+.g-link .lk-foam>svg{display:block;overflow:visible}
+@keyframes lk-foam{from{transform:translateX(-2px)}to{transform:translateX(2px) scaleY(1.06)}}
+/* 泡泡 */
+.g-link .lk-b{position:absolute;z-index:1;left:0;top:0;width:var(--u);height:var(--u);will-change:transform}
+.g-link .lk-in{position:absolute;inset:1.5%;transform-origin:50% 88%}
+.g-link .lk-in>*{position:absolute;inset:0;width:100%;height:100%;font-size:calc(var(--u)*.66);display:grid;place-items:center;overflow:visible;filter:drop-shadow(0 3px 0 #2F3A6826)}
+.g-link .lk-orb{border-radius:50%;background:var(--c)}
+.g-link .lk-in>*{transition:opacity .18s}
+.g-link .is-off>.lk-in>*{opacity:.5}
+.g-link .lk-joy{display:none}
+.g-link .is-on .lk-joy,.g-link .is-joy .lk-joy,.g-link .is-full .lk-joy{display:inline}
+.g-link .is-on .lk-calm,.g-link .is-joy .lk-calm,.g-link .is-full .lk-calm{display:none}
+.g-link .lk-eye{transform-origin:50px 54px;transition:transform .07s}
+.g-link .is-blink .lk-eye{transform:scaleY(.12)}
+.g-link .lk-b.is-on{z-index:4}
+.g-link .lk-b.is-on::before{content:"";position:absolute;inset:-9%;border-radius:50%;background:radial-gradient(circle,#ffffffe6 45%,#ffffff00 70%)}
+.g-link .is-next>.lk-in>*{animation:lk-call 1.5s ease-in-out infinite;animation-delay:calc(var(--k)*.16s)}
+@keyframes lk-call{0%,45%,100%{transform:none}14%{transform:translateY(-9%) scale(1.07)}26%{transform:translateY(0) scale(1.06,.94)}34%{transform:translateY(-2%)}}
+.g-link .is-special{z-index:2}
+.g-link .is-special>.lk-in{animation:lk-special .7s ease-in-out infinite alternate}
+@keyframes lk-special{from{rotate:-8deg}to{rotate:8deg}}
+.g-link .lk-spin{transform-origin:50px 53px;animation:lk-spin 5s linear infinite}
+.g-link .lk-orbit{transform-origin:50px 53px;animation:lk-spin 6s linear infinite}
+@keyframes lk-spin{to{transform:rotate(360deg)}}
+/* 連線 */
+.g-link .lk-line{position:absolute;z-index:3;inset:0;width:100%;height:100%;overflow:visible}
+.g-link .lk-line polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.g-link .lk-l1{stroke:#2F3A68;stroke-width:.62}
+.g-link .lk-l2{stroke:var(--c);stroke-width:.52}
+.g-link .lk-l3{stroke:var(--l);stroke-width:.12;transform:translate(-.07px,-.11px);opacity:.9}
+.g-link .lk-line.is-long .lk-l3{stroke:#FFF6C4;stroke-dasharray:.14 .24;animation:lk-run .4s linear infinite}
+@keyframes lk-run{to{stroke-dashoffset:-.38}}

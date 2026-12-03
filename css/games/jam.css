@@ -1,1 +1,59 @@
-/* jam */
+/* 積木回家 */
+.g-jam{position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;overflow:hidden;touch-action:none}
+.g-jam svg{display:block;overflow:visible}
+/* 盤子 */
+.g-jam .jm-board{position:absolute;touch-action:none;border-radius:calc(var(--frame)*.72);background:linear-gradient(var(--fl),var(--f) 40%);box-shadow:inset 0 0 0 4px #2F3A68,inset 0 9px 0 -1px #ffffff9c,inset 0 -10px 0 -1px #2F3A6818,0 9px 0 var(--fd),0 9px 0 4px #2F3A68,0 18px 14px 2px #2F3A6830}
+.g-jam .jm-floor{position:absolute;display:grid;grid-auto-rows:1fr;border-radius:14px;background:var(--b);box-shadow:0 0 0 4px #2F3A68,inset 0 8px 0 #2F3A681f;overflow:hidden}
+.g-jam .jm-cell{background:var(--a);margin:3px;border-radius:26%;box-shadow:inset 0 3px 0 #2F3A680f}
+.g-jam .jm-cell.is-odd{background:color-mix(in srgb,var(--f) 16%,var(--a))}
+/* 門前的地墊：顏色從門口淡進盤子裡 */
+.g-jam .jm-mat{position:absolute;opacity:.5}
+.g-jam .jm-mat.jm-t{background:linear-gradient(var(--c),transparent)}
+.g-jam .jm-mat.jm-b{background:linear-gradient(transparent,var(--c))}
+.g-jam .jm-mat.jm-l{background:linear-gradient(90deg,var(--c),transparent)}
+.g-jam .jm-mat.jm-r{background:linear-gradient(90deg,transparent,var(--c))}
+/* 門 */
+.g-jam .jm-door{position:absolute;z-index:5;display:grid;place-items:center;border:3.5px solid #2F3A68;border-radius:calc(var(--frame)*.36);background:radial-gradient(circle,#4b3f78,#2F3A68);box-shadow:0 5px 0 #2F3A6855;overflow:hidden}
+.g-jam .jm-flap{position:absolute;background:linear-gradient(var(--l),var(--c) 55%);box-shadow:inset 0 3px 0 #ffffffb8,inset 0 -5px 0 #2F3A681c;transition:transform .2s cubic-bezier(.4,1.5,.5,1)}
+.g-jam :is(.jm-t,.jm-b) .jm-flap{top:0;bottom:0;width:50.5%}
+.g-jam :is(.jm-t,.jm-b) .jm-flap:nth-child(1){left:0}
+.g-jam :is(.jm-t,.jm-b) .jm-flap:nth-child(2){right:0}
+.g-jam :is(.jm-l,.jm-r) .jm-flap{left:0;right:0;height:50.5%}
+.g-jam :is(.jm-l,.jm-r) .jm-flap:nth-child(1){top:0}
+.g-jam :is(.jm-l,.jm-r) .jm-flap:nth-child(2){bottom:0}
+.g-jam :is(.jm-t,.jm-b).is-open .jm-flap:nth-child(1){transform:translateX(-96%)}
+.g-jam :is(.jm-t,.jm-b).is-open .jm-flap:nth-child(2){transform:translateX(96%)}
+.g-jam :is(.jm-l,.jm-r).is-open .jm-flap:nth-child(1){transform:translateY(-96%)}
+.g-jam :is(.jm-l,.jm-r).is-open .jm-flap:nth-child(2){transform:translateY(96%)}
+.g-jam .jm-door>svg{position:relative;width:calc(var(--frame)*1.36 - 11px);height:calc(var(--frame)*1.36 - 11px);transition:transform .2s cubic-bezier(.4,1.5,.5,1)}
+.g-jam .is-open>svg{transform:scale(0)}
+.g-jam .is-call{animation:jm-call .5s ease-in-out infinite alternate}
+.g-jam .is-done{filter:saturate(.75) brightness(1.06)}
+@keyframes jm-call{to{scale:1.08;box-shadow:0 0 0 5px #FFF3B0,0 0 18px 6px var(--c)}}
+/* 積木 */
+.g-jam .jm-block{position:absolute;pointer-events:none;will-change:transform}
+.g-jam .jm-block>svg{width:100%;height:100%;transition:scale .15s}
+.g-jam .is-held>svg{scale:1.035;filter:drop-shadow(0 8px 5px #2F3A6840)}
+.g-jam .jm-wow{display:none}
+.g-jam :is(.is-held,.is-home) .jm-wow{display:block}
+.g-jam :is(.is-held,.is-home) .jm-calm{display:none}
+.g-jam .jm-blink{animation:jm-blink 4.2s var(--dl,0s) infinite}
+@keyframes jm-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+.g-jam .is-next .jm-emblem{animation:jm-next 1.5s ease-in-out infinite}
+@keyframes jm-next{0%,60%,100%{transform:none}70%{transform:rotate(-9deg) scale(1.1)}85%{transform:rotate(8deg) scale(1.1)}}
+/* 小房子：每回家一塊，就亮一扇窗 */
+.g-jam .jm-house{position:absolute;display:flex;flex-direction:column}
+.g-jam .jm-roof{flex:none;width:100%;height:38%;position:relative;z-index:1}
+.g-jam .jm-chimney{position:absolute;right:20%;top:-12px;width:30px;height:40%;border:4px solid #2F3A68;border-radius:7px 7px 0 0;background:linear-gradient(90deg,#FFE1EC,#FFB0C8)}
+.g-jam .jm-heart{position:absolute;z-index:2;left:50%;top:19%;width:auto;height:15%;aspect-ratio:1;translate:-50% -50%}
+.g-jam.is-wide .jm-heart{top:13%}
+.g-jam .jm-wall{flex:1;min-height:0;margin:-4px 5% 0;display:flex;align-items:center;justify-content:space-evenly;gap:4px;padding:8px 6px 6px;border:4px solid #2F3A68;border-radius:0 0 18px 18px;background:linear-gradient(#FFFDF7,#FFF0DC);box-shadow:inset 0 6px 0 #2F3A6812,0 5px 0 #D9BE97,0 5px 0 4px #2F3A68;container-type:size}
+.g-jam .jm-window{flex:0 1 auto;width:min(94cqh,calc(100cqw/var(--n) - 6px));min-width:0;aspect-ratio:1;display:grid;place-items:center;border:3px solid #2F3A68;border-radius:14px 14px 8px 8px;background:linear-gradient(#8C97C9,#6B77AE);box-shadow:inset 0 4px 0 #2F3A6844;transition:background .3s}
+.g-jam .jm-window.is-lit{background:radial-gradient(circle,#FFF7C9,#FFD869);box-shadow:inset 0 3px 0 #fff8,0 0 12px #FFE38A}
+.g-jam .jm-window svg{width:84%;height:84%}
+.g-jam.is-wide .jm-roof{height:26%}
+.g-jam.is-wide .jm-chimney{height:26%}
+.g-jam.is-wide .jm-wall{flex-wrap:wrap;align-content:space-evenly}
+.g-jam.is-wide .jm-window{width:min(40cqw,calc(80cqh/max(2,var(--n)/2)))}
+.g-jam.is-won .jm-window svg{animation:jm-hop .5s ease-in-out infinite alternate}
+@keyframes jm-hop{to{transform:translateY(-9%) rotate(5deg)}}

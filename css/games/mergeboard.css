@@ -1,1 +1,65 @@
-/* mergeboard */
+/* ---------- 合合屋 ---------- */
+.g-mergeboard{position:relative;isolation:isolate;flex:1;width:100%;min-height:0;touch-action:none}
+/* 小店：牆、客人、屋簷、櫃台 */
+.mb-shop{position:absolute}
+.mb-wall{position:absolute;left:3%;right:3%;top:8%;bottom:6%;border:4px solid #2F3A68;border-radius:10px;
+  background:radial-gradient(circle,#fff9 0 3px,transparent 3.5px) 0 0/26px 26px,radial-gradient(circle,#fff9 0 3px,transparent 3.5px) 13px 13px/26px 26px,linear-gradient(#BFE6FF,#E3F5FF);box-shadow:inset 0 14px 12px -6px rgba(47,58,104,.28),inset 0 0 0 5px #FFE3B5}
+.mb-awning{position:absolute;left:0;right:0;top:0;height:calc(var(--sh)*.2);filter:drop-shadow(0 3px 2px rgba(47,58,104,.25))}
+.mb-awning svg{display:block;width:100%;height:100%}
+.mb-crowd{position:absolute;left:4%;right:4%;top:0;bottom:calc(var(--sh)*.2);display:grid;align-items:end;clip-path:inset(-60px -60px 0 -60px)}
+.mb-guest{grid-row:1;position:relative;display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--pet)*.04);touch-action:none}
+.mb-pet{width:var(--pet);height:var(--pet);font-size:calc(var(--pet)*.96);display:grid;place-items:center;transform-origin:50% 100%;margin-bottom:calc(var(--pet)*-.08)}
+.mb-pet .art,.mb-pet .emoji{transform-origin:50% 100%;animation:mb-breathe 2.8s ease-in-out infinite;filter:drop-shadow(0 3px 2px rgba(47,58,104,.25))}
+.mb-bubble{position:relative;width:calc(var(--pet)*.98);height:calc(var(--pet)*.98);font-size:calc(var(--pet)*.74);display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle at 38% 30%,#fff 55%,#FFE9F1);border:4px solid #2F3A68;box-shadow:0 4px 0 rgba(47,58,104,.25);margin-bottom:calc(var(--sh)*.09);transform-origin:0 80%}
+.mb-bubble::before,.mb-bubble::after{content:'';position:absolute;border-radius:50%;background:#fff;border:3px solid #2F3A68}
+.mb-bubble::before{width:22%;height:22%;left:-9%;bottom:6%}
+.mb-bubble::after{width:12%;height:12%;left:-17%;bottom:-3%}
+.mb-bubble>.art,.mb-bubble>.emoji{animation:mb-want 1.8s ease-in-out infinite}
+.mb-guest.hot .mb-bubble{background:#FFF3B0;scale:1.1}
+.mb-guest.yay .mb-pet .art,.mb-guest.yay .mb-pet .emoji{animation:mb-jump .46s ease-in-out infinite}
+.mb-counter{position:absolute;left:0;right:0;bottom:0;height:calc(var(--sh)*.27);display:grid;place-items:center;border:4px solid #2F3A68;border-radius:14px;background:repeating-linear-gradient(90deg,transparent 0 38px,#8a4b1c2e 38px 41px),linear-gradient(#FFE6BC 0 24%,#F3B76F 26%,#E29C4F);box-shadow:0 4px 0 #2F3A68,0 8px 10px rgba(47,58,104,.25)}
+.mb-stars{display:flex;gap:calc(var(--sh)*.06);align-items:center;padding:0 calc(var(--sh)*.1);height:88%;border-radius:99px;background:#8A4B2A;box-shadow:inset 0 3px 4px rgba(47,20,0,.45)}
+.mb-star{font-size:calc(var(--sh)*.155);display:grid;place-items:center;filter:brightness(0) invert(1) opacity(.34)}
+.mb-star.on{filter:none}
+/* 地墊 */
+.mb-rug{position:absolute;border-radius:calc(var(--cell)*.36);background:linear-gradient(var(--r0),var(--r1));box-shadow:0 0 0 4px #2F3A68,inset 0 4px 0 #ffffff8c,inset 0 -5px 0 rgba(47,58,104,.14),0 7px 0 3px #2F3A68,0 16px 16px rgba(47,58,104,.28)}
+.mb-rug::before{content:'';position:absolute;inset:4px;border-radius:calc(var(--cell)*.32);border:2.5px dashed #ffffffd9}
+.mb-cell{position:absolute;padding:2.5px;touch-action:none}
+.mb-cell::before{content:'';display:block;width:100%;height:100%;border-radius:calc(var(--cell)*.24);background:var(--r2);box-shadow:inset 0 3px 5px rgba(47,58,104,.2),inset 0 -2px 0 #ffffffb0;transition:background .15s}
+.mb-cell.alt::before{background:var(--r3)}
+.mb-cell::after{content:'';position:absolute;inset:30%;background:url(../../assets/game/mini/paw_print.webp) center/contain no-repeat;opacity:.1;rotate:-14deg}
+.mb-cell.alt::after{rotate:16deg}
+.mb-cell.hot::before{background:#FFF3B0;box-shadow:inset 0 0 0 4px #FFC93C}
+/* 小東西 */
+.mb-item{position:absolute;left:0;top:0;width:var(--cell);height:var(--cell);display:grid;place-items:center;z-index:10;touch-action:none;cursor:grab;transition:translate .24s cubic-bezier(.3,1.35,.5,1);will-change:translate}
+.mb-pic{position:relative;width:calc(var(--cell)*.86);height:calc(var(--cell)*.86);font-size:calc(var(--cell)*.82);display:grid;place-items:center;transform-origin:50% 88%}
+.mb-pic::before{content:'';position:absolute;left:18%;right:18%;bottom:-1%;height:13%;border-radius:50%;background:rgba(47,58,104,.2);z-index:-1}
+.mb-pic .art,.mb-pic .emoji{transition:scale .14s;transform-origin:50% 90%}
+.mb-item.fly{z-index:60}
+.mb-item.suck{transition:translate .11s ease-in;z-index:11}
+.mb-item.drag{transition:none;z-index:70;cursor:grabbing}
+.mb-item.drag .mb-pic .art,.mb-item.drag .mb-pic .emoji{scale:1.2;filter:drop-shadow(0 14px 7px rgba(47,58,104,.35))}
+.mb-item.drag .mb-pic::before,.mb-item.fly .mb-pic::before{opacity:0}
+.mb-item.friend{z-index:12}
+.mb-item.friend .mb-pic{animation:mb-friend .5s ease-in-out infinite}
+.mb-item.friend::before,.mb-item.done::before{content:'';position:absolute;inset:0;border-radius:calc(var(--cell)*.26);background:radial-gradient(circle,#FFF7C4,#FFD35C);opacity:.85;box-shadow:0 0 0 3px #FFC93C}
+.mb-item.hot .mb-pic{animation:none;scale:1.22}
+.mb-item.hot::before{background:#FFB3CF;box-shadow:0 0 0 4px #FF7AA8}
+.mb-item.done .mb-pic{animation:mb-friend .42s ease-in-out infinite}
+.mb-item.lean .mb-pic{animation:mb-lean 1.15s ease-in-out infinite}
+/* 魔法籃和露比 */
+.mb-foot{position:absolute;display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--bag)*.16)}
+.mb-ruby{width:calc(var(--bag)*.92);height:calc(var(--bag)*.92);font-size:calc(var(--bag)*.92);display:grid;place-items:center;touch-action:none;filter:drop-shadow(0 4px 3px rgba(47,58,104,.25))}
+.mb-ruby .art,.mb-ruby .emoji{transform-origin:50% 100%;animation:mb-breathe 3.2s ease-in-out infinite}
+.mb-bag{position:relative;width:calc(var(--bag)*1.25);height:var(--bag);touch-action:none;transform-origin:50% 100%;animation:mb-call 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 4px rgba(47,58,104,.3))}
+.mb-bag svg{position:absolute;inset:0;width:100%;height:100%}
+.mb-peek{position:absolute;left:27%;top:17%;width:46%;height:46%;font-size:calc(var(--bag)*.56);display:grid;place-items:center}
+.mb-peek.lucky .art,.mb-peek.lucky .emoji{filter:drop-shadow(0 0 5px #FFE04D) drop-shadow(0 0 5px #FFE04D)}
+.mb-bag.call{animation:mb-jump .8s ease-in-out infinite}
+.mb-bag:active{scale:1.04 .94}
+@keyframes mb-breathe{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+@keyframes mb-want{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg) scale(1.05)}}
+@keyframes mb-jump{0%,100%{transform:translateY(0) scale(1.05,.95)}45%{transform:translateY(-12%) scale(.96,1.04)}}
+@keyframes mb-friend{0%,100%{transform:scale(1)}50%{transform:scale(1.1,1.06)}}
+@keyframes mb-lean{0%,100%{transform:none}30%,70%{transform:translate(var(--lx),var(--ly)) rotate(-6deg)}50%{transform:translate(var(--lx),var(--ly)) rotate(6deg)}}
+@keyframes mb-call{0%,70%,100%{transform:none}78%{transform:scale(1.05,.94)}88%{transform:translateY(-5%) scale(.97,1.04)}}
