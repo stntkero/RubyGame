@@ -20,7 +20,7 @@ for(let L=2;L<=14;L++){
   assert.ok(n<=18&&lv.max<=10);
   prev={n,max:lv.max,useful:lv.useful,run};
 }
-assert.equal(count(cdLevel(2).shapes[0]),4);assert.equal(count(cdLevel(12).shapes[0]),18);
+assert.equal(count(cdLevel(2).shapes[0]),6);assert.equal(count(cdLevel(12).shapes[0]),18);
 // 遮蓋：金字塔的後排被前面兩張蓋住；前排都是開的；每組最前面一定可以點
 for(const [,shapes] of LEVELS)for(const shape of shapes){
   const cards=cdSlots(shape),gone=cards.map(()=>false);
@@ -41,7 +41,7 @@ for(let L=2;L<=14;L++){
   for(let k=0;k<N;k++){
     const rand=rng(L*977+k+1),{cards,first,max,run,useful}=cdMake(L,rand),gone=cards.map(()=>false);
     assert.ok(cards.every(c=>c.n>=1&&c.n<=max)&&first>=1&&first<=max);
-    if(L===2)same(cards.map(c=>c.n).sort((a,b)=>a-b),[2,3,4,5],'first level just counts up');
+    if(L===2)same(cards.map(c=>c.n).sort((a,b)=>a-b),[2,3,4,5,6,7],"first level just counts up");
     if(!run&&L<5)assert.equal(cdChain(cards,gone,first,{n:20000}).length,cards.length,`L${L} can be cleared without the pile`);
     let base=first,left=cards.length,moves=0,missed=false,dry=0;
     while(left){

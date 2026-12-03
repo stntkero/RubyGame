@@ -24,7 +24,7 @@ for(let L=2;L<=14;L++){
   for(let i=0;i+1<orders.length;i++)if(lv.slots>1)assert.notEqual(orders[i].k,orders[i+1].k);
   prev={net,chains:lv.chains,slots:lv.slots,cells,total};
 }
-same([...mbLevel(2).orders].sort(),[2,3,3]);
+same([...mbLevel(2).orders].sort(),[2,2,3]);
 // 配對：挑最近的一對、不配最高級、不配正在飛的
 const T=(k,l,off)=>({k,l,off:!!off});
 same(mbPairs([T('a',1),null,T('a',1),T('a',1)],4).map(p=>[...p]),[[2,3]]);

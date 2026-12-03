@@ -2,16 +2,19 @@
 const CD_SAY=['一','二','三','四','五','六','七','八','九','十'];
 // 花色只是裝飾：[圖, 數字顏色, 牌面底色]
 const CD_SUITS=[['strawberry','#FF6B8B','#FFF0F3'],['fish','#4DAEFF','#ECF7FF'],['clover','#4CC46F','#EEFBEF'],['star','#FFB224','#FFF8E1']];
+// 每一關換一塊桌布：[亮, 暗]
+const CD_MATS=[['#C5EFC9','#8FD3A2'],['#CFEAFF','#8FC6F2'],['#FFDCE9','#F5A6C6'],['#E6DCFF','#B8A6F0']];
+let cdRound=Math.floor(Math.random()*4);
 const CD_RATIO=1.32,CD_SPREAD=1.07;
 // [最大的數字, 牌的排法（每一組由後往前的每排張數，前排蓋住後排，隨機挑一種）, 接幾張就斷一次（0＝一路接到底）, 翻牌堆翻到能接的機率]
 const CD_LEVELS=[
-  [5,[[[2],[2]]],0,1],
-  [6,[[[2],[3]],[[3],[2]]],0,1],
-  [8,[[[3],[3]]],0,1],
-  [10,[[[3,4]],[[4,3]]],0,1],
-  [10,[[[2,3,4]],[[4,3,2]]],6,1],
-  [10,[[[1,2,3,4]],[[2,3],[2,3]]],6,1],
-  [10,[[[3,4,5]],[[3,4],[3,2]],[[2,4],[2,4]]],6,.8],
+  [7,[[[3],[3]]],0,1],
+  [8,[[[2],[3],[2]],[[3],[2],[2]]],0,1],
+  [9,[[[3],[3],[2]],[[2],[3],[3]]],0,1],
+  [10,[[[2,3],[1,3]],[[2,3],[3,1]]],0,1],
+  [10,[[[2,3],[2,3]],[[1,2,3],[1,3]]],6,1],
+  [10,[[[3,4],[3,2]],[[2,4],[2,4]],[[1,2,3],[1,2,3]]],6,1],
+  [10,[[[2,3,4],[1,3]],[[3,4],[2,4]]],6,.8],
   [10,[[[3,4],[3,4]],[[2,3,4],[2,3]]],5,.8],
   [10,[[[2,3,4],[2,4]],[[1,2,3,4],[2,3]]],5,.7],
   [10,[[[2,3,4],[3,4]],[[3,4],[2,3,4]]],5,.7],
@@ -79,7 +82,7 @@ function cdFit(shape,cards,W,H,most){
     const tw=across?sum(wide)+(G-1)*.2:Math.max(...wide),flat=across?1:G+(G-1)*.1,deep=across?Math.max(...layers):sum(layers);
     const w=Math.min(W/tw,H/(flat+deep*.5)/CD_RATIO,most);
     if(best&&w<=best.w+.5)continue;
-    const room=H/(w*CD_RATIO),step=deep?Math.max(.5,Math.min(.74,(room-flat)/deep)):0,used=flat+deep*step;
+    const room=H/(w*CD_RATIO),step=deep?Math.max(.5,Math.min(.8,(room-flat)/deep)):0,used=flat+deep*step;
     const gap=across||G<2?.1:.1+Math.max(0,Math.min(.2,(room-used)/(G-1)));
     best={w,h:w*CD_RATIO,across,tw,step,gap,th:used+(gap-.1)*(G-1)};
   }
@@ -103,6 +106,7 @@ GAMES.cards=function(stage,L,done){
   stock.innerHTML='<i></i><i></i><i></i>';
   tray.append(stock,spot,prev,next);root.append(mat,tray);stage.append(root);
   root.classList.toggle('guide',L<6||diff===1);
+  CD_MATS[cdRound++%CD_MATS.length].forEach((c,i)=>root.style.setProperty('--m'+i,c));
   let geo=null,ready=false,base=game.first,left=cards.length,run=0,missed=false,top=100,idle=0;
   const pile=[],story=[];
   const ms=v=>reduceMotion?Math.min(v,80):v;

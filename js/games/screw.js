@@ -18,15 +18,15 @@ const SCREW_GIFTS=['cat','fire_truck','rabbit','ambulance','unicorn','police_car
 // 普通前面只有一種顏色、一個大工具盒；挑戰以上每盒三洞、一次開兩盒
 function screwLevel(L,d=2){
   if(d===1){
-    if(L<3)return {plates:2,screws:4,colors:1,cover:0};
-    if(L<4)return {plates:2,screws:5,colors:1,cover:1};
-    if(L<6)return {plates:3,screws:6,colors:1,cover:1};
-    if(L<9)return {plates:3,screws:6,colors:2,cover:2};
-    return {plates:4,screws:9,colors:2,cover:2};
+    if(L<3)return {plates:3,screws:6,colors:1,cover:0};
+    if(L<4)return {plates:3,screws:7,colors:1,cover:1};
+    if(L<6)return {plates:4,screws:8,colors:1,cover:2};
+    if(L<9)return {plates:4,screws:9,colors:2,cover:2};
+    return {plates:5,screws:12,colors:2,cover:3};
   }
-  if(L<5)return {plates:3,screws:6,colors:2,cover:1};
+  if(L<5)return {plates:4,screws:9,colors:2,cover:1};
   if(L<6)return {plates:4,screws:9,colors:2,cover:2};
-  if(L<7)return {plates:4,screws:9,colors:3,cover:2};
+  if(L<7)return {plates:4,screws:12,colors:3,cover:2};
   if(L<8)return {plates:4,screws:12,colors:3,cover:3};
   if(L<9)return {plates:5,screws:12,colors:4,cover:3};
   if(L<11)return {plates:5,screws:15,colors:4,cover:4};
@@ -115,8 +115,8 @@ function screwLids(plates,s,off=()=>false){
 
 /* ---------- 出題（純函式） ---------- */
 // 板子越多，板子和螺絲越小（但手指還是好點）
-const SCREW_SPOTS={2:[[40,40],[60,78]],3:[[35,35],[65,58],[38,86]],4:[[33,34],[67,38],[34,80],[66,82]],5:[[31,32],[69,32],[50,60],[31,86],[69,86]],6:[[31,27],[69,29],[31,59],[69,61],[32,90],[68,90]]};
-const SCREW_SIZES={2:39,3:34,4:31,5:29,6:28},SCREW_RADII={4:8.6,5:8.4,6:7.8,9:7,12:6.4,15:6};
+const SCREW_SPOTS={3:[[35,35],[65,58],[38,86]],4:[[33,34],[67,38],[34,80],[66,82]],5:[[31,32],[69,32],[50,60],[31,86],[69,86]],6:[[31,27],[69,29],[31,59],[69,61],[32,90],[68,90]]};
+const SCREW_SIZES={3:34,4:31,5:29,6:28},SCREW_RADII={6:7.8,7:7.2,8:7,9:7,12:6.4,15:6};
 // 從最下面的板子開始往上疊；放不下就把前一塊拿起來重放，退太多次就回傳 null 重來
 function screwTry(lv,rand){
   const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -166,7 +166,9 @@ function screwPeek(plates){
 // 蓋住的數量夠、又把中間的驚喜遮住大半的題目最好；找到夠好的就停，找太久就用目前最好的
 function screwMake(lv,rand=Math.random){
   let best=null,top=-1;
-  for(let t=0;!best||(top<2&&t<100/lv.screws);t++){
+  const t0=Date.now();
+  // 慢的手機：已經有夠好的題目，找超過 0.1 秒就不找了，開場才不會卡住
+  for(let t=0;!best||(top<2&&t<100/lv.screws&&!(top>=1&&Date.now()-t0>100));t++){
     const m=screwTry(lv,rand);
     if(!m)continue;
     const covered=m.screws.filter(s=>screwLids(m.plates,s).length).length,seen=screwPeek(m.plates);
@@ -244,7 +246,7 @@ GAMES.screw=function(stage,L,done){
   const root=div('g-screw'),wall=div('sc-wall'),prize=div('sc-prize'),tray=div('sc-tray');
   wall.innerHTML='<i class="sc-rays"></i><i class="sc-glow"></i><i class="sc-pegs"></i>';prize.innerHTML=art(gift);
   root.append(wall,prize);
-  let W=0,H=0,u=1,ox=0,oy=0,tools={},finished=false,boxed=0,dropped=0,streak=0,swaps=0;
+  let W=0,H=0,u=1,ox=0,oy=0,tools={},finished=false,boxed=0,dropped=0,streak=0,swaps=0,miss=0;
   const boxes=[],slots=[],rest=puzzle.boxes.slice();
   const off=p=>p.state==='fall';
 
@@ -286,19 +288,29 @@ GAMES.screw=function(stage,L,done){
   }
   // 暫存槽在上面一排、工具盒在下面一排
   function layTools(){
-    const d=R*2*u,n=puzzle.per,gap=10,bw=many?(tools.w-gap)/2:tools.wide?tools.w:Math.min(tools.w,n*(d+12)+36);
-    const bh=many?Math.min((tools.h-10)*.63,bw*.72):Math.min(tools.h*(tools.wide?.6:1),Math.max(d*2.1,bw*.4)),hole=Math.min(d*(tools.wide&&!many?1.8:1.3),(bw-28)/n*.9,bh*.56);
+    const d=R*2*u,n=puzzle.per,gap=10;let bw,bh,hole=0,rows=1;
+    // 單色的大盒子：一排或兩排，挑洞比較大的
+    for(let q=1;q<=(many||n<5?1:2);q++){
+      const c=Math.ceil(n/q),w=many?(tools.w-gap)/2:tools.wide?tools.w:Math.min(tools.w,c*(d*1.3+14)+40);
+      const h=many?Math.min((tools.h-10)*.63,w*.72):Math.min(tools.h*(tools.wide?.75:1),Math.max(d*2.1,w*.4)*(q>1?1.5:1));
+      const v=Math.min(d*(tools.wide&&!many?1.8:1.3),(w-28)/c*.9,q>1?(h-28)/q*.9:h*.56);
+      if(v>hole)[hole,bw,bh,rows]=[v,w,h,q];
+    }
     const th=many?Math.min((tools.h-10)*.37,tools.w*.2):0,tall=many?th+10+bh:bh,top=tools.y+(tools.h-tall)/2,shelf=many?top+th+10:top;
     boxes.forEach((b,i)=>{
-      Object.assign(b,{x:tools.x+(tools.w-(many?bw*2+gap:bw))/2+i*(bw+gap),y:shelf,w:bw,h:bh,hole});
-      b.el.style.width=bw+'px';b.el.style.height=bh+'px';b.el.style.setProperty('--hole',hole+'px');paintBox(b);
+      Object.assign(b,{x:tools.x+(tools.w-(many?bw*2+gap:bw))/2+i*(bw+gap),y:shelf,w:bw,h:bh,hole,rows});
+      b.el.style.width=bw+'px';b.el.style.height=bh+'px';b.el.style.setProperty('--hole',hole+'px');
+      b.holes.forEach((el,k)=>{const q=holeAt(b,k);el.style.left=q.x-4-hole/2+'px';el.style.top=q.y-14-hole/2+'px'});paintBox(b);
     });
     if(!many)return;
     const cell=Math.min(th*.98,(tools.w-20)/slots.length),w=cell*slots.length+16;
     Object.assign(tray,{x:tools.x+(tools.w-w)/2,y:top,cell,h:th});
     tray.style.cssText=`left:${tray.x}px;top:${tray.y}px;width:${w}px;height:${th}px;--cell:${cell}px`;
   }
-  const holeAt=(b,i)=>({x:b.w/2+(i-(b.n-1)/2)*(b.w-28)/b.n,y:b.h/2+2,k:b.hole/(R*2*u)});
+  function holeAt(b,i){
+    const c=Math.ceil(b.n/b.rows),r=Math.floor(i/c),n=Math.min(c,b.n-r*c);
+    return {x:b.w/2+(i%c-(n-1)/2)*(b.w-28)/c,y:b.h/2+2+(r-(b.rows-1)/2)*(b.h-28)/b.rows,k:b.hole/(R*2*u)};
+  }
   const slotAt=i=>({x:tray.x+8+(i+.5)*tray.cell,y:tray.y+tray.h/2,k:Math.min(1.1,tray.cell*.78/(R*2*u))});
   function spot(s){
     if(s.where==='box')return holeAt(s.box,s.hole);
@@ -324,11 +336,14 @@ GAMES.screw=function(stage,L,done){
   function openBox(i,hue){
     const h=SCREW_HUES[hue],b={hue,n:puzzle.per,used:0,landed:0,dx:0,dy:0,el:div('sc-box')};
     b.el.style.cssText=`--c:${h.c};--l:${h.l};--dk:${h.d}`;
-    b.el.innerHTML='<i class="sc-grip"></i><div class="sc-body">'+Array.from({length:b.n},()=>`<svg class="sc-hole" viewBox="-50 -50 100 100"><path d="${SCREW_HEADS[h.k]}" fill="${h.d}" stroke="#2F3A68" stroke-width="5"/><path d="${SCREW_HEADS[h.k]}" fill="#2F3A68" opacity=".34" transform="translate(0 5) scale(.82)"/></svg>`).join('')+'</div>'+
-      '<div class="sc-lid"><svg viewBox="-30 -9 60 18"><circle cx="-11" cy="-2" r="3"/><circle cx="11" cy="-2" r="3"/><circle cx="-12" cy="-3" r="1" fill="#fff"/><circle cx="10" cy="-3" r="1" fill="#fff"/><path d="M-6 3Q0 10 6 3" fill="none" stroke="#2F3A68" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="-18" cy="4" rx="4" ry="2.4" fill="#FF7AA8" opacity=".6"/><ellipse cx="18" cy="4" rx="4" ry="2.4" fill="#FF7AA8" opacity=".6"/></svg></div>';
+    b.el.innerHTML='<div class="sc-case"><i class="sc-grip"></i><div class="sc-body">'+Array.from({length:b.n},()=>`<svg class="sc-hole" viewBox="-50 -50 100 100"><path d="${SCREW_HEADS[h.k]}" fill="${h.d}" stroke="#2F3A68" stroke-width="5"/><path d="${SCREW_HEADS[h.k]}" fill="#2F3A68" opacity=".34" transform="translate(0 5) scale(.82)"/></svg>`).join('')+'</div>'+
+      '<div class="sc-lid"><svg viewBox="-30 -9 60 18"><circle cx="-11" cy="-2" r="3"/><circle cx="11" cy="-2" r="3"/><circle cx="-12" cy="-3" r="1" fill="#fff"/><circle cx="10" cy="-3" r="1" fill="#fff"/><path d="M-6 3Q0 10 6 3" fill="none" stroke="#2F3A68" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="-18" cy="4" rx="4" ry="2.4" fill="#FF7AA8" opacity=".6"/><ellipse cx="18" cy="4" rx="4" ry="2.4" fill="#FF7AA8" opacity=".6"/></svg></div></div>';
+    b.box=b.el.firstChild;b.body=b.box.querySelector('.sc-body');b.holes=[...b.el.querySelectorAll('.sc-hole')];
     boxes[i]=b;root.append(b.el);
     return b;
   }
+  // 整個盒子（連裡面的螺絲）一起蹲一下
+  function bounce(b){if(!reduceMotion)b.box.animate([{scale:'1 1'},{scale:'1.035 .9',offset:.3},{scale:'.985 1.05',offset:.65},{scale:'1 1'}],{duration:280,easing:'ease-out'})}
   function addSlot(){
     const el=div('sc-slot');slots.push(null);tray.append(el);
     return el;
@@ -346,7 +361,7 @@ GAMES.screw=function(stage,L,done){
     if(hue>=0)swaps++;
     b.el.classList.add('is-shut');sfx.snap();buzz(25);
     FX.after(240,()=>{
-      FX.squash(b.el.querySelector('.sc-body'));FX.squash(b.el.querySelector('.sc-lid'));
+      bounce(b);
       FX.burst(client(b.x+b.w/2,b.y+b.h*.4),{n:16,colors:[SCREW_HUES[b.hue].c,SCREW_HUES[b.hue].l,'#FFF3B0'],speed:280});
       sfx.chime(streak%5);
       if(hue<0)finish();
@@ -402,10 +417,10 @@ GAMES.screw=function(stage,L,done){
     s.flying=false;s.where=to;s.lift=0;
     const c=client(at.x,at.y);
     if(to==='box'){
-      const b=s.box;b.el.querySelector('.sc-body').after(s.el);s.el.style.zIndex=2;
+      const b=s.box;b.body.after(s.el);s.el.style.zIndex=2;
       sfx.note(Math.min(11,streak++));sfx.click();buzz(15);
       FX.ring(c,{color:SCREW_HUES[s.hue].c,r:b.hole,w:6,life:.35});FX.burst(c,{n:8,colors:[SCREW_HUES[s.hue].c,'#FFF3B0'],speed:170,size:5,life:.5});
-      FX.squash(b.el.querySelector('.sc-body'),260);
+      bounce(b);
       boxed++;b.landed++;paint(s);
       if(b.landed===b.n)closeBox(b);
     }else{
@@ -463,7 +478,7 @@ GAMES.screw=function(stage,L,done){
         if(!p.bounced&&p.vy>0&&p.y+low>SCREW_H+1){
           p.bounced=true;p.vy*=-.3;p.w=-p.w*.6+(Math.random()-.5)*2;p.vx+=(Math.random()-.5)*30;
           sfx.thud();buzz(30);FX.burst(client(ox+p.x*u,oy+SCREW_H*u),{n:12,shape:'smoke',colors:['#FFFFFFCC','#FFE9D2CC'],speed:190,size:9,life:.6,g:-60,up:20});
-          boxes.forEach(b=>FX.shake(b.el.querySelector('.sc-body'),5,260));
+          boxes.forEach(b=>FX.shake(b.box,5,260));
         }
         paintPlate(p);
         if(oy+(p.y-p.size*1.3)*u>H){p.gone=true;p.el.remove();dropped++;finish()}
@@ -486,6 +501,8 @@ GAMES.screw=function(stage,L,done){
     else FX.wobble(p.svg,2.5);
     FX.burst(client(x,y),{n:5,shape:'dot',colors:['#FFFFFF','#FFE9D2'],speed:120,size:4,life:.4});
   }
+  // 這塊板子上拆得到的螺絲一起跳：「點我、點我」
+  function call(p){screws.forEach(q=>{if(plates[q.plate]===p&&free(q)){FX.pop(q.in.firstChild,1.35,340);FX.ring(client(ox+q.x*u,oy+q.y*u),{color:SCREW_HUES[q.hue].c,r:R*2*u,w:5,life:.4})}})}
   // 手指掃過去，晃著的板子就跟著盪
   const fingers=new Map();
   root.addEventListener('pointermove',e=>{
@@ -500,22 +517,24 @@ GAMES.screw=function(stage,L,done){
   root.addEventListener('pointerdown',e=>{
     if(!W)return;
     e.preventDefault();
-    const r=root.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,reach=Math.max(30,R*1.25*u);
+    const r=root.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,reach=Math.max(diff===1?42:30,R*(diff===1?1.8:1.25)*u); // 普通難度點在螺絲旁邊也算
     fingers.set(e.pointerId,{x,y});try{root.setPointerCapture(e.pointerId)}catch(_){}
     if(finished){FX.burst([e.clientX,e.clientY],{n:6});return}
     const onBoard=screws.filter(s=>s.where==='wall'&&!s.flying),s=near(onBoard.filter(free),x,y,reach);
-    if(s){unscrew(s);return}
+    if(s){miss=0;unscrew(s);return}
+    // 普通難度連續三下都沒點到螺絲：離手指最近的那顆自己轉下來
+    if(diff===1&&x>ox&&x<ox+SCREW_W*u&&y>oy&&y<oy+SCREW_H*u&&++miss>=3){const q=near(onBoard.filter(free),x,y,1e9);if(q){miss=0;unscrew(q);return}}
     const top=plateAt(x,y),hid=near(onBoard,x,y,R*u);
     // 被蓋住的螺絲：輕輕晃，上面的板子亮一下
     if(hid){
       sfx.bonk();buzz(15);FX.shake(hid.in.firstChild,4);
-      screwLids(plates,hid,off).forEach(p=>{p.svg.classList.remove('is-glow');void p.svg.getBoundingClientRect();p.svg.classList.add('is-glow');FX.wobble(p.svg,3);screws.forEach(q=>{if(plates[q.plate]===p&&free(q))FX.pop(q.in.firstChild,1.3)})});
+      screwLids(plates,hid,off).forEach(p=>{p.svg.classList.remove('is-glow');void p.svg.getBoundingClientRect();p.svg.classList.add('is-glow');FX.wobble(p.svg,3);call(p)});
       return;
     }
-    if(top){knock(top,x,y);return}
+    if(top){knock(top,x,y);call(top);return}
     if(x>ox&&x<ox+SCREW_W*u&&y>oy&&y<oy+SCREW_H*u){sfx.pop();FX.pop(prize,1.06);FX.burst([e.clientX,e.clientY],{n:4,size:5,speed:130,life:.5});return}
     const b=boxes.find(b=>x>b.x&&x<b.x+b.w&&y>b.y-14&&y<b.y+b.h);
-    if(b){sfx.click();FX.squash(b.el.querySelector('.sc-body'));return}
+    if(b){sfx.click();bounce(b);return}
     sfx.drip();FX.ring([e.clientX,e.clientY],{r:34,w:5});
   });
 
@@ -523,9 +542,9 @@ GAMES.screw=function(stage,L,done){
   function finish(){
     if(finished||boxed<screws.length||dropped<plates.length)return;
     finished=true;root.classList.add('is-won');
-    boxes.forEach(b=>FX.pop(b.el.querySelector('.sc-body'),1.06));
+    [0,300,600].forEach((ms,k)=>FX.after(ms,()=>boxes.forEach((b,i)=>FX.after(i*90,()=>{bounce(b);sfx.note(3+k*2+i,.1)}))));
     sfx.fanfare();say(THINGS.find(t=>t.id===gift).n);buzz(40);
-    FX.tween(520,k=>{prize.style.transform=`scale(${1+.16*k}) rotate(${Math.sin(k*9)*7*(1-k)}deg)`},{ease:'back'});
+    FX.tween(520,k=>{prize.style.transform=`scale(${1+.3*k}) rotate(${Math.sin(k*9)*7*(1-k)}deg)`},{ease:'back'});
     [0,200,420].forEach((ms,i)=>FX.after(ms,()=>{const c=FX.center(prize);FX.ring([c.x,c.y],{r:c.w*(.55+i*.12),w:12});FX.burst([c.x+(i-1)*c.w*.3,c.y-c.h*.1],{n:18,shape:i===1?'heart':'star',speed:360,size:9,life:1})}));
     FX.after(1150,done);
   }

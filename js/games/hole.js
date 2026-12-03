@@ -15,7 +15,7 @@ const HOLE_SIZE=[1.25,1.7,2.3,2.95],HOLE_R=[1.08,1.4,1.8,2.2];
 const holeTheme=L=>HOLE_THEMES[Math.max(0,L-2)%HOLE_THEMES.length];
 function holeLevel(L){
   const k=Math.max(0,Math.min(10,L-2)),mix=(a,b)=>a+(b-a)*k/10;
-  const tiers=[[7,3],[7,4],[7,4,1],[7,4,2],[8,4,2],[9,5,2],[9,6,2,1],[10,6,3,1],[11,7,3,1],[12,7,3,2],[14,8,4,2]][k];
+  const tiers=[[9,4],[9,4],[8,4,1],[8,4,2],[8,4,2],[9,5,2],[9,6,2,1],[10,6,3,1],[11,7,3,1],[12,7,3,2],[14,8,4,2]][k];
   // need[j]：總共吃了幾個，洞就變成第 j+2 級
   const need=[];
   tiers.slice(0,-1).reduce((sum,n,j)=>{need.push(j?sum+Math.ceil(n*.6):Math.ceil(n*.6));return sum+n},0);
@@ -37,7 +37,7 @@ function holeLayout(list,W,H,top,scale,rand=Math.random){
     const s=HOLE_SIZE[list[i].tier]*scale;
     let best=null,far=-1;
     for(let k=0;k<70&&far<1.15;k++){
-      const x=s*.5+.1+rand()*(W-s-.2),y=top+s+rand()*(H-top-s-.25);
+      const x=s*.5+.1+rand()*(W-s-.2),y=top+s+rand()*(H-top-s-.6);
       let d=Math.hypot(x-start.x,(y-s*.35-start.y)*1.25)/(HOLE_R[0]*1.35+s*.5);
       for(const o of out)d=Math.min(d,Math.hypot(x-o.x,y-s/2-(o.y-o.s/2))/((s+o.s)*.5));
       if(d>far){far=d;best={i,x,y,s}}
@@ -162,7 +162,7 @@ GAMES.hole = function(stage,L,done){
   }
   hud.style.setProperty('--n',chips.size);
   root.append(hud);
-  let w=0,h=0,u=0,top=0,ground=null,finger=null,grab=[0,0],combo=0,comboT=0,bonkT=0,talkT=0,won=false,winT=0,spin=0;
+  let w=0,h=0,u=0,top=0,ground=null,finger=null,fingerAt=0,grab=[0,0],combo=0,comboT=0,bonkT=0,talkT=0,won=false,winT=0,spin=0;
   const nameOf=id=>(THINGS.find(t=>t.id===id)||SHOP.find(t=>t.id===id))?.n,said=new Set();
 
   /* ---------- 圖 ---------- */
@@ -197,8 +197,8 @@ GAMES.hole = function(stage,L,done){
   /* ---------- 玩法 ---------- */
   const radius=()=>HOLE_R[hole.level]*u*lv.scale;
   const edible=it=>it.tier<=hole.level;
-  const inside=it=>{it.x=clamp(it.x,it.s*.42,w-it.s*.42);it.y=clamp(it.y,top+it.s*.8,h-6)};
-  const aim=(x,y)=>{const R=radius();hole.tx=clamp(x,R*.75,w-R*.75);hole.ty=clamp(y,top+R*.3,h-R*.8)};
+  const inside=it=>{it.x=clamp(it.x,it.s*.42,w-it.s*.42);it.y=clamp(it.y,top+it.s*.8,h-u*.5)};
+  const aim=(x,y)=>{const R=radius();hole.tx=clamp(x,R*.95,w-R*.95);hole.ty=clamp(y,top+R*.3,h-R*1.1)};
   function startFall(it){
     it.mode='fall';it.t=0;it.ox=it.x-hole.x;it.oy=it.y-hole.y;it.dir=it.ox<0?1:-1;buzz(15);
     if(HOLE_ANIMALS.has(it.id))[620,740,880,1040].forEach((f,i)=>tone(f,.07,'triangle',i*.05,.1));   // 咿～溜滑梯
@@ -264,8 +264,20 @@ GAMES.hole = function(stage,L,done){
     if(it.y!==y+it.vy*dt)it.vy*=-1;
     if(Math.abs(it.vx)>4&&HOLE_CARS.has(it.id))it.flip=it.vx<0?-1:1;
   }
+  // 站得太近的慢慢讓開，小東西才不會一直躲在大車子後面；正在被吸的不管
+  function spread(dt){
+    const near=it=>Math.hypot((it.x-hole.x)/hole.r,(it.y-hole.y)/(hole.r*FLAT))<1.7;
+    const list=items.filter(it=>it.mode==='stand'&&!near(it)),k=Math.min(1,dt*2.5);
+    for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
+      const a=list[i],b=list[j],r=(a.s+b.s)*.36,dx=b.x-a.x,dy=b.y-b.s*.4-a.y+a.s*.4,d=Math.hypot(dx,dy)||1;
+      if(d>=r)continue;
+      const q=(r-d)/d*k,m=b.s/(a.s+b.s);
+      a.x-=dx*q*m;a.y-=dy*q*m;b.x+=dx*q*(1-m);b.y+=dy*q*(1-m);inside(a);inside(b);
+    }
+  }
   function moveItems(dt){
     const R=hole.r,ry=R*FLAT;hole.near=0;let best=1e9;
+    if(!won)spread(dt);
     for(const it of items){
       it.wob=Math.max(0,it.wob-dt*1.9);it.hop=Math.max(0,it.hop-dt*1.5);
       if(it.mode==='in'){it.born+=dt*2;if(it.born>=1){it.mode='stand';it.wob=.35}continue}
@@ -281,7 +293,7 @@ GAMES.hole = function(stage,L,done){
         if(d<1.65){
           // 吸過去：越近越快，身體往洞裡歪
           const p=(1.65-d)/.81;hole.near=Math.max(hole.near,p);lean=-Math.sign(dx)*.55*p;
-          it.x-=dx*Math.min(1,dt*7*p*p);it.y-=dy*Math.min(1,dt*7*p*p);
+          it.x-=dx*Math.min(1,dt*7*p*(.25+.75*p));it.y-=dy*Math.min(1,dt*7*p*(.25+.75*p));
         }
       }else{
         const bw=it.s*.3,q=Math.hypot(dx/(R*.86+bw),dy/(ry*.86+bw*.6));
@@ -428,12 +440,18 @@ GAMES.hole = function(stage,L,done){
     const p=cv.local(e),on=Math.hypot(p.x-hole.x,p.y-hole.y)<hole.r*1.3;
     finger=e.pointerId;
     // 抓到洞就照著原來的位置拖；點別的地方洞就滑過去
-    grab=on?[hole.x-p.x,hole.y-p.y]:[0,0];
+    grab=on?[hole.x-p.x,hole.y-p.y]:[0,0];fingerAt=performance.now();
     if(on){hole.sv+=1.5;hole.happy=Math.max(hole.happy,.2);sfx.pop()}
     else{sfx.slide();FX.ring([e.clientX,e.clientY],{color:'#E9C8FF',r:46,w:7});aim(p.x,p.y)}
     buzz(12);
   });
-  root.addEventListener('pointermove',e=>{if(e.pointerId!==finger||won)return;const p=cv.local(e);aim(p.x+grab[0],p.y+grab[1])});
+  // 兩隻手都在畫面上時，聽有在動的那一隻
+  root.addEventListener('pointermove',e=>{
+    if(won)return;
+    if(e.pointerId!==finger){if(!e.buttons||finger!==null&&performance.now()-fingerAt<250)return;finger=e.pointerId;grab=[0,0]}
+    fingerAt=performance.now();
+    const p=cv.local(e);aim(p.x+grab[0],p.y+grab[1]);
+  });
   const release=e=>{if(e.pointerId===finger)finger=null};
   root.addEventListener('pointerup',release);root.addEventListener('pointercancel',release);
 
@@ -462,7 +480,10 @@ GAMES.hole = function(stage,L,done){
       return;
     }
     const kx=w/ow,ky=h/oh;
-    for(const it of items){it.x*=kx;it.y*=ky;it.home[0]*=kx;it.home[1]*=ky;inside(it)}
+    for(const it of items){
+      it.x*=kx;it.y*=ky;inside(it);
+      it.home=[clamp(it.home[0]*kx,it.s*.42,w-it.s*.42),clamp(it.home[1]*ky,top+it.s*.8,h-u*.5)];
+    }
     hole.x*=kx;hole.y*=ky;aim(hole.tx*kx,hole.ty*ky);
   };
 };

@@ -16,6 +16,14 @@ const TILES_SHAPES={
     house:{base:'1 2/0 1 2 3/.5 1.5 2.5/.5 1.5 2.5',tops:'.5,2.5,1 2.5,2.5,1|1.5,.5,1 1.5,1.5,1|.5,1.5,1 2.5,1.5,1'},
     owl:{base:'0 3/0 1 2 3/0 1 2 3/1 2',tops:'.5,1.5,1 2.5,1.5,1|1.5,1.5,1 1.5,2.5,1|.5,1.5,2 2.5,1.5,2'}
   },
+  // 直的手機：四張寬、五六張高，牌比較大
+  T:{
+    flower:{base:'1 2/0 1 2 3/0 1 2 3/0 1 2 3/1 2',tops:'.5,1.5,1 2.5,1.5,1|.5,2.5,1 2.5,2.5,1|1.5,.5,1 1.5,3.5,1|1.5,1.5,1 1.5,2.5,1|1,2,2 2,2,2|.5,.5,1 2.5,.5,1|.5,3.5,1 2.5,3.5,1'},
+    heart:{base:'.5 2.5/0 1 2 3/0 1 2 3/.5 1.5 2.5/1 2/1.5',tops:'.5,1.5,1 2.5,1.5,1|1.5,1.5,1 1.5,2.5,1|.5,2.5,1 2.5,2.5,1|1,3.5,1 2,3.5,1|1,2,2 2,2,2|.5,.5,1 2.5,.5,1|1.5,4.5,1 1.5,3,2'},
+    house:{base:'1.5/1 2/0 1 2 3/.5 1.5 2.5/.5 1.5 2.5/.5 1.5 2.5',tops:'1,3.5,1 2,3.5,1|1.5,1.5,1 1.5,2.5,1|.5,2.5,1 2.5,2.5,1|1,4.5,1 2,4.5,1|1,3,2 2,3,2|1.5,.5,1 1.5,4,2|.5,1.5,1 2.5,1.5,1'},
+    owl:{base:'0 3/0 1 2 3/0 1 2 3/0 1 2 3/1 2',tops:'.5,1.5,1 2.5,1.5,1|1.5,1.5,1 1.5,2.5,1|.5,2.5,1 2.5,2.5,1|1,2,2 2,2,2|.5,3.5,1 2.5,3.5,1|1.5,3.5,1 1.5,3,2|0,.5,1 3,.5,1'}
+  },
+  // 橫的畫面用：五張寬、四張高
   X:{
     flower:{base:'1 2 3/0 1 2 3 4/0 1 2 3 4/1 2 3',tops:'1.5,1.5,1 2.5,1.5,1|.5,1.5,1 3.5,1.5,1|1.5,.5,1 2.5,.5,1|1.5,2.5,1 2.5,2.5,1|2,1,2 2,2,2|.5,.5,1 3.5,.5,1|.5,2.5,1 3.5,2.5,1'},
     heart:{base:'0 1 3 4/0 1 2 3 4/.5 1.5 2.5 3.5/1.5 2.5/2',tops:'.5,1.5,1 3.5,1.5,1|1.5,1.5,1 2.5,1.5,1|1.5,2.5,1 2.5,2.5,1|1.5,2,2 2.5,2,2|.5,.5,1 3.5,.5,1|.5,1,2 3.5,1,2|1.5,.5,1 2.5,.5,1'},
@@ -29,8 +37,8 @@ function tilesLevel(L){
   if(L<7)return {size:'M',tops:L-3,kinds:9};
   return {size:'X',tops:Math.min(7,L-5),kinds:L<9?9:10};
 }
-function tilesLayout(L,rand=Math.random,avoid=''){
-  const lv=tilesLevel(L),set=TILES_SHAPES[lv.size],names=Object.keys(set).filter(n=>n!==avoid);
+function tilesLayout(L,rand=Math.random,avoid='',tall=false){
+  const lv=tilesLevel(L),set=TILES_SHAPES[tall&&lv.size==='X'?'T':lv.size],names=Object.keys(set).filter(n=>n!==avoid);
   const name=names[Math.floor(rand()*names.length)],{base,tops=''}=set[name],pos=[];
   base.split('/').forEach((row,y)=>row.split(' ').forEach(x=>pos.push({x:+x,y,z:0})));
   tops.split('|').slice(0,lv.tops).forEach(p=>p.split(' ').forEach(t=>{const [x,y,z]=t.split(',').map(Number);pos.push({x,y,z})}));
@@ -77,14 +85,14 @@ function tilesDeco(name,{x,y,w,h,u,th}){
 }
 let tilesLast='';
 GAMES.tiles=function(stage,L,done){
-  const {name,pos}=tilesLayout(L,Math.random,tilesLast),lv=tilesLevel(L),pairs=pos.length/2;
+  const {name,pos}=tilesLayout(L,Math.random,tilesLast,stage.clientWidth<stage.clientHeight),lv=tilesLevel(L),pairs=pos.length/2;
   tilesLast=name;
   const pics=pick(TILES_PICS,Math.min(lv.kinds,pairs)).map(a=>pick(a,1)[0]);
   const deal=tilesDeal(pos,Array.from({length:pairs},(_,i)=>i%pics.length));
   const root=div('g-tiles'),mat=div('tiles-mat'),ruby=div('tiles-ruby'),board=div('tiles-board');
   root.append(board);board.append(mat,ruby);stage.append(root);
   ruby.innerHTML=art('ruby_sleep');ruby.classList.add('under');
-  let tiles=[],sel=null,geo=null,ready=false,finished=false,shuffling=false,matched=0;
+  let tiles=[],sel=null,geo=null,ready=false,finished=false,shuffling=false,matched=0,selAt=0;
   const go=(el,frames,o)=>el.animate&&!reduceMotion?el.animate(frames,o):null;
   pos.forEach((p,i)=>{
     const t={...p,k:deal[i],el:div('tiles-tile')};
@@ -94,17 +102,17 @@ GAMES.tiles=function(stage,L,done){
   const all=tiles.slice();
   const paint=()=>tiles.forEach(t=>t.el.classList.toggle('dim',!tilesFree(tiles,t)));
   const clack=(f=1)=>{noise(.05,{type:'bandpass',from:2400*f,to:1400*f,q:3,vol:.22});tone(820*f,.05,'triangle',0,.14)};
-  const select=t=>{sel?.el.classList.remove('sel');sel=t;t?.el.classList.add('sel')};
+  const select=t=>{sel?.el.classList.remove('sel');sel=t;selAt=performance.now();t?.el.classList.add('sel')};
   // 點牌：整個墊子一起聽，點到哪一張就是哪一張
   root.addEventListener('pointerdown',e=>{
     const t=e.target.closest?.('.tiles-tile')?.tile;
     e.preventDefault();
-    if(finished||shuffling||!ready)return;
-    if(!t||t.gone){poke(e);return}
+    if(finished||shuffling||!ready||!t||t.gone){poke(e);return}
     const over=tiles.filter(o=>tilesCovers(o,t));
     if(over.length){blocked(t,over);return}
     clack();buzz(15);
-    if(t===sel){select(null);return}
+    // 小手常常連點兩下：剛拿起來的不要馬上放回去
+    if(t===sel){if(performance.now()-selAt<450)FX.wobble(t.in,6);else select(null);return}
     if(sel&&sel.k===t.k){match(sel,t);return}
     if(sel){
       // 不一樣：兩張輕輕晃，新的那張留在手上

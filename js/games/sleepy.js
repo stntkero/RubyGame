@@ -1,10 +1,10 @@
-// 小貓找床：每一列、每一欄、每一塊顏色都只睡一隻小貓。點空床：對了小貓就走過來睡，不對就探頭搖搖頭
+// 小貓找床：每一列、每一欄、每一塊顏色都只睡一隻小貓。點空床（或把小貓拖到床上）：對了就睡著，不對就探頭搖搖頭
 /* ---------- 關卡表 ---------- */
-// 每一關兩題 [幾格,一開始睡好幾隻]；apart（挑戰以上）：小貓連斜角也不能貼在一起
+// 每一關三題 [幾格,一開始睡好幾隻]；apart（挑戰以上）：小貓連斜角也不能貼在一起
 function sleepyLevel(L,apart=false){
   const pairs=apart?
-    L<5?[[5,2],[5,2]]:L<6?[[5,2],[5,1]]:L<7?[[5,1],[5,1]]:L<8?[[5,1],[6,2]]:L<9?[[6,2],[6,2]]:L<10?[[6,2],[6,1]]:[[6,1],[6,1]]:
-    L<3?[[3,2],[3,1]]:L<4?[[3,1],[4,2]]:L<5?[[4,2],[4,2]]:L<6?[[4,1],[4,1]]:L<7?[[4,1],[5,2]]:L<8?[[5,2],[5,2]]:L<9?[[5,1],[5,1]]:L<10?[[5,1],[6,2]]:L<11?[[6,2],[6,1]]:[[6,1],[6,1]];
+    L<5?[[5,2],[5,2],[5,2]]:L<6?[[5,2],[5,2],[5,1]]:L<7?[[5,2],[5,1],[5,1]]:L<8?[[5,1],[5,1],[6,2]]:L<9?[[5,1],[6,2],[6,2]]:L<10?[[6,2],[6,2],[6,1]]:[[5,1],[6,1],[6,1]]:
+    L<3?[[3,2],[3,1],[3,1]]:L<4?[[3,1],[3,1],[4,2]]:L<5?[[3,1],[4,2],[4,2]]:L<6?[[4,2],[4,1],[4,1]]:L<7?[[4,1],[4,1],[5,2]]:L<8?[[4,1],[5,2],[5,2]]:L<9?[[4,1],[5,1],[5,1]]:L<10?[[5,1],[5,1],[6,2]]:L<11?[[5,1],[6,2],[6,2]]:[[5,1],[6,2],[6,1]];
   // skill：要會多難的推理（1 只剩一格、2 再加「這塊的床都在同一排」、3 再加「睡這裡別人就沒床」）
   return {skill:L<6?1:L<10?2:3,boards:pairs.map(([n,given])=>({n,given,apart}))};
 }
@@ -128,13 +128,17 @@ GAMES.sleepy=function(stage,L,done){
   const lv=sleepyLevel(L,diff>1),root=div('g-sleepy'),bed=div('sl-bedframe'),head=div('sl-head'),quilt=div('sl-quilt'),rug=div('sl-rug');
   const g=gen,valid=()=>g===gen&&root.isConnected;
   const moons=lv.boards.map(()=>{const m=div('sl-moon');m.innerHTML=SLEEPY_MOON;head.append(m);return m});
-  bed.append(head,quilt);root.append(bed,rug);
-  let turn=-1,p=null,cells=[],cats=new Map(),no=new Set(),waiting=[],asleep=0,sung=0,busy=true,finished=false,saidAt=-9e9;
+  const night=div('sl-night');night.innerHTML=SLEEPY_MOON;
+  bed.append(head,quilt);root.append(night,bed,rug);
+  let turn=-1,p=null,cells=[],cats=new Map(),no=new Set(),waiting=[],asleep=0,sung=0,busy=true,finished=false,saidAt=-9e9,meowAt=0,held=null;
+  // 題目先想好，換床單的時候才不會卡一下
+  const boards=[],board=k=>boards[k]||(boards[k]=sleepyMake(lv.boards[k],lv.skill));
 
   /* ---------- 一題 ---------- */
   function deal(){
     turn++;busy=true;asleep=0;no=new Set();cats=new Map();
-    p=sleepyMake(lv.boards[turn],lv.skill);
+    p=board(turn);
+    if(turn+1<lv.boards.length)FX.after(1500,()=>board(turn+1));
     const {n}=p,sheets=pick(SLEEPY_SHEETS,n),looks=pick(SLEEPY_CATS,n);
     quilt.innerHTML='';rug.innerHTML='';root.style.setProperty('--n',n);
     const round=[[0,'borderTopLeftRadius'],[n-1,'borderTopRightRadius'],[n*n-n,'borderBottomLeftRadius'],[n*n-1,'borderBottomRightRadius']];
@@ -149,7 +153,9 @@ GAMES.sleepy=function(stage,L,done){
     quilt.insertAdjacentHTML('beforeend',seams());
     waiting=looks.slice(p.start.length).map(look=>{
       const el=div('sl-kitten');el.innerHTML=art(look[1]);el.style.setProperty('--dl',-Math.random()*2+'s');
-      rug.append(el);return {el,look};
+      rug.append(el);
+      if(!reduceMotion)el.animate([{translate:'0 -50%',scale:.6,opacity:0},{translate:'0 4%',scale:'1.1 .9',opacity:1,offset:.6},{translate:'0 0',scale:1}],{duration:420,delay:150+rug.children.length*90,easing:'ease-out',fill:'backwards'});
+      return {el,look};
     });
     layout();
     if(!reduceMotion)cells.forEach((c,i)=>c.animate([{scale:.2,opacity:0},{scale:1.08,opacity:1,offset:.7},{scale:1}],{duration:360,delay:(i%n+Math.floor(i/n))*45,easing:'ease-out',fill:'backwards'}));
@@ -180,7 +186,7 @@ GAMES.sleepy=function(stage,L,done){
       cell=Math.min((H-36)/n,(W-top-kit*(k>3?2:1)-110)/n,140);
     }else{
       top=Math.max(44,Math.min(84,H*.1));kit=Math.min(Math.max(72,Math.min(150,H*.17)),(W-44)/Math.max(3,k)-4);
-      cell=Math.min((W-20-28)/n,(H-top-kit-28-52)/n,150);
+      cell=Math.min((W-20-28)/n,(H-top-kit-28-52)/n,190);
     }
     root.classList.toggle('is-wide',wide);rug.classList.toggle('is-many',k>3);
     const set=(a,v)=>root.style.setProperty(a,v+'px');
@@ -219,7 +225,7 @@ GAMES.sleepy=function(stage,L,done){
     const el=div('sl-walker');el.innerHTML=art(kitten.look[1]);
     el.style.cssText=`left:${a.x-o.left-s/2}px;top:${a.y-o.top-s/2}px;width:${s}px;height:${s}px;font-size:${s*.8}px`;
     root.append(el);kitten.el.style.visibility='hidden';
-    const dx=b.x-a.x,dy=b.y-a.y,hops=Math.max(2,Math.min(4,Math.round(Math.hypot(dx,dy)/110))),to=cells[i].clientWidth*.8/s;
+    const dx=b.x-a.x,dy=b.y-a.y,far=Math.hypot(dx,dy),hops=far<cells[i].clientWidth?1:Math.max(2,Math.min(4,Math.round(far/110))),to=cells[i].clientWidth*.8/s;
     let step=0;sfx.slide();
     FX.tween(300+hops*130,k=>{
       const u=k*hops%1,n=Math.floor(k*hops);
@@ -243,9 +249,14 @@ GAMES.sleepy=function(stage,L,done){
       }));
     });
     if(last){
+      // 天黑了：大月亮升上來，三個月亮一起亮，滿天星星
       finished=true;root.classList.add('is-won');
-      FX.after(700,()=>{say(SLEEPY_SAY.all);FX.burst(bed,{n:26,shape:'star',colors:['#FFE38A','#FFFFFF','#FFD6E6','#CFE4FF'],speed:380,size:8,up:160,g:200,life:1.2})});
-      FX.after(1600,done);
+      FX.after(700,()=>{
+        say(SLEEPY_SAY.all);sfx.sparkle();
+        moons.forEach((m,k)=>FX.after(k*110,()=>{FX.pop(m,1.5,380);FX.burst(m,{n:6,colors:['#FFE38A','#FFFFFF'],speed:140,size:5})}));
+        FX.burst(bed,{n:26,shape:'star',colors:['#FFE38A','#FFFFFF','#FFD6E6','#CFE4FF'],speed:380,size:8,up:160,g:200,life:1.2});
+      });
+      FX.after(1700,done);
       return;
     }
     // 下一題：床單捲走，換一張新的
@@ -258,7 +269,10 @@ GAMES.sleepy=function(stage,L,done){
   }
 
   /* ---------- 點 ---------- */
-  function meow(){[[560,0],[820,.08],[640,.2]].forEach(([f,t])=>tone(f,.16,'triangle',t,.12))}
+  function meow(){
+    if(performance.now()-meowAt<260)return;
+    meowAt=performance.now();[[560,0],[820,.08],[640,.2]].forEach(([f,t])=>tone(f,.16,'triangle',t,.12));
+  }
   // 為什麼不行：吵到誰的那隻貓會醒來喵一聲，中間亮一條；沒有的話整塊床單亮一下
   function refuse(i){
     const c=cells[i],who=[...cats.keys()].find(k=>sleepyClash(p,k,i)&&cells[k].classList.contains('is-cat'));
@@ -283,7 +297,8 @@ GAMES.sleepy=function(stage,L,done){
     const look=waiting[0]?.look;if(!look)return;
     const el=div('sl-peek');el.innerHTML=art(look[1]);c.append(el);meow();FX.after(900,()=>el.remove());
   }
-  function tap(i){
+  // 對的床：睡過去，回傳 true（kit 是拖過來的那一隻，沒有就派一隻等著的）
+  function tap(i,kit){
     const c=cells[i];
     if(c.classList.contains('is-cat')){
       // 摸摸睡著的小貓：呼嚕呼嚕
@@ -292,23 +307,61 @@ GAMES.sleepy=function(stage,L,done){
     }
     if(cats.has(i)||busy){FX.wobble(c,5);sfx.drip();return}
     if(no.has(i)||p.home[Math.floor(i/p.n)]!==i%p.n){refuse(i);return}
-    const kitten=waiting.shift();
+    const kitten=kit||waiting.find(k=>k!==held?.kit)||waiting[0];
+    waiting.splice(waiting.indexOf(kitten),1);
+    if(held?.kit===kitten)letGo();
     cats.set(i,kitten.look);no.delete(i);
     sfx.pop();buzz(20);FX.pop(c.querySelector('.sl-bed'),1.2,260);FX.ring(c,{color:'#FFFFFF',r:c.clientWidth*.7,w:6});
-    walk(i,kitten);
+    walk(i,kitten);return true;
   }
+  function cellAt(cx,cy){
+    const r=quilt.getBoundingClientRect(),x=(cx-r.left-quilt.clientLeft)/quilt.clientWidth,y=(cy-r.top-quilt.clientTop)/quilt.clientHeight,slack=.05;
+    if(x<-slack||y<-slack||x>1+slack||y>1+slack)return -1;
+    const at2=v=>Math.max(0,Math.min(p.n-1,Math.floor(v*p.n)));
+    return at2(y)*p.n+at2(x);
+  }
+  // 小貓被點一下：喵一聲，還空著的床動一動（告訴小孩要選一張床）
+  function poke(kit){
+    FX.squash(kit.el,360);meow();FX.burst(kit.el,{n:4,shape:'heart',colors:['#FF8FB8','#FFD0E1'],speed:120,size:7,life:.7});
+    if(busy)return;
+    cells.forEach((c,i)=>{if(!cats.has(i)&&!no.has(i))FX.after((i%p.n+Math.floor(i/p.n))*30,()=>FX.pop(c.querySelector('.sl-bed'),1.16,320))});
+    if(diff===1)hintNow();
+  }
+  const light=i=>{if(held.hot===i)return;cells[held.hot]?.classList.remove('is-hot');held.hot=i;cells[i]?.classList.add('is-hot')};
+  function letGo(){light(-1);held.kit.el.classList.remove('is-held');held=null}
   root.addEventListener('pointerdown',e=>{
     e.preventDefault();
     if(!valid()||finished)return;
-    const r=quilt.getBoundingClientRect(),x=(e.clientX-r.left-quilt.clientLeft)/quilt.clientWidth,y=(e.clientY-r.top-quilt.clientTop)/quilt.clientHeight,slack=.05;
-    if(x>-slack&&y>-slack&&x<1+slack&&y<1+slack){
-      const at2=v=>Math.max(0,Math.min(p.n-1,Math.floor(v*p.n)));
-      tap(at2(y)*p.n+at2(x));return;
-    }
+    const i=cellAt(e.clientX,e.clientY);
+    if(i>=0){tap(i);return}
     const kit=waiting.find(k=>k.el.contains(e.target));
-    if(kit){FX.squash(kit.el,360);meow();FX.burst(kit.el,{n:4,shape:'heart',colors:['#FF8FB8','#FFD0E1'],speed:120,size:7,life:.7});buzz(12);return}
+    if(kit&&!held){
+      held={kit,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,hot:-1};
+      try{root.setPointerCapture(e.pointerId)}catch(_){}
+      kit.el.classList.add('is-held');sfx.pop();buzz(12);return;
+    }
     sfx.drip();FX.burst([e.clientX,e.clientY],{n:5,colors:['#FFE38A','#FFFFFF','#FFD6E6'],speed:110,size:6,life:.6});
   });
+  // 把小貓拖到床上也可以
+  root.addEventListener('pointermove',e=>{
+    if(!held||e.pointerId!==held.id)return;
+    const dx=e.clientX-held.x,dy=e.clientY-held.y;
+    if(Math.hypot(dx,dy)>=TAP_SLOP)held.moved=true;
+    if(!held.moved)return;
+    held.kit.el.style.translate=`${dx}px ${dy-DRAG_LIFT}px`;
+    const i=cellAt(e.clientX,e.clientY-DRAG_LIFT);
+    light(i>=0&&!cells[i].classList.contains('is-cat')&&!no.has(i)?i:-1);
+  });
+  const up=e=>{
+    if(!held||e.pointerId!==held.id)return;
+    const {kit,moved}=held,i=moved&&e.type==='pointerup'?cellAt(e.clientX,e.clientY-DRAG_LIFT):-1;
+    letGo();
+    if(i>=0&&!busy&&!finished&&!cells[i].classList.contains('is-cat')&&tap(i,kit))return;
+    const from=kit.el.style.translate;kit.el.style.translate='';
+    if(moved&&!reduceMotion)kit.el.animate([{translate:from},{translate:'0 -8%',offset:.75},{translate:'0 0'}],{duration:320,easing:'ease-out'});
+    if(moved)sfx.slide();else poke(kit);
+  };
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>root.addEventListener(n,up));
 
   stage.append(root);deal();
   idleHint(()=>{

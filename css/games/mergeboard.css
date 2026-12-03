@@ -42,14 +42,17 @@
 .mb-item.drag .mb-pic::before,.mb-item.fly .mb-pic::before{opacity:0}
 .mb-item.friend{z-index:12}
 .mb-item.friend .mb-pic{animation:mb-friend .5s ease-in-out infinite}
-.mb-item.friend::before,.mb-item.done::before{content:'';position:absolute;inset:0;border-radius:calc(var(--cell)*.26);background:radial-gradient(circle,#FFF7C4,#FFD35C);opacity:.85;box-shadow:0 0 0 3px #FFC93C}
+.mb-item.pick .mb-pic{animation:mb-friend .6s ease-in-out infinite}
+.mb-item.friend::before,.mb-item.pick::before,.mb-item.done::before{content:'';position:absolute;inset:0;border-radius:calc(var(--cell)*.26);background:radial-gradient(circle,#FFF7C4,#FFD35C);opacity:.85;box-shadow:0 0 0 3px #FFC93C}
 .mb-item.hot .mb-pic{animation:none;scale:1.22}
 .mb-item.hot::before{background:#FFB3CF;box-shadow:0 0 0 4px #FF7AA8}
 .mb-item.done .mb-pic{animation:mb-friend .42s ease-in-out infinite}
 .mb-item.lean .mb-pic{animation:mb-lean 1.15s ease-in-out infinite}
 /* 魔法籃和露比 */
 .mb-foot{position:absolute;display:flex;align-items:flex-end;justify-content:center;gap:calc(var(--bag)*.16)}
-.mb-ruby{width:calc(var(--bag)*.92);height:calc(var(--bag)*.92);font-size:calc(var(--bag)*.92);display:grid;place-items:center;touch-action:none;filter:drop-shadow(0 4px 3px rgba(47,58,104,.25))}
+.mb-ruby{width:calc(var(--bag)*.92);height:calc(var(--bag)*.92);font-size:calc(var(--bag)*.92);display:grid;place-items:center;touch-action:none}
+.mb-ruby>*{grid-area:1/1;filter:drop-shadow(0 4px 2px rgba(47,58,104,.25))}
+.mb-ruby.is-cheer>:first-child,.mb-ruby:not(.is-cheer)>:last-child{visibility:hidden}
 .mb-ruby .art,.mb-ruby .emoji{transform-origin:50% 100%;animation:mb-breathe 3.2s ease-in-out infinite}
 .mb-bag{position:relative;width:calc(var(--bag)*1.25);height:var(--bag);touch-action:none;transform-origin:50% 100%;animation:mb-call 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 4px rgba(47,58,104,.3))}
 .mb-bag svg{position:absolute;inset:0;width:100%;height:100%}

@@ -21,11 +21,11 @@ const ROCKET_SHAPES={
 function rocketLevel(L){
   const k=Math.max(0,Math.min(10,L-2)),mix=(a,b)=>a+(b-a)*k/10;
   return {
-    goal:[8,11,12,13,14,15,16,17,18,19,20][k],
+    goal:[10,11,12,13,14,15,16,17,18,19,20][k],
     speed:mix(.17,.36),                         // 星星每秒落下幾個畫面高
     pull:mix(.78,.52),                            // 多近會被吸過來（火箭高的倍數）
     assist:mix(.32,0),                           // 星星會自己往火箭靠一點
-    gap:mix(.45,.95),                           // 兩波之間隔幾個畫面高
+    gap:mix(.38,.95),                           // 兩波之間隔幾個畫面高
     shapes:L<4?['dot','dot','pair']:L<7?['dot','pair','dot','slash','column']:['dot','pair','dot','slash','arc','dot','snake'],
     rockEvery:9*Math.pow(.18,k/10),rocks:Math.round(mix(1,5)),rockSize:mix(.42,.74),rockSpeed:mix(.65,1.1),
     rockDrift:L<4?0:mix(.03,.2),                // 石頭斜飛
@@ -218,12 +218,16 @@ GAMES.rocket = function(stage,L,done){
     sfx.whoosh();sfx.chime(5);
     say(THINGS.find(t=>t.id===friend).n);
   }
-  const planet=()=>{const z=Math.min(S*1.35,h*.42);return {z,x:w/2,y:Math.max(h*.34,70+z)}};
+  // 終點星球：朋友的頭要在進度條下面；畫面矮的時候火箭停在星球旁邊，不會擋住它
+  const planet=()=>{
+    const z=Math.min(S*1.35,h*.42,(h-96)/(th.top+1.3)),y=Math.max(h*.34,82+z*(th.top+.72)),side=h<420;
+    return {z,x:w/2,y,sx:side?w/2-z*.6-S*.5:w/2,sy:side?y:Math.min(maxY()+S*.1,y+z*.42+S*.3)};
+  };
 
   /* ---------- 每一格 ---------- */
   function moveShip(dt,now){
     let gx=ship.tx,gy=ship.ty;
-    if(phase!=='play'){const p=planet();gx=p.x;gy=Math.min(maxY()+S*.1,p.y+p.z*.42+S*.3)}
+    if(phase!=='play'){const p=planet();gx=p.sx;gy=p.sy}
     else if(finger===null&&!reduceMotion){gx+=Math.sin(now*1.1)*S*.09;gy+=Math.sin(now*1.9)*S*.06}
     ship.vx+=((gx-ship.x)*95-ship.vx*17)*dt;ship.vy+=((gy-ship.y)*95-ship.vy*17)*dt;
     const v=Math.hypot(ship.vx,ship.vy),max=S*10;
@@ -398,16 +402,22 @@ GAMES.rocket = function(stage,L,done){
   });
 
   /* ---------- 手指 ---------- */
+  let fingerAt=0;
   root.addEventListener('pointerdown',e=>{
     e.preventDefault();
     try{root.setPointerCapture(e.pointerId)}catch(_){}
     FX.ring([e.clientX,e.clientY],{color:'#fff',r:44,w:5});FX.burst([e.clientX,e.clientY],{n:5,speed:120,size:5,g:60,up:20,colors:['#FFE58A','#FFB3E0','#fff']});
     buzz(12);
     if(phase!=='play'){sfx.pop();return}
-    finger=e.pointerId;ship.pop=Math.max(ship.pop,.6);sfx.slide();tone(440,.1,'sine',0,.08);
+    finger=e.pointerId;fingerAt=performance.now();ship.pop=Math.max(ship.pop,.6);sfx.slide();tone(440,.1,'sine',0,.08);
     follow(e);
   });
-  root.addEventListener('pointermove',e=>{if(e.pointerId===finger&&phase==='play')follow(e)});
+  // 兩隻手都在畫面上時，聽有在動的那一隻
+  root.addEventListener('pointermove',e=>{
+    if(phase!=='play')return;
+    if(e.pointerId!==finger){if(!e.buttons||finger!==null&&performance.now()-fingerAt<250)return;finger=e.pointerId}
+    fingerAt=performance.now();follow(e);
+  });
   const release=e=>{if(e.pointerId===finger)finger=null};
   root.addEventListener('pointerup',release);root.addEventListener('pointercancel',release);
 
@@ -430,7 +440,7 @@ GAMES.rocket = function(stage,L,done){
   getPair.auto=()=>next(.25);
   idleHint(getPair);
   return ()=>{
-    const ow=w,oh=h;
+    const ow=w,oh=h,oS=S;
     cv.fit();w=cv.w;h=cv.h;S=clamp(Math.min(h*.27,w*.4),96,240);
     cache.clear();paintBack();
     if(!ow){
@@ -444,7 +454,8 @@ GAMES.rocket = function(stage,L,done){
     }
     const kx=w/ow,ky=h/oh;
     for(const o of [...items,...trail,...puffs,ship]){o.x*=kx;o.y*=ky}
-    for(const it of items)if(it.k!=='rock')it.z=S*SIZE[it.k];
+    for(const it of items){it.z*=S/oS;it.vx*=kx;it.vy*=ky}
+    scroll*=ky;nextAt*=ky;
     aim(ship.tx*kx,ship.ty*ky);
   };
 };

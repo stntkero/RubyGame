@@ -18,7 +18,7 @@ for(let L=2;L<=20;L++){
   assert.ok(v.hues<=HUES.length&&v.hues<=v.n);
   prev=v;
 }
-assert.equal(jamLevel(2).n,2);assert.equal(jamLevel(2).moves,2);assert.equal(jamLevel(2).locked,0);
+assert.equal(jamLevel(2).n,3);assert.equal(jamLevel(2).moves,3);assert.equal(jamLevel(2).locked,0);
 // 外框：每個形狀都走得回起點，路徑沒有壞數字
 for(const [k,cells] of Object.entries(SHAPES)){
   const n=jamCorners(cells).length;assert.equal(n,cells.length===3&&k[0]==='l'?6:4,k);
@@ -50,7 +50,7 @@ for(let L=2;L<=13;L++)for(let k=0;k<20;k++)for(const tall of [true,false]){
   }
   assert.ok(pos.every(p=>p<0));
   (extra[L]??=[]).push(steps);
-  if(L===2){assert.equal(steps,2);m.blocks.forEach((b,i)=>assert.ok(exits(m,m.start,i).length,'L2: everything can go straight home'))}
+  if(L===2){assert.equal(steps,3);m.blocks.forEach((b,i)=>assert.ok(exits(m,m.start,i).length,'L2: everything can go straight home'))}
   assert.ok(steps>=lv.n);
   // 亂推 200 次（提示會跟著改），之後照提示還是走得完
   pos=m.start.slice();

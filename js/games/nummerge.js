@@ -1,6 +1,10 @@
-// 數字合合：用手指把相鄰的同數字連起來，放手就滑到最後一格合成下一個數字；毛毛蟲一節一節長到目標，就變成蝴蝶飛去讓花開
+// 數字合合：用手指把相鄰的同數字連起來（或點一個再點旁邊一樣的），就滑到最後一格合成下一個數字；毛毛蟲一節一節長到目標，就變成蝴蝶飛去讓花開
 const NM_SAY=['一','二','三','四','五','六','七','八','九','十'];
 const NM_COLORS=['#FF8FB8','#FFA45C','#FFD04A','#86D86F','#4FCBBE','#63B3FF','#A98BFA','#F07BD0'];
+// 每一關換一塊草地的顏色和會開的花：[亮, 暗, 洞]
+const NM_FIELDS=[['#BEE8A0','#8FCF7C','#245E3233'],['#D9EFFF','#97CBF4','#1F4E7A33'],['#E6DDFF','#B7A5F0','#47318A33'],['#FFEBC4','#F3CB85','#7A4A1633']];
+const NM_BLOOMS=['chain_a4','flower_tulip','flower_daisy','flower_rose'];
+let nmRound=Math.floor(Math.random()*4);
 // [幾乘幾, 目標數字, 要長大幾隻毛毛蟲, 掉下來的數字的比例, 好朋友會靠過來的最小數字（0＝每一種都會）]
 const NM_LEVELS=[
   [4,3,2,{1:1},0],
@@ -10,10 +14,10 @@ const NM_LEVELS=[
   [5,5,2,{1:.55,2:.35,3:.1},4],
   [5,6,1,{1:.5,2:.4,3:.1},4],
   [5,6,1,{1:.55,2:.4,3:.05},4],
-  [5,7,1,{1:.35,2:.35,3:.3},4],
-  [5,7,1,{1:.4,2:.35,3:.25},4],
-  [5,8,1,{2:.45,3:.35,4:.2},5],
-  [5,8,1,{2:.5,3:.35,4:.15},5]
+  [5,7,1,{2:.55,3:.4,4:.05},5],
+  [5,7,1,{2:.6,3:.38,4:.02},5],
+  [5,8,1,{3:.6,4:.38,5:.02},6],
+  [5,8,1,{3:.64,4:.35,5:.01},6]
 ];
 function nmLevel(L){
   const [size,goal,worms,spawn,friend]=NM_LEVELS[Math.max(0,Math.min(NM_LEVELS.length-1,L-2))];
@@ -105,7 +109,9 @@ function nmFaceOf(n){return `<b>${n}</b><span class="nm-dots">${'<i></i>'.repeat
 GAMES.nummerge=function(stage,L,done){
   const lv=nmLevel(L),{size,goal}=lv,cells=nmStart(lv);
   const root=div('g-nummerge'),side=div('nm-side'),worm=div('nm-worm'),garden=div('nm-garden'),board=div('nm-board'),next=div('nm-next');
-  let geo=null,busy=true,finished=false,made=0,trace=null,idle=0,grown=0;
+  let geo=null,busy=true,finished=false,made=0,trace=null,idle=0,grown=0,chosen=null,early=null;
+  const field=NM_FIELDS[nmRound++%NM_FIELDS.length],blooms=shuffle(NM_BLOOMS);
+  field.forEach((c,i)=>root.style.setProperty('--f'+i,c));
   const color=n=>NM_COLORS[(n-1)%NM_COLORS.length];
   const ms=v=>reduceMotion?Math.min(v,80):v;
   const anim=(el,frames,t,easing='ease-out')=>el.animate(frames,{duration:ms(t),easing});
@@ -140,14 +146,14 @@ GAMES.nummerge=function(stage,L,done){
   function fall(moves,then){
     let last=0;
     moves.forEach(({t,from,to,c},k)=>{
-      const [x,y]=xy(to,c),y0=from<0?geo.pad+(from-.4)*geo.cell:xy(from,c)[1],time=170+Math.sqrt(Math.abs(y-y0)/geo.cell)*120,delay=c*18;
+      const [x,y]=xy(to,c),y0=from<0?geo.pad+(from-.4)*geo.cell:xy(from,c)[1],time=140+Math.sqrt(Math.abs(y-y0)/geo.cell)*110,delay=c*14;
       if(!t.el)dress(t);
       t.el.style.translate=`${x}px ${y}px`;
       t.el.animate([{translate:`${x}px ${y0}px`,opacity:from<0?0:1},{opacity:1,offset:.25},{translate:`${x}px ${y}px`}],{duration:ms(time),delay:ms(delay),easing:'cubic-bezier(.5,0,.9,.6)',fill:'backwards'});
       const end=ms(delay)+ms(time);last=Math.max(last,end);
       FX.after(end,()=>{FX.squash(t.body,300);if(k%3===0)tone(150+c*18,.08,'sine',0,.1)});
     });
-    FX.after(last+60,then);
+    FX.after(last+30,then);
   }
 
   /* ---------- 連線 ---------- */
@@ -195,15 +201,18 @@ GAMES.nummerge=function(stage,L,done){
       else if(trace.no!==i&&cellAt(x,y,.3)===i){trace.no=i;FX.wobble(cells[i].body,7,300);tone(200,.07,'sine',0,.1)}
     }
   }
+  const begin=(e,x,y,i)=>{early=null;trace={id:e.pointerId,path:[],x,y,no:-1};select(i);draw()};
   board.addEventListener('pointerdown',e=>{
     e.preventDefault();calm();
     const [x,y]=local(e),i=cellAt(x,y,.72);
     if(finished||trace||i<0)return;
-    if(busy){FX.pop(cells[i]?.body,1.1,200);return}
     try{board.setPointerCapture(e.pointerId)}catch(_){}
-    trace={id:e.pointerId,path:[],x,y,no:-1};select(i);draw();
+    if(busy){early=e.pointerId;FX.pop(cells[i]?.body,1.1,200);buzz(8);return}
+    begin(e,x,y,i);
   });
   board.addEventListener('pointermove',e=>{
+    // 磚塊還在掉就先按住的：一停穩就接著連
+    if(!trace&&early===e.pointerId&&!busy&&!finished){const [x,y]=local(e),i=cellAt(x,y,.6);if(i>=0)begin(e,x,y,i)}
     if(!trace||e.pointerId!==trace.id)return;
     // 手指滑很快也一格一格補起來
     const [x,y]=local(e),x0=trace.x,y0=trace.y,n=Math.max(1,Math.ceil(Math.hypot(x-x0,y-y0)/(geo.cell*.2)));
@@ -211,22 +220,33 @@ GAMES.nummerge=function(stage,L,done){
     trace.x=x;trace.y=y;draw();
   });
   const release=e=>{
+    if(e.pointerId===early)early=null;
     if(!trace||e.pointerId!==trace.id)return;
     const path=trace.path;trace=null;draw();
     path.forEach(i=>cells[i].el.classList.remove('on'));
     if(e.type==='pointerup'&&path.length>1)merge(path);
-    else if(e.type==='pointerup')poke(path[0]);
+    else if(e.type==='pointerup')tap(path[0]);
     else path.forEach(i=>FX.squash(cells[i].body));
   };
   ['pointerup','pointercancel','lostpointercapture'].forEach(n=>board.addEventListener(n,release));
+  // 不會拖也能玩：點一個、再點旁邊一樣的就合；同一個點兩下，旁邊一樣的自己跳過來
+  function tap(i){
+    const mates=nmAround(size,i).filter(j=>cells[j].n===cells[i].n),from=chosen?cells.indexOf(chosen):-1;
+    choose(null);
+    if(from===i&&mates.length){merge([mates.at(-1),i]);return}
+    if(mates.includes(from)){merge([from,i]);return}
+    poke(i,mates);
+    if(mates.length)choose(cells[i]);
+  }
+  function choose(t){chosen?.el.classList.remove('pick');chosen=t;t?.el.classList.add('pick')}
   // 只點一下：跳一下，旁邊一樣的也跟著跳
-  function poke(i){
+  function poke(i,mates){
     hop(cells[i],.24);say(NM_SAY[cells[i].n-1]);FX.burst(cells[i].el,{n:5,size:4,speed:110,life:.4,colors:[color(cells[i].n),'#fff']});
-    nmAround(size,i).filter(j=>cells[j].n===cells[i].n).forEach((j,k)=>FX.after(120+k*60,()=>{hop(cells[j]);sfx.note(cells[j].n+k)}));
+    mates.forEach((j,k)=>FX.after(120+k*60,()=>{if(cells[j]){hop(cells[j]);sfx.note(cells[j].n+k)}}));
     if(diff===1)hintNow();
   }
   function merge(path){
-    busy=true;
+    busy=true;choose(null);
     const end=path.at(-1),tile=cells[end],n=tile.n,step=Math.min(85,380/(path.length-1));
     tile.el.classList.add('eat');
     sfx.slide();
@@ -269,7 +289,7 @@ GAMES.nummerge=function(stage,L,done){
       p.style.visibility='hidden';
     }));
     FX.after(ms(parts.length*50+80),()=>FX.fly(art('butterfly'),c,bud,{size:92,ms:820,arc:70,toScale:.5,then:()=>{
-      bud.innerHTML=art('chain_a4')+art('butterfly','nm-fly');
+      bud.innerHTML=art(blooms[buds.indexOf(bud)])+art('butterfly','nm-fly');
       FX.pop(bud,1.5,420);FX.burst(bud,{n:16,shape:'heart',colors:['#FF7AA8','#FFB3CF','#FFD35C']});FX.ring(bud,{color:'#FF7AA8',r:70});
       sfx.chime(4);buzz(30);
       if(last)finish();
@@ -328,6 +348,13 @@ GAMES.nummerge=function(stage,L,done){
     FX.after(1000,done);
   }
 
+  root.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    if(e.target.closest('.nm-board,.nm-worm'))return;
+    const bud=e.target.closest('.nm-bud');
+    if(bud){FX.wobble(bud,12);sfx.note(4);buzz(12);FX.burst(bud,{n:6,shape:'heart',size:6,speed:130,colors:['#FF7AA8','#FFB3CF']})}
+    else{sfx.drip();FX.ring([e.clientX,e.clientY],{color:'#FFFFFF',r:34,w:5,life:.3})}
+  });
   worm.addEventListener('pointerdown',e=>{
     e.preventDefault();const p=e.target.closest('.nm-seg');if(!p)return;
     FX.squash(p);sfx.note(parts.indexOf(p)+1);buzz(12);FX.burst(p,{n:5,size:5,speed:120});
@@ -357,7 +384,7 @@ GAMES.nummerge=function(stage,L,done){
   return ()=>{
     const W=root.clientWidth,H=root.clientHeight,wide=W>H*1.25,pad=10,gap=14;
     root.classList.toggle('wide',wide);
-    const cell=Math.floor(Math.min((wide?W*.58:W)-pad*2,H-(wide?0:136)-pad*2)/size),full=cell*size+pad*2;
+    const cell=Math.floor(Math.min((wide?W*.58:W)-pad*2,H-(wide?0:Math.max(136,H*.25))-pad*2)/size),full=cell*size+pad*2;
     const budH=Math.max(44,Math.min((wide?H:H-full)*.4,150));
     geo={cell,pad};
     root.style.setProperty('--cell',cell+'px');root.style.setProperty('--bud',budH+'px');

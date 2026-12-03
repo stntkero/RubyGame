@@ -1,4 +1,4 @@
-// 插蠟燭：點一下，杯子蛋糕把蠟燭彈到慢慢轉的大蛋糕上；撞到別根就彈開再來一次，全部插好就點火、吹熄
+// 插蠟燭：點一下，杯子蛋糕把蠟燭彈到慢慢轉的大蛋糕上；撞到別根就彈開再來一次，全部插好就一根一根點亮、露比吹熄
 const CANDLE_CAKES=[
   {cloth:['#FFF4F8','#FFC4DA'],side:'#F27FA9',top:'#FFF4E2',drip:'#FFC2D9',rose:'#FFFFFF',plate:['#BFE9FF','#FFFFFF'],mid:'strawberry'},
   {cloth:['#F1FBF6','#B5EBD2'],side:'#8A5638',top:'#B97A52',drip:'#FFF4E6',rose:'#FFD0E2',plate:['#FFD98A','#FFFDF2'],mid:'cherries'},
@@ -12,7 +12,7 @@ const CANDLE_TAU=Math.PI*2;
 // n：要插幾根；pre：先插好幾根；speed：轉速（弧度／秒）；wave：忽快忽慢的程度，超過 1 會倒轉；snap／perfect：離奶油花多近會吸上去／算完美
 function candleLevel(L){
   const k=Math.max(0,Math.min(10,L-2));
-  return {n:[4,5,5,6,6,7,7,8,8,9,10][k],pre:[0,0,0,1,1,2,2,3,3,4,4][k],speed:.5+k*.06,wave:[0,0,0,.45,.5,.8,.9,1.3,1.4,1.5,1.6][k],freq:.8+k*.05,
+  return {n:[5,6,6,7,7,8,8,9,9,10,10][k],pre:[0,0,0,1,1,2,2,3,3,4,4][k],speed:.5+k*.06,wave:[0,0,0,.45,.5,.8,.9,1.3,1.4,1.5,1.6][k],freq:.8+k*.05,
     snap:[.8,.66,.55,.34,.3,.26,.24,.22,.2,.18,.16][k],perfect:.2-k*.009,guide:k<5};
 }
 // 蛋糕在 t 秒時轉了多少
@@ -39,21 +39,22 @@ function candleHit(stuck,roses,a,lv){
   if(free===undefined||candleDiff(free,a)>lv.snap)return {kind:'plain',a};
   return {kind:candleDiff(free,a)<=lv.perfect?'perfect':'good',a:free};
 }
+// 要插的東西：大部分是蠟燭（最後要點亮），後面的關卡夾幾顆草莓和棒棒糖
+function candleKinds(n,L){return Array.from({length:n},(_,i)=>L>3&&i%4===1?'strawberry':L>4&&i%4===3?'lollipop':'candle')}
 GAMES.candle = function(stage,L,done){
   const lv=candleLevel(L),INK='#2F3A68',TAU=CANDLE_TAU,FLY=.17,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const skin=CANDLE_CAKES[(L-2+(diff-1)*2)%CANDLE_CAKES.length],spinDir=Math.random()<.5?1:-1,{pre,roses}=candleSlots(lv);
   const root=div('g-candle'),view=div('g-candle-view'),cv=FX.canvas(view),c=cv.ctx;
   root.append(view);stage.append(root);
-  const night=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};
-  // 大部分是蠟燭，後面的關卡夾幾顆草莓和棒棒糖
-  const kinds=shuffle(Array.from({length:lv.n},(_,i)=>L>3&&i%4===1?'strawberry':L>4&&i%4===3?'lollipop':'candle'));
+  const isDark=()=>{const t=document.documentElement.dataset.theme;return t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches)};
+  const kinds=shuffle(candleKinds(lv.n,L));
   const colors=shuffle(CANDLE_COLORS);
   const make=(i,kind)=>({kind,col:colors[i%colors.length]});
   // 版面：R 蛋糕半徑、phi 蠟燭從哪個方向飛過來、gun 杯子蛋糕的位置
   let box={x:0,y:0,w:1,h:1},R=1,cx=0,cy=0,phi=Math.PI/2,gun={x:0,y:0},G=1,S=1,ruby={x:0,y:0},mug={x:0,y:0,s:1};
-  let t=0,shots=0,combo=0,state='ready',loadK=0,recoil=0,cheer=0,oops=0,kick=0,kickV=0,shot=null,finished=false,blow=0,hop=0,dim=0;
+  let t=0,shots=0,combo=0,state='ready',loadK=0,recoil=0,cheer=0,oops=0,kick=0,kickV=0,shot=null,finished=false,blow=0,hop=0,dim=0,idle=0,wish=null;
   const stuck=pre.map((a,i)=>({...make(i+3,'candle'),a,from:a,age:9,wob:0,lit:0,smoke:0}));
-  const bounced=[],treats=shuffle(['cupcake','donut','candy','icecream','cookie','cherries','balloon']).slice(0,4),bloom=clamp(TAU*2/(lv.n+lv.pre),.72,1);
+  const bounced=[],sparks=[],treats=shuffle(['cupcake','donut','candy','icecream','cookie','cherries','balloon']).slice(0,4),bloom=clamp(TAU*2/(lv.n+lv.pre),.72,1);
   const turn=(ahead=0)=>spinDir*candleAngle(lv,t+ahead);
   const angles=()=>stuck.map(s=>s.a);
   const item=()=>make(shots,kinds[shots]);
@@ -83,7 +84,7 @@ GAMES.candle = function(stage,L,done){
     x.globalAlpha=1;
     const g=x.createRadialGradient(cx,cy,R,cx,cy,Math.max(cv.w,cv.h)*.8);g.addColorStop(0,'#ffffff70');g.addColorStop(.5,'#ffffff00');g.addColorStop(1,'#8a2e5f2e');
     x.fillStyle=g;x.fillRect(0,0,cv.w,cv.h);
-    if(night()){x.fillStyle='#1d235070';x.fillRect(0,0,cv.w,cv.h)}
+    if(isDark()){x.globalCompositeOperation='multiply';x.fillStyle='#5A4A9C';x.fillRect(0,0,cv.w,cv.h)}
   });
   // 跟著轉的盤子
   const platePic=()=>pic('plate',R*2.9,R*2.9,x=>{
@@ -175,6 +176,7 @@ GAMES.candle = function(stage,L,done){
   const aim=()=>[cx+Math.cos(phi)*R*.9,cy+Math.sin(phi)*R*.9];
   function tap(x,y){
     FX.ring([x,y],{color:'#FFFFFF',r:34,w:5,life:.3});
+    if(state==='light'){strike(x,y);return}
     if(state!=='ready'){sfx.pop();return}
     shot={...item(),k:0};state='fly';recoil=1;
     sfx.whoosh();tone(520,.1,'triangle',0,.16);tone(980,.12,'sine',.04,.12);buzz(15);
@@ -194,22 +196,39 @@ GAMES.candle = function(stage,L,done){
       sfx.thud();noise(.14,{type:'bandpass',from:900,to:300,q:1,vol:.12});sfx.note(Math.min(11,shots-1),.24);buzz(r.kind==='perfect'?30:22);
       FX.burst(at,{n:16,shape:'dot',colors:[skin.rose,skin.drip,'#FFFFFF'],speed:300,size:8,life:.7,up:60});
       FX.ring(at,{color:r.kind==='plain'?'#FFFFFF':'#FFD35C',r:R*.6,w:r.kind==='perfect'?12:7,life:.45});
-      if(r.kind==='perfect'){sfx.sparkle();FX.burst(at,{n:12,shape:'star',colors:['#FFD35C','#FFF3B0','#FF9EC0'],speed:340,size:8,life:.9})}
+      if(r.kind==='perfect'){sfx.sparkle();FX.burst(at,{n:Math.min(24,8+combo*4),shape:'star',colors:['#FFD35C','#FFF3B0','#FF9EC0'],speed:340,size:8,life:.9})}
       for(const q of stuck)if(q!==s&&candleDiff(q.a,s.a)<.9)q.wob=Math.max(q.wob,.45);
     }
     shot=null;
     if(shots===lv.n){finish();return}
     state='load';loadK=0;FX.after(120,()=>sfx.bubble());
   }
-  // 收尾：一根一根點亮 → 露比呼一口氣吹熄 → 大家跳起來
-  function finish(){
-    state='end';finished=true;
-    const list=[...stuck].sort((a,b)=>((a.a%TAU)+TAU)%TAU-((b.a%TAU)+TAU)%TAU),gap=Math.min(130,1000/list.length);
-    FX.after(350,()=>say('吹蠟燭囉！'));
-    list.forEach((s,i)=>FX.after(350+i*gap,()=>{s.lit=1;s.wob=.5;sfx.note(i,.26);tone(1800,.05,'sine',0,.06)}));
-    const t1=350+list.length*gap+520;
+  // 點火：點一下，小火苗從杯子蛋糕飛去點亮一根（點在哪根旁邊就點哪根）；不點也會自己慢慢亮起來
+  const tip=s=>{const a=turn()+s.a;return [cx+Math.cos(a)*R*(.83+LEN),cy+Math.sin(a)*R*(.83+LEN)]};
+  const unlit=()=>stuck.filter(s=>s.kind==='candle'&&!s.lit&&!s.spark);
+  const closest=(list,x,y)=>list.reduce((m,s)=>{const [a,b]=tip(s),d=Math.hypot(a-x,b-y);return d<m.d?{s,d}:m},{s:null,d:1e9});
+  function finish(){state='light';idle=3;cheer=1;sfx.chime(1)}
+  function strike(x,y){
+    const list=unlit();
+    idle=2.6;
+    if(!list.length){sfx.pop();return}
+    let best=closest(list,x,y);
+    if(best.d>R*.45)best=closest(list,...aim());
+    best.s.spark=true;sparks.push({s:best.s,k:0});recoil=.7;
+    noise(.16,{type:'highpass',from:2400,to:5200,vol:.06});tone(660,.08,'triangle',0,.1);buzz(15);
+  }
+  function ignite(s){
+    const n=stuck.filter(q=>q.lit).length;
+    s.lit=1;s.wob=.6;sfx.note(Math.min(11,n),.28);tone(1800,.05,'sine',0,.06);buzz(18);
+    FX.burst(tip(s),{n:9,shape:'star',colors:['#FFD35C','#FFF3B0','#FF9EC0'],speed:190,size:6,life:.6});
+    if(state==='light'&&!unlit().length&&!sparks.length){state='end';FX.after(380,blowOut)}
+  }
+  // 收尾：露比呼一口氣吹熄 → 大家跳起來
+  function blowOut(){
+    finished=true;say('吹蠟燭囉！');
+    const list=stuck.filter(s=>s.lit).sort((a,b)=>((a.a%TAU)+TAU)%TAU-((b.a%TAU)+TAU)%TAU),t1=450;
     FX.after(t1,()=>{blow=1;noise(.6,{type:'bandpass',from:700,to:1900,q:.8,vol:.2});buzz(30)});
-    list.forEach((s,i)=>FX.after(t1+140+i*gap*.35,()=>{s.lit=0;s.smoke=1;s.wob=1;tone(420-i*12,.08,'sine',0,.08)}));
+    list.forEach((s,i)=>FX.after(t1+140+i*350/list.length,()=>{s.lit=0;s.smoke=1;s.wob=1;tone(420-i*12,.08,'sine',0,.08)}));
     FX.after(t1+620,()=>{
       blow=0;hop=1;cheer=1.6;sfx.chime(3);sfx.sparkle();
       for(const s of stuck)s.wob=1;
@@ -220,7 +239,7 @@ GAMES.candle = function(stage,L,done){
   }
   function step(dt){
     const damp=r=>Math.exp(-dt*r);
-    t+=dt*(finished?.55:1);
+    t+=dt*(state==='light'||state==='end'?.5:1);
     kickV+=(-340*kick-15*kickV)*dt;kick+=kickV*dt;
     recoil*=damp(7);cheer=Math.max(0,cheer-dt);oops=Math.max(0,oops-dt*1.5);blow*=damp(1.9);hop=Math.max(0,hop-dt*.8);
     dim+=((stuck.some(s=>s.lit)?1:0)-dim)*(1-damp(5));
@@ -228,6 +247,9 @@ GAMES.candle = function(stage,L,done){
     for(const b of bounced){b.vy+=1500*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.rot+=b.vr*dt}
     while(bounced[0]&&bounced[0].y>cv.h+R)bounced.shift();
     if(state==='fly'){shot.k=Math.min(1,shot.k+dt/FLY);if(shot.k>=1)arrive()}
+    if(state==='light'&&(idle-=dt)<=0&&unlit().length){strike(...aim());idle=.6}
+    for(const p of sparks)p.k+=dt/.24;
+    while(sparks[0]?.k>=1)ignite(sparks.shift().s);
     if(state==='load'){loadK=Math.min(1,loadK+dt/.2);if(loadK>=1)state='ready'}
   }
 
@@ -248,7 +270,7 @@ GAMES.candle = function(stage,L,done){
     c.restore();
     const sh=shinePic();c.drawImage(sh,-sh.w/2,-sh.h/2,sh.w,sh.h);
     c.save();c.rotate(th);
-    const used=angles(),puls=reduceMotion?1:1+Math.sin(t*5)*.06,rh=rosePic(true),rf=rosePic(false);
+    const used=angles(),rest=state==='light'||state==='end',puls=reduceMotion||rest?1:1+Math.sin(t*5)*.06,rf=rosePic(false),rh=rest?rf:rosePic(true);
     for(const a of roses){
       if(candleNear(used,a)<.02)continue;
       c.save();c.rotate(a);c.translate(R*.84,0);c.scale(puls*bloom,puls*bloom);c.drawImage(rh,-rh.w/2,-rh.h/2,rh.w,rh.h);c.restore();
@@ -298,6 +320,14 @@ GAMES.candle = function(stage,L,done){
     if(state==='ready'||state==='load'){
       const k=state==='load'?FX.ease.back(loadK):1,bob=reduceMotion?0:Math.sin(t*4)*G*.025,hot=state==='ready'&&lv.guide&&good(FLY);
       c.save();c.translate(0,-G*.2+bob+(1-k)*G*.4);if(hot)c.scale(1.08,1.08);drawItem(item(),k);c.restore();
+    }else if(state==='light'){
+      // 大火柴
+      const bob=reduceMotion?0:Math.sin(t*6)*G*.03,h=G*.5;
+      c.save();c.translate(0,-G*.2+bob);c.lineCap='round';
+      c.strokeStyle=INK;c.lineWidth=G*.15;c.beginPath();c.moveTo(0,0);c.lineTo(0,-h);c.stroke();
+      c.strokeStyle='#F0C48A';c.lineWidth=G*.09;c.stroke();
+      c.fillStyle='#FF5A6E';c.strokeStyle=INK;c.lineWidth=2.5;c.beginPath();c.ellipse(0,-h,G*.1,G*.13,0,0,7);c.fill();c.stroke();
+      c.translate(0,-h-G*.05);flame(G*.17,1+Math.sin(t*34)*.1,reduceMotion?0:Math.sin(t*9)*.08);c.restore();
     }
     const p=cupPic();c.drawImage(p,-p.w/2,-G*.62,p.w,p.h);
     c.restore();
@@ -311,11 +341,15 @@ GAMES.candle = function(stage,L,done){
         c.save();c.globalAlpha=i?.22:1;c.translate(sx+(ax-sx)*q,sy+(ay-sy)*q);c.rotate(phi-Math.PI/2+Math.PI*FX.ease.inOut(q));drawItem(shot);c.restore();
       }
     }
+    for(const p of sparks){
+      const k=FX.ease.inOut(Math.min(1,p.k)),[ax,ay]=tip(p.s),sx=gun.x-Math.cos(phi)*G*.8,sy=gun.y-Math.sin(phi)*G*.8;
+      c.save();c.translate(sx+(ax-sx)*k,sy+(ay-sy)*k-Math.sin(k*Math.PI)*R*.3);flame(R*.12,1,0);c.restore();
+    }
     for(const b of bounced){c.save();c.translate(b.x,b.y);c.rotate(b.rot);c.translate(0,R*.28);drawItem(b);c.restore()}
   }
   // 杯子裡剩幾根
   function drawMug(){
-    const left=lv.n-shots-(state==='end'?0:1),s=mug.s;
+    const left=Math.max(0,lv.n-shots-1),s=mug.s;
     c.save();c.translate(mug.x,mug.y);
     c.fillStyle='#2f3a6830';c.beginPath();c.ellipse(0,s*.82,s*.55,s*.1,0,0,7);c.fill();
     for(let i=0;i<left;i++){
@@ -350,10 +384,12 @@ GAMES.candle = function(stage,L,done){
   // 現在射出去會不會插到奶油花上
   const good=(ahead,tol=lv.perfect)=>{const a=phi-turn(ahead),list=angles();return candleHit(list,roses,a,lv).kind!=='bump'&&roses.some(r=>candleDiff(r,a)<=tol&&candleNear(list,r)>=candleGap(list))};
   const here=pointTarget(()=>cv.client(gun.x-Math.cos(phi)*G*.3,gun.y-Math.sin(phi)*G*.3));
-  const next=()=>state==='ready'?{tap:here}:undefined;
+  const wick=pointTarget(()=>cv.client(...tip(wish)));
+  const light=()=>{if(state!=='light')return;wish=closest(unlit(),...aim()).s;return wish?{tap:wick}:undefined};
+  const next=()=>state==='ready'?{tap:here}:light();
   let waited=0;
   next.auto=()=>{
-    if(state!=='ready'){waited=t;return}
+    if(state!=='ready'){waited=t;return light()}
     const ok=good(FLY+.035,Math.max(lv.perfect,lv.snap*.8))||(t-waited>4&&candleHit(angles(),roses,phi-turn(FLY+.035),lv).kind!=='bump');
     return ok?{tap:here}:undefined;
   };

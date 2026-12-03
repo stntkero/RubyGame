@@ -2,7 +2,7 @@
 // 世界座標：x 0～W、y 往「底」增加（0 是罐口、H 是底），大小跟螢幕無關；數字泡泡只是畫的時候上下顛倒
 const bubbleLen=(x,y)=>Math.sqrt(x*x+y*y);
 const BUBBLE_DT=1/120,BUBBLE_AREA=144000,BUBBLE_STEPS=10;
-// n：要合到第幾級；spawn：掉下來的前幾級的比例；start：一開始就在裡面的；base：第一級的半徑；help：給「剛好缺的那一顆」的機率
+// n：要合到第幾級；spawn：掉下來的前幾級的比例；start：一開始就在裡面的；base：第一級的半徑；help：給「剛好缺的那一顆」的機率（後面的關卡要合很多，給多一點才不會拖太久）
 const BUBBLE_LEVELS=[
   {n:4,spawn:[1],start:[1],base:42,help:0},
   {n:5,spawn:[.6,.4],start:[1,2],base:36,help:.4},
@@ -11,10 +11,10 @@ const BUBBLE_LEVELS=[
   {n:6,spawn:[.4,.4,.2],start:[],base:31,help:.3},
   {n:7,spawn:[.3,.3,.25,.15],start:[4],base:26,help:.3},
   {n:7,spawn:[.3,.3,.25,.15],start:[],base:26,help:.25},
-  {n:8,spawn:[.1,.2,.3,.4],start:[5],base:23,help:.25},
-  {n:8,spawn:[.1,.2,.3,.4],start:[4],base:23,help:.25},
-  {n:8,spawn:[.1,.2,.3,.4],start:[3],base:23,help:.2},
-  {n:8,spawn:[.1,.2,.3,.4],start:[],base:23,help:.2}
+  {n:8,spawn:[.1,.2,.3,.4],start:[5],base:23,help:.5},
+  {n:8,spawn:[.1,.2,.3,.4],start:[4],base:23,help:.48},
+  {n:8,spawn:[.1,.2,.3,.4],start:[3],base:23,help:.46},
+  {n:8,spawn:[.1,.2,.3,.4],start:[],base:23,help:.44}
 ];
 function bubbleLevel(L){return BUBBLE_LEVELS[Math.max(0,Math.min(BUBBLE_LEVELS.length-1,L-2))]}
 function bubbleRadii(base,n){return Array.from({length:n+1},(_,l)=>base*Math.pow(1.215,l-1))}
@@ -213,6 +213,14 @@ function bubbleWorld({W,H,radii,top,g=2300,drag=.12,bounce=.18,friction=.3,corne
     // 點一下：往上跳
     poke(b,v=330){b.still=0;b.vy-=v;b.vx+=(rand()-.5)*120;b.spin+=(rand()-.5)*8},
     at(x,y,pad=6){return bodies.find(b=>!b.fly&&bubbleLen(b.x-x,b.y-y)<b.r+pad)},
+    // 手機轉方向：世界換成新的長寬（面積一樣），大家照比例搬過去，物理自己擠開
+    resize(w,h,l){
+      const kx=w/W,ky=h/H;W=self.W=w;H=self.H=h;line=l;
+      for(const b of bodies){
+        b.still=0;b.x=Math.max(b.r,Math.min(W-b.r,b.x*kx));b.y=Math.min(H-b.r,b.y*ky);b.ox=b.x;b.oy=b.y;
+        if(b.fly){b.fly.x0*=kx;b.fly.x1*=kx;b.fly.y0*=ky;if(b.fly.mx)b.fly.mx*=kx}
+      }
+    },
     calm:()=>bodies.every(b=>!b.fly&&bubbleLen(b.vx,b.vy)<45),
     copy(){
       const c=bubbleWorld({W,H,radii,top,g,drag,bounce,friction,corner,upright,line,rand:()=>.5});
@@ -325,6 +333,13 @@ function bubbleGame(stage,done,skin){
   // v：skin 畫圖要用的所有東西
   const v={c,cv,root,world,lv,w:0,h:0,x:0,y:0,s:1,t:0,cache:null,
     X:x=>v.x+x*v.s,Y:y=>skin.up?v.y+(world.H-y)*v.s:v.y+y*v.s,
+    // 整張的底圖：對齊螢幕像素、不縮放，畫起來最快
+    blit(pic,x,y){const k=Math.min(2,devicePixelRatio||1);c.imageSmoothingEnabled=false;c.drawImage(pic,Math.round(x*k)/k,Math.round(y*k)/k,pic.width/k,pic.height/k);c.imageSmoothingEnabled=true},
+    // 一張圖（露比、鯨魚…）先縮到要用的大小再重複畫
+    pic(id,x,y,size,rot=0){
+      const p=v.cache(id+(FX.sprite(id).ready?'':'?'),size,size,q=>FX.draw(q,id,size/2,size/2,size));
+      c.save();c.translate(x,y);if(rot)c.rotate(rot);c.drawImage(p,-size/2,-size/2,size,size);c.restore();
+    },
     hang:radii[lv.spawn.length]*skin.hang,hx:world.W/2,aim:world.W/2,vx:0,squash:0,joy:0,held:1,heldK:0,next:1,holding:true,win:null};
   v.held=bubblePick(lv,world.bodies);v.next=bubblePick(lv,world.bodies);
   const ghosts=[];
@@ -510,8 +525,11 @@ function bubbleGame(stage,done,skin){
   }
   function relayout(){
     cv.fit();v.w=cv.w;v.h=cv.h;v.cache=bubbleCache();
-    c.imageSmoothingQuality='high';
-    const a=skin.area(v.w,v.h);
+    const a=skin.area(v.w,v.h),z=bubbleSize(a.w,a.h);
+    if(Math.abs(z.W/world.W-1)>.12){
+      v.aim*=z.W/world.W;v.hx=v.aim;search=null;
+      world.resize(z.W,z.H,bubbleLine(z.H,radii[lv.spawn.length],skin.hang));
+    }
     v.s=Math.min(a.w/world.W,a.h/world.H);
     v.x=a.x+(a.w-world.W*v.s)/2;v.y=skin.up?a.y:a.y+a.h-world.H*v.s;
   }

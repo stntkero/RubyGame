@@ -1,5 +1,91 @@
-.ball{border-radius:50%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.75) 0 13%,rgba(255,255,255,0) 14%),var(--bc)}
-.basket{width:calc(var(--s)*1.3);min-height:calc(var(--s)*1.15);background:var(--bc);border:4px solid var(--ink);
-  border-radius:16px 16px 40px 40px;box-shadow:0 6px 0 var(--ink);display:flex;flex-wrap:wrap;align-content:flex-end;
-  justify-content:center;gap:4px;padding:8px}
-.basket .mini{width:calc(var(--s)*.42);height:calc(var(--s)*.42);border:3px solid #2F3A68;animation:pop .35s}
+/* 顏色分類：大嘴巴站在木板上，下面的盤子放小球；位置大小都由 colorLayout 算好 */
+.g-color{position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;touch-action:none;color:#2F3A68;isolation:isolate}
+.g-color>*{position:absolute}
+.g-color svg{display:block;overflow:visible;pointer-events:none}
+/* 背景布置：鋪到上排按鈕後面 */
+.g-color .co-scene{position:fixed;inset:0;z-index:-1;pointer-events:none;clip-path:inset(calc(80px + env(safe-area-inset-top,0px)) 0 0)}
+@supports selector(:has(a)){
+  .g-color .co-scene{clip-path:none}
+  #game:has(.g-color) .bar{z-index:2}
+}
+.co-scene::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 22%,#ffffff9c,#ffffff00 62%),linear-gradient(#ffffff00 70%,#2F3A6814)}
+.co-bg-candy{background:repeating-linear-gradient(90deg,#FFD9E7 0 34px,#FFF1F6 34px 68px)}
+.co-bg-jelly{background:radial-gradient(circle,#ffffff8c 0 9px,#ffffff00 10px) 0 0/64px 64px,radial-gradient(circle,#ffffff66 0 5px,#ffffff00 6px) 32px 34px/64px 64px,linear-gradient(#C4ECF6,#DDF4F0)}
+.co-bg-pet{background:radial-gradient(circle at 50% 120%,#A9E0AC 0 42%,#ffffff00 42.500%),radial-gradient(circle at 10% 118%,#BFEBB9 0 38%,#ffffff00 38.500%),radial-gradient(circle at 92% 116%,#BFEBB9 0 36%,#ffffff00 36.500%),linear-gradient(#BFE9FF,#EAF9EC 70%)}
+.co-bg-fruit{background:repeating-linear-gradient(90deg,#8ED6A055 0 36px,#ffffff00 36px 72px),repeating-linear-gradient(#8ED6A055 0 36px,#ffffff00 36px 72px),#F4FBEF}
+.co-bg-yarn{background:repeating-linear-gradient(60deg,#ffffff5c 0 5px,#ffffff00 5px 22px),repeating-linear-gradient(-60deg,#ffffff5c 0 5px,#ffffff00 5px 22px),linear-gradient(#DCD0FF,#F3E4FA)}
+/* 木板 */
+.g-color .co-shelf{inset:0}
+.g-color .co-plank{position:absolute;height:16px;background:linear-gradient(#FFE3BC,#EDB57C 55%,#D69455);border-top:4px solid #2F3A68;border-bottom:4px solid #2F3A68;box-shadow:0 8px 10px -2px #2F3A6830;pointer-events:none;transition:top .4s}
+/* 盤子 */
+.g-color .co-tray{border-radius:30px;border:4px solid #2F3A68;background:radial-gradient(ellipse at 50% 30%,#FFFDF7,#FBEFE0 80%);box-shadow:inset 0 0 0 8px #FFC9DC,inset 0 0 0 11px #2F3A6826,inset 0 16px 18px #2F3A6820,0 7px 0 #2F3A68;transition:left .4s,top .4s,width .4s,height .4s}
+.g-color .co-tray::after{content:"";position:absolute;inset:3px;border-radius:25px;border:2.500px dashed #ffffffd9;pointer-events:none}
+.co-bg-jelly~.co-tray{box-shadow:inset 0 0 0 8px #A9E1EE,inset 0 0 0 11px #2F3A6826,inset 0 16px 18px #2F3A6820,0 7px 0 #2F3A68!important}
+.co-bg-fruit~.co-tray,.co-bg-pet~.co-tray{box-shadow:inset 0 0 0 8px #FFDF8E,inset 0 0 0 11px #2F3A6826,inset 0 16px 18px #2F3A6820,0 7px 0 #2F3A68!important}
+.co-bg-yarn~.co-tray{box-shadow:inset 0 0 0 8px #C9B5FF,inset 0 0 0 11px #2F3A6826,inset 0 16px 18px #2F3A6820,0 7px 0 #2F3A68!important}
+/* 盤子後面排隊的 */
+.g-color .co-line{inset:0;pointer-events:none}
+.co-mini{position:absolute;animation:co-peek 1.800s ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes co-peek{0%,100%{transform:translateY(0)}50%{transform:translateY(-14%)}}
+.co-mini .co-badge{display:none}
+/* 大嘴巴 */
+.g-color .co-can{z-index:2;transform-origin:50% 100%;cursor:pointer}
+.g-color .co-can.drop-over{outline:0;scale:1.05;z-index:4}
+.co-can .co-shade{position:absolute;left:6%;right:6%;bottom:-6px;height:14px;border-radius:50%;background:#2F3A6838}
+.co-can .co-bod{position:absolute;inset:0;transform-origin:50% 100%}
+.co-can .co-ears{position:absolute;left:3%;right:3%;top:0;width:94%;height:auto}
+.co-can .co-foot{position:absolute;bottom:0;left:15%;width:26%;height:calc(var(--w)*.13);border-radius:50% 50% 40% 40%;background:var(--d);border:4px solid #2F3A68}
+.co-can .co-right{left:auto;right:15%}
+.co-can .co-shell{position:absolute;left:3%;right:3%;top:calc(var(--w)*.17);bottom:calc(var(--w)*.05);border:4px solid #2F3A68;border-radius:calc(var(--w)*.4) calc(var(--w)*.4) calc(var(--w)*.26) calc(var(--w)*.26);background:radial-gradient(ellipse 60% 30% at 34% 9%,#ffffffb8,#ffffff00 70%),var(--tile-mark) center top/calc(var(--w)*.36),linear-gradient(100deg,#ffffff4d,#ffffff00 34%,#ffffff00 70%,#2F3A6824),var(--c);box-shadow:inset 0 calc(var(--w)*-.06) 0 #2F3A6820,inset 0 5px 0 #ffffff70;animation:co-breathe 2.600s ease-in-out infinite;animation-delay:var(--dl);transform-origin:50% 100%}
+.co-can .co-robot{border-radius:calc(var(--w)*.2) calc(var(--w)*.2) calc(var(--w)*.16) calc(var(--w)*.16)}
+.co-can .co-mail{border-radius:calc(var(--w)*.46) calc(var(--w)*.46) calc(var(--w)*.1) calc(var(--w)*.1)}
+@keyframes co-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012,.985)}}
+/* 透明肚子 */
+.co-can .co-win{position:absolute;left:9%;right:9%;top:calc(var(--w)*.57);bottom:calc(var(--w)*.06);border:4px solid #2F3A68;border-radius:calc(var(--w)*.2);overflow:hidden;background:radial-gradient(ellipse at 50% 108%,var(--l),#ffffff00 66%),#FFFDF7;box-shadow:inset 0 8px 10px #2F3A6826}
+.co-can .co-win::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(112deg,#ffffffb8 0 12%,#ffffff00 13% 20%,#ffffff8c 21% 25%,#ffffff00 26%);pointer-events:none;opacity:.8}
+.co-can .co-load{position:absolute;inset:0}
+.co-inside{position:absolute;left:0;top:0;will-change:transform}
+.co-can .co-face{position:absolute;left:8%;width:84%;top:calc(var(--w)*.215);height:auto}
+.co-can .co-pupil{transform:translate(var(--ex,0px),var(--ey,0px));transition:transform .12s}
+.co-can .co-eye{animation:co-blink 4.400s infinite;animation-delay:var(--bl)}
+@keyframes co-blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.co-can .co-shut{opacity:0}
+.co-can.is-full .co-shut,.co-can.is-no .co-shut{opacity:1}
+.co-can.is-full .co-eye,.co-can.is-no .co-eye{opacity:0}
+.co-can .co-mouth{transform-origin:50px 35px;transform:scale(.84,.46);transition:transform .16s cubic-bezier(.3,1.6,.5,1)}
+.co-can.drop-over .co-mouth,.co-can.is-open .co-mouth{transform:scale(1.18,1.12)}
+.co-can.is-no .co-mouth{transform:scale(.5,.2)}
+.co-can.is-chew .co-mouth{animation:co-chew .4s ease-in-out}
+@keyframes co-chew{0%{transform:scale(1.18,1.12)}25%{transform:scale(.7,.2)}50%{transform:scale(.95,.7)}75%{transform:scale(.7,.2)}}
+.co-can .co-flag{transform-origin:94px 44px;transition:transform .3s cubic-bezier(.3,1.8,.5,1);transform:rotate(90deg)}
+.co-can.is-full .co-flag{transform:none}
+.co-can .co-tag{position:absolute;left:50%;top:0;width:calc(var(--w)*.3);height:calc(var(--w)*.3);margin-left:calc(var(--w)*-.15);border-radius:50%;background:#FFFDF7;border:3.500px solid #2F3A68;display:grid;place-items:center;box-shadow:0 3px 0 #2F3A6840;pointer-events:none}
+.co-tag .co-sym{width:68%;height:68%}
+/* 球 */
+.g-color .co-ball{z-index:3;touch-action:none;cursor:grab;transition:transform .34s cubic-bezier(.3,1.5,.5,1)}
+.g-color .co-ball::before{content:"";position:absolute;left:14%;right:14%;bottom:-3%;height:15%;border-radius:50%;background:#2F3A6830;transition:opacity .15s}
+.g-color .co-ball::after{content:"";position:absolute;inset:-8%}
+.g-color .co-ball.dragging{z-index:30;transition:none;cursor:grabbing}
+.g-color .co-t-candy::before{opacity:0}
+.g-color .co-t-candy .art{filter:drop-shadow(0 4px 1px #2F3A6838)}
+.g-color .co-ball.dragging::before{opacity:0}
+.g-color .co-ball.placed{visibility:hidden}
+.g-color .co-ball[hidden]{display:none}
+.co-in{position:relative;width:100%;height:100%}
+.co-in>svg,.co-in>.art{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.co-in>.emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--s,60px)*.8)}
+.g-color .co-ball .co-in{animation:co-bob 2.400s ease-in-out infinite;animation-delay:var(--dl);transform-origin:50% 100%}
+.g-color .co-ball .co-in{transition:scale .16s}
+.g-color .co-ball.is-near .co-in{scale:.62}
+.g-color .co-plank[hidden]{display:none}
+.g-color .co-ball.dragging .co-in{animation:co-held .5s ease-in-out infinite;transform-origin:50% 50%;filter:drop-shadow(0 12px 6px #2F3A6850)}
+@keyframes co-bob{0%,100%{transform:none}30%{transform:scale(1.04,.95)}60%{transform:translateY(-3%) scale(.98,1.03)}}
+@keyframes co-held{0%,100%{transform:rotate(-5deg) scale(1.02,.98)}50%{transform:rotate(5deg) scale(.98,1.03)}}
+.co-badge{position:absolute;right:-1%;bottom:-1%;width:35%;height:35%;border-radius:50%;background:#FFFDF7;border:2.500px solid #2F3A68;display:grid;place-items:center}
+.co-badge>.co-sym{width:74%;height:74%;display:block;position:static}
+.co-inside .co-badge{border-width:2px}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .co-scene::before{content:"";position:absolute;inset:0;background:#232a63;opacity:.5;z-index:1}
+  :root:not([data-theme="light"]) .co-scene::after{opacity:.25}
+}
+@media (prefers-reduced-motion:reduce){.g-color *,.g-color *::before,.g-color *::after{animation:none!important}}

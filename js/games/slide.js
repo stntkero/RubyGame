@@ -3,14 +3,14 @@
 // cols×rows：盤子（橫的手機會變矮變寬）；start：一開始幾排；goal：要幾節車廂；long：最長的動物；gap：新的一排最多幾個洞；tries：補新的一排時，試幾次找「馬上能消」的；rise：每推幾次底下就多一排（0＝沒步可走才補）
 function slideLevel(L,hard=1){
   const rise=hard<2?0:L<6?3:L<8?2:1;
-  if(L<3)return {cols:4,rows:5,start:3,goal:3,long:3,gap:1,tries:30,rise};
-  if(L<4)return {cols:4,rows:6,start:3,goal:4,long:3,gap:1,tries:24,rise};
-  if(L<5)return {cols:5,rows:6,start:3,goal:4,long:3,gap:2,tries:20,rise};
-  if(L<6)return {cols:5,rows:7,start:4,goal:5,long:3,gap:2,tries:14,rise};
-  if(L<7)return {cols:5,rows:7,start:4,goal:5,long:4,gap:2,tries:8,rise};
-  if(L<8)return {cols:6,rows:7,start:4,goal:6,long:4,gap:2,tries:4,rise};
-  if(L<9)return {cols:6,rows:8,start:4,goal:6,long:4,gap:3,tries:3,rise};
-  if(L<10)return {cols:6,rows:8,start:4,goal:7,long:4,gap:3,tries:2,rise};
+  if(L<3)return {cols:4,rows:5,start:4,goal:5,long:3,gap:1,tries:30,rise};
+  if(L<4)return {cols:4,rows:6,start:4,goal:6,long:3,gap:1,tries:24,rise};
+  if(L<5)return {cols:5,rows:6,start:4,goal:6,long:3,gap:2,tries:20,rise};
+  if(L<6)return {cols:5,rows:7,start:5,goal:6,long:3,gap:2,tries:14,rise};
+  if(L<7)return {cols:5,rows:7,start:5,goal:6,long:4,gap:2,tries:8,rise};
+  if(L<8)return {cols:6,rows:7,start:5,goal:6,long:4,gap:2,tries:4,rise};
+  if(L<9)return {cols:6,rows:8,start:5,goal:7,long:4,gap:3,tries:3,rise};
+  if(L<10)return {cols:6,rows:8,start:5,goal:7,long:4,gap:3,tries:2,rise};
   if(L<11)return {cols:6,rows:8,start:5,goal:7,long:4,gap:3,tries:2,rise};
   return {cols:6,rows:8,start:5,goal:7,long:4,gap:3,tries:1,rise};
 }
@@ -150,19 +150,20 @@ let slideTheme=Math.floor(Math.random()*SLIDE_THEMES.length);
 const SLIDE_SAY={full:'排滿了！',train:'火車出發囉！'};
 
 GAMES.slide=function(stage,L,done){
-  const lv=stage.clientWidth>stage.clientHeight*1.15?slideTurn(slideLevel(L,diff)):slideLevel(L,diff),{cols,rows}=lv;
+  const base=slideLevel(L,diff),isWide=()=>stage.clientWidth>stage.clientHeight*1.15;
+  let wide=isWide(),lv=wide?slideTurn(base):base,{cols,rows}=lv;
   const theme=SLIDE_THEMES[slideTheme=(slideTheme+1)%SLIDE_THEMES.length];
   const root=div('g-slide'),train=div('sl-train'),rail=div('sl-rail'),box=div('sl-board'),field=div('sl-field'),floor=div('sl-floor');
-  root.style.cssText=`--f:${theme.f};--fl:${theme.l};--fd:${theme.d};--a:${theme.a};--b:${theme.b};--cols:${cols};--rows:${rows};--goal:${lv.goal}`;
+  root.style.cssText=`--f:${theme.f};--fl:${theme.l};--fd:${theme.d};--a:${theme.a};--b:${theme.b};--goal:${lv.goal}`;
   train.innerHTML=SLIDE_LOCO;
   const cars=shuffle(SLIDE_CARS).slice(0,lv.goal).map(c=>{
     const e=div('sl-car');e.innerHTML=`<div class="sl-seat">${art('paw_print')}</div>${SLIDE_TUB(c)}`;train.append(e);return e;
   });
-  const bands=Array.from({length:rows},(_,y)=>{const e=div('sl-band');e.style.setProperty('--y',y);field.append(e);return e});
   const lane=div('sl-lane'),ghost=div('sl-ghost');lane.hidden=ghost.hidden=true;field.append(lane,ghost);
+  let bands=[];
   box.append(field,floor);root.append(rail,train,box);
   const g=gen,valid=()=>g===gen&&root.isConnected;
-  let list=slideStart(lv),cell=0,busy=true,held=null,cleared=0,seated=0,moves=0,finished=false,bumpAt=0,plan=null;
+  let list=slideStart(lv),cell=0,busy=true,held=null,cleared=0,seated=0,moves=0,finished=false,bumpAt=0,thudAt=0,plan=null;
   // 每一關每種動物挑兩種毛色（css 的 sl-v0～sl-v2）
   const coats=[1,2,3,4].map(()=>pick([0,1,2],2)),dress=len=>pick(coats[len-1],1)[0];
   const views=new Map();   // id → {el,body,x,y,len,look,face}
@@ -184,8 +185,9 @@ GAMES.slide=function(stage,L,done){
   const px=(el,x,y,w,h)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=h+'px'};
   function layout(){
     const W=root.clientWidth,H=root.clientHeight;if(!W||!H)return;
-    const wide=W>H*1.15,pad=9;root.classList.toggle('is-wide',wide);
-    if(wide){
+    if(isWide()!==wide&&views.size&&!busy&&!held&&cleared<base.goal)return rebuild();
+    const side=W>H*1.15,pad=9;root.classList.toggle('is-wide',side);
+    if(side){
       cell=Math.min((H-34-pad*2)/rows,(W*.68-pad*2)/cols);
       const bw=cols*cell+pad*2,bh=rows*cell+pad*2,car=Math.min(86,(H-30)/Math.ceil((lv.goal+1)/2)-8),tw=Math.min(car*2.7,W-bw-46),ox=(W-bw-tw-24)/2;
       root.style.setProperty('--car',car+'px');px(train,ox,8,tw,H-26);px(box,ox+tw+24,(H-bh)/2-6,bw,bh);
@@ -218,7 +220,9 @@ GAMES.slide=function(stage,L,done){
     }));
   }
   function land(v,far){
-    FX.squash(v.body,300+far*40);sfx.thud();buzz(15);
+    FX.squash(v.body,300+far*40);
+    // 好幾隻同時落地只響一聲
+    if(performance.now()-thudAt>90){thudAt=performance.now();sfx.thud();buzz(15)}
     const at=client(v.x+v.len/2,v.y+.04);
     for(const k of [-1,1])FX.burst([at[0]+k*v.len*cell*.42,at[1]],{n:3,shape:'smoke',colors:['#FFFFFF','#FFF1DC'],speed:80,size:6,g:-40,up:10,life:.45});
     const under=list.find(b=>b.y===v.y-1&&b.x<v.x+v.len&&v.x<b.x+b.len);
@@ -236,7 +240,7 @@ GAMES.slide=function(stage,L,done){
   async function party(full,chain){
     const row=list.filter(b=>full.includes(b.y)).sort((a,b)=>a.y-b.y||a.x-b.x);
     cleared+=full.length;list=list.filter(b=>!full.includes(b.y));
-    full.forEach(y=>{bands[y].classList.add('is-full');FX.after(900,()=>bands[y].classList.remove('is-full'))});
+    full.map(y=>bands[y]).forEach(e=>{e.classList.add('is-full');FX.after(900,()=>e.classList.remove('is-full'))});
     if(cleared===full.length&&!finished)say(SLIDE_SAY.full);
     sfx.sparkle();buzz(25);
     row.forEach((b,k)=>FX.after(k*85,()=>{
@@ -304,7 +308,7 @@ GAMES.slide=function(stage,L,done){
     if(lv.rise&&moves%lv.rise===0&&cleared<lv.goal)await grow();
     // 走不出「兩步內能消」的路，就再補一排
     for(let k=0;k<4&&cleared<lv.goal&&!((plan=slideBest(list,cols))?.step<3);k++)await grow(true);
-    busy=false;refresh();
+    busy=false;refresh();layout();
   }
   function refresh(){
     plan=!busy&&cleared<lv.goal?slideBest(list,cols):null;
@@ -316,6 +320,9 @@ GAMES.slide=function(stage,L,done){
     root.classList.add('is-won');sfx.fanfare();buzz(40);say(SLIDE_SAY.train);
     cars.forEach((c,i)=>FX.after(i*70,()=>{FX.pop(c,1.15);FX.burst(c,{n:6,shape:'heart',colors:['#FF8FB8','#FFD0E1'],speed:180,size:6})}));
     [...views.values()].forEach((v,i)=>FX.after(i*45,()=>FX.squash(v.body,420)));
+    // 露比站長從盤子底下冒出來揮手送行
+    const ruby=div('sl-ruby');ruby.innerHTML=art('ruby_cheer');field.append(ruby);
+    FX.after(260,()=>FX.burst(ruby,{n:16,shape:'heart',colors:['#FF8FB8','#FFD0E1','#FFE38A'],speed:260,size:8}));
     FX.after(450,()=>{
       const loco=train.querySelector('.sl-loco');let n=0;
       [740,980].forEach((f,i)=>tone(f,.32,'triangle',i*.18,.16));
@@ -330,7 +337,7 @@ GAMES.slide=function(stage,L,done){
   function grab(b,e){
     const v=views.get(b.id),r=slideReach(list,cols,b);
     try{root.setPointerCapture(e.pointerId)}catch(_){}
-    held={id:e.pointerId,b,v,x0:e.clientX,at:b.x,...r,moved:false,col:b.x,bump:0};
+    held={id:e.pointerId,b,v,x0:e.clientX,t0:performance.now(),at:b.x,...r,moved:false,col:b.x,bump:0};
     v.el.classList.add('is-held');sfx.pop();buzz(12);FX.pop(v.body,1.06,200);
   }
   // 被擋住的方向：隔壁被頂一下
@@ -367,7 +374,7 @@ GAMES.slide=function(stage,L,done){
     const away=x!==b.x;busy=true;
     if(away){list=slideMove(list,{id:b.id,x});sfx.slide()}
     await glide(v,x,ms);
-    if(away)turnOver();else{busy=false;refresh()}
+    if(away)turnOver();else{busy=false;refresh();layout()}
   }
   const local=e=>{const r=field.getBoundingClientRect();return {x:(e.clientX-r.left)/cell,y:rows-(e.clientY-r.top)/cell}};
   // 手指按到誰：沒按準就找最近的
@@ -378,7 +385,13 @@ GAMES.slide=function(stage,L,done){
   }
   root.addEventListener('pointerdown',e=>{
     e.preventDefault();
-    if(!valid()||!cell||held)return;
+    if(!valid()||!cell)return;
+    if(held){
+      // 第一根手指其實已經不見了（系統吃掉放開事件），或只是握手機的拇指一直壓著：放回去，讓新的手指玩
+      const other=near(local(e));
+      if(e.isPrimary||other&&other.id!==held.b.id&&!held.moved&&performance.now()-held.t0>350)letGo();
+      else{sfx.drip();FX.ring([e.clientX,e.clientY],{color:'#fff',r:36,w:5,life:.35});return}
+    }
     const car=e.target.closest?.('.sl-car,.sl-loco');
     if(car){FX.wobble(car,8);tone(740,.14,'triangle',0,.12);tone(980,.2,'triangle',.1,.12);FX.burst(car,{n:4,shape:'smoke',colors:['#FFFFFF'],speed:70,size:8,g:-120,life:.6});buzz(10);return}
     const b=near(local(e));
@@ -397,6 +410,10 @@ GAMES.slide=function(stage,L,done){
     const col=Math.round(in_);
     if(col!==held.col){held.col=col;tone(430+col*40,.04,'triangle',0,.09);buzz(5);preview(col)}
   });
+  // 不算數，直接放回原位
+  function letGo(){
+    const {b,v}=held;held=null;v.el.classList.remove('is-held');clearPreview();v.x=b.x;paint(v);
+  }
   const up=e=>{
     if(!held||e.pointerId!==held.id)return;
     const {b,v,moved,col}=held,h=held;held=null;v.el.classList.remove('is-held');clearPreview();
@@ -409,22 +426,35 @@ GAMES.slide=function(stage,L,done){
       push(v,b,x);return;
     }
     const m=slideBest(list,cols,b.id);cry(b.len);
-    if(m&&m.step===1){turn(v,Math.sign(m.x-b.x));push(v,b,m.x,260);return}
+    // 只會點的小孩也玩得下去：點了會自己滑去能消的地方；沒有一步能消的，就先滑到下一步能消的地方
+    if(m&&(m.step===1||plan&&m.step<=plan.step)){turn(v,Math.sign(m.x-b.x));push(v,b,m.x,260);return}
     if(!reduceMotion)v.body.animate([{translate:'0 0',scale:'1 1'},{translate:'0 4%',scale:'1.06 .88',offset:.25},{translate:'0 -16%',scale:'.97 1.06',offset:.55},{translate:'0 0',scale:'1 1'}],{duration:340,easing:'ease-out'});
     FX.burst(middle(v),{n:4,shape:'heart',colors:['#FF8FB8','#FFD0E1'],speed:130,size:5,life:.6});
-    if(diff===1)hintNow(v.el);
+    if(diff===1)hintNow(plan?views.get(plan.id).el:v.el);
   };
   root.addEventListener('pointerup',up);root.addEventListener('pointercancel',up);
 
   // 開場：從下面那一排開始，一隻一隻掉進來
+  function enter(){
+    busy=true;
+    root.style.setProperty('--cols',cols);root.style.setProperty('--rows',rows);
+    bands.forEach(e=>e.remove());
+    bands=Array.from({length:rows},(_,y)=>{const e=div('sl-band');e.style.setProperty('--y',y);lane.before(e);return e});
+    layout();
+    list.forEach(b=>{
+      const v=add(b,b.y);
+      if(!reduceMotion)v.body.animate([{translate:`0 -${cell*1.2}px`,opacity:0},{translate:'0 0',opacity:1,offset:.6},{scale:'1.1 .86',offset:.72},{scale:'1 1'}],{duration:420,delay:b.y*110+b.x*30,easing:'ease-in',fill:'backwards'});
+      FX.after(b.y*110+b.x*30+250,()=>tone(150+b.len*20,.06,'sine',0,.1));
+    });
+    FX.after(lv.start*110+cols*30+300,()=>{busy=false;refresh();layout()});
+  }
+  // 手機轉了方向：換成適合的盤子重新排一盤，坐上車的還在
+  function rebuild(){
+    wide=isWide();lv=wide?slideTurn(base):base;({cols,rows}=lv);
+    views.forEach(v=>v.el.remove());views.clear();list=slideStart(lv);enter();
+  }
   stage.append(root);
-  layout();
-  list.forEach(b=>{
-    const v=add(b,b.y);
-    if(!reduceMotion)v.body.animate([{translate:`0 -${cell*1.2}px`,opacity:0},{translate:'0 0',opacity:1,offset:.6},{scale:'1.1 .86',offset:.72},{scale:'1 1'}],{duration:420,delay:b.y*110+b.x*30,easing:'ease-in',fill:'backwards'});
-    FX.after(b.y*110+b.x*30+250,()=>tone(150+b.len*20,.06,'sine',0,.1));
-  });
-  FX.after(lv.start*110+cols*30+300,()=>{busy=false;refresh()});
+  enter();
   FX.loop(frame);
   idleHint(prefer=>{
     if(busy||held||finished||!plan||!valid())return;

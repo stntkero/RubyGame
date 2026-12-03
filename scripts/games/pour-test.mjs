@@ -57,7 +57,7 @@ for(let L=2;L<=14;L++)for(let k=0;k<40;k++){
 }
 assert.ok(games>=200);
 // 排版：杯子不會超出去、每一格都夠大
-for(const [W,H] of [[296,360],[351,360],[366,600],[744,700],[470,273]])for(let n=3;n<=10;n++){
+for(const [W,H] of [[296,360],[351,360],[366,600],[744,700],[744,560],[470,273]])for(let n=3;n<=10;n++){
   const g=pourGrid(n,W,H);
   assert.equal(g.spots.length,n);
   assert.ok(g.rows*g.rowH<=H+.01&&g.cell>=44,`${W}x${H} n=${n}`);

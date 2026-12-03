@@ -8,14 +8,14 @@ const {sleepyLevel,sleepyMake,sleepyClash,sleepyBlocked,sleepyStep,sleepyOther,G
 assert.equal(typeof GAMES.sleepy,'function');assert.ok(GAMES.sleepy.lines.length);
 let seed=5;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
 
-// 關卡：每關兩題；要找的貓、格盤、推理都不會變簡單；L=2 第一題只剩一隻要找
+// 關卡：每關三題；要找的貓、格盤、推理都不會變簡單；L=2 第一題只剩一隻要找
 for(const apart of [false,true]){
   let prev={find:0,size:0,skill:0};
   for(let L=apart?4:2;L<=30;L++){
     const {skill,boards}=sleepyLevel(L,apart);
     const now={find:boards.reduce((a,b)=>a+b.n-b.given,0),size:Math.max(...boards.map(b=>b.n)),skill};
     for(const k in now)assert.ok(now[k]>=prev[k],`L${L} ${k} must not get easier`);
-    assert.equal(boards.length,2);
+    assert.equal(boards.length,3);
     for(const b of boards)assert.ok(b.n>=(apart?5:3)&&b.n<=6&&b.given>=1&&b.given<=2&&b.apart===apart);
     prev=now;
   }

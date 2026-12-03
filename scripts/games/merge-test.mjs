@@ -43,6 +43,18 @@ for(let seed=1;seed<=8;seed++){
     for(const o of w.bodies)if(o.id>b.id)assert.ok(b.r+o.r-Math.hypot(o.x-b.x,o.y-b.y)<2,'overlap');
   });
 }
+// 手機轉方向：直的變橫的再變回來，球不會跑出去、不會疊在一起，一樣停得住
+for(let seed=1;seed<=6;seed++){
+  const rand=rng(seed*29),radii=bubbleRadii(22,8),w=bubbleWorld({...bubbleSize(327,340),radii,top:1,rand});
+  for(let i=0;i<20;i++){w.drop(1+Math.floor(rand()*6),rand()*w.W,-30);for(let k=0;k<55;k++)w.step()}
+  for(const box of [[480,160],[327,340],[300,480]]){
+    const z=bubbleSize(...box);w.resize(z.W,z.H,bubbleLine(z.H,radii[4],1.75));
+    assert.ok(Math.abs(w.W-z.W)<1e-9&&Math.abs(w.H-z.H)<1e-9);
+    for(let k=0;k<700;k++){w.step();inside(w)}
+    assert.equal(w.bodies.length,20);
+    for(const b of w.bodies)for(const o of w.bodies)if(o.id>b.id)assert.ok(b.r+o.r-Math.hypot(o.x-b.x,o.y-b.y)<2.5,'overlap after turning the phone');
+  }
+}
 // 一樣的碰到就合成一顆大一級的；不一樣的不會；最高級不再合
 {
   const {w}=make(2,5);let merged=0;w.on.merge=()=>merged++;

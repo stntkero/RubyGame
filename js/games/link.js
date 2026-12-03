@@ -10,9 +10,9 @@ function linkLevel(L){
   if(L<8)return {w:5,h:7,kinds:4,goals:3,each:12};
   if(L<9)return {w:6,h:7,kinds:5,goals:3,each:13};
   if(L<10)return {w:6,h:7,kinds:5,goals:3,each:14};
-  if(L<11)return {w:6,h:7,kinds:5,goals:4,each:12};
-  if(L<12)return {w:6,h:7,kinds:5,goals:4,each:13};
-  return {w:6,h:7,kinds:6,goals:4,each:14};
+  if(L<11)return {w:6,h:7,kinds:5,goals:4,each:11};
+  if(L<12)return {w:6,h:7,kinds:5,goals:4,each:12};
+  return {w:6,h:7,kinds:6,goals:4,each:12};
 }
 // 橫的手機：矮一點、寬一點，泡泡才夠大
 function linkWide(lv){const h=Math.min(5,lv.w);return {...lv,h,w:Math.round(lv.w*lv.h/h)}}
@@ -90,8 +90,9 @@ function linkMake(lv,colors,want,min,rand=Math.random){
   for(;;){
     const g=linkFill(Array(lv.w*lv.h).fill(-1),lv.w,lv.h,colors,want,min,rand);
     if(!g)continue;
-    const long=g.map((v,i)=>linkPath(g,lv.w,lv.h,i,9).length);
-    if(Math.max(...long)<9&&g.some((v,i)=>want[v]>0&&long[i]>=3))return g;
+    const long=[];
+    for(let i=0;i<g.length;i++){const n=linkPath(g,lv.w,lv.h,i,9).length;if(n>=9)break;long.push(n)}   // 一看到太長的就換一盤，不用算完
+    if(long.length===g.length&&g.some((v,i)=>want[v]>0&&long[i]>=3))return g;
   }
 }
 // 洗牌：回傳每一格換成原本的哪一格，換完一定有得連
@@ -181,7 +182,7 @@ GAMES.link=function(stage,L,done){
   const g=gen,valid=()=>g===gen&&root.isConnected;
   const grid=Array(w*h).fill(null);   // 每格的泡泡 {v,el,img,i,x,y,vy,wait,q,vq,s,vs,t,pop}
   let cell=0,popping=0,mixing=false,finished=false,saidAt=-9e9,landAt=0,plan=null;
-  let pid=null,path=[],line=null,holdTimer=0,cheerTimer=0,finger=null,lastSeen=null;
+  let pid=null,pidAt=0,coinAt=0,path=[],line=null,holdTimer=0,cheerTimer=0,finger=null,lastSeen=null;
 
   /* ---------- 泡泡 ---------- */
   function bubble(v,i,y){
@@ -245,7 +246,8 @@ GAMES.link=function(stage,L,done){
     }else{
       const sh=Math.max(82,Math.min(150,H*.175)),room=k=>(W-24-k)/lv.goals-16;
       gs=Math.min(room(0),sh-14,128);
-      const sit=Math.min(sh*.95,120),seat=gs<=room(sit);
+      const sit=Math.min(sh*.95,120),seat=room(sit)>=Math.min(gs,84);
+      if(seat)gs=Math.min(gs,room(sit));
       ruby.style.display=seat?'':'none';root.style.setProperty('--ruby',sit+'px');
       cell=Math.min((W-20-pad*2)/w,(H-sh-rim-feet-26-pad*2)/h,150);bw=w*cell+pad*2;
       const spare=Math.max(0,H-sh-rim-feet-20-(h*cell+pad*2)),top=4+spare*.3;
@@ -329,7 +331,8 @@ GAMES.link=function(stage,L,done){
     FX.fly(look(c),from,goal.e.querySelector('.lk-face'),{size:cell*.78,arc:40+Math.random()*60,ms:520+Math.random()*120,spin:(Math.random()-.5)*260,toScale:.6,then(){
       goal.num.textContent=Math.min(+goal.num.textContent,lv.each-n);
       goal.e.style.setProperty('--on',n/lv.each*100);
-      FX.squash(goal.e.querySelector('.lk-face'),260);yay();FX.ring(goal.e,{color:LINK_KINDS[c].l,r:42,w:6,life:.3});sfx.coin();
+      FX.squash(goal.e.querySelector('.lk-face'),260);yay();FX.ring(goal.e,{color:LINK_KINDS[c].l,r:42,w:6,life:.3});
+      if(performance.now()-coinAt>110){coinAt=performance.now();sfx.coin()}
       if(n===lv.each)seal(goal);
     }});
   }
@@ -469,6 +472,8 @@ GAMES.link=function(stage,L,done){
     e.preventDefault();
     if(!valid()||!cell)return;
     const [x,y]=local(e),b=near(x,y,.85);
+    // 另一隻手只是擱在畫面上不動：換成剛按下去的這一隻
+    if(pid!==null&&b&&path.length<2&&performance.now()-pidAt>450){pid=null;drop0()}
     if(pid!==null||finished||mixing||!b){
       if(b){b.vq+=5;sfx.drip();return}
       const goal=e.target.closest?.('.lk-goal');
@@ -477,12 +482,13 @@ GAMES.link=function(stage,L,done){
       sfx.drip();FX.burst([e.clientX,e.clientY],{n:5,shape:'dot',colors:['#FFFFFF','#CBEBFF','#FFD6E6'],speed:110,size:7,g:-120,life:.8});
       return;
     }
-    pid=e.pointerId;finger=[x,y];lastSeen=b;
+    pid=e.pointerId;pidAt=performance.now();finger=[x,y];lastSeen=b;
     try{root.setPointerCapture(pid)}catch(_){}
     start(b);
   });
   root.addEventListener('pointermove',e=>{
     if(e.pointerId!==pid||finished||!cell)return;
+    pidAt=performance.now();
     const [x,y]=local(e),[ax,ay]=finger,n=Math.max(1,Math.ceil(Math.hypot(x-ax,y-ay)/.2));
     for(let k=1;k<=n;k++){const b=near(ax+(x-ax)*k/n,ay+(y-ay)*k/n,.47);if(b!==lastSeen){touch(b,lastSeen);lastSeen=b}}
     finger=[x,y];redraw();

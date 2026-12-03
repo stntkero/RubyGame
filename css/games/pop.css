@@ -11,11 +11,16 @@
 .g-pop .pp-want{position:absolute;inset:8% 8%;display:grid;place-items:center;container-type:size;animation:pp-bob 1.6s ease-in-out infinite alternate}
 .g-pop .pp-want>*{width:min(88cqw,88cqh);height:min(88cqw,88cqh);font-size:min(70cqw,70cqh);filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 3px 0 #2F3A6830)}
 .g-pop .pp-want.is-wide>*{scale:1.3;rotate:-16deg}
+/* 小罐子：糖果往左上讓開，數字牌不會蓋住 */
+.g-pop.is-tight .pp-want{inset:3% 22% 13% 3%}
+.g-pop.is-tight .is-full .pp-want{inset:8%}
+.g-pop.is-side .pp-shelf{flex-direction:column;align-items:center;gap:10px}
+.g-pop.is-side .pp-jar{width:100%;max-height:210px}
 @keyframes pp-bob{from{transform:rotate(-5deg) scale(.97)}to{transform:rotate(5deg) scale(1.03)}}
-.g-pop .pp-num{position:absolute;z-index:3;right:-4px;bottom:-5px;min-width:46px;height:40px;padding:0 9px;border:4px solid #2F3A68;border-radius:99px;background:#FFFDF7;color:#2F3A68;font-size:25px;line-height:31px;font-weight:700;text-align:center;box-shadow:0 3px 0 #2F3A6830}
+.g-pop .pp-num{position:absolute;z-index:3;right:-4px;bottom:-5px;min-width:calc(var(--nb)*1.2);height:var(--nb);padding:0 calc(var(--nb)*.2);border:calc(var(--nb)*.1) solid #2F3A68;border-radius:99px;background:#FFFDF7;color:#2F3A68;font-size:calc(var(--nb)*.62);line-height:calc(var(--nb)*.79);font-weight:700;text-align:center;box-shadow:0 3px 0 #2F3A6830}
 .g-pop .is-full .pp-lid{transform:none}
 .g-pop .is-full .pp-num{background:#8BE0A0;font-size:0}
-.g-pop .is-full .pp-num::before{content:"";position:absolute;left:50%;top:44%;width:9px;height:17px;border:solid #fff;border-width:0 5px 5px 0;transform:translate(-50%,-55%) rotate(42deg)}
+.g-pop .is-full .pp-num::before{content:"";position:absolute;left:50%;top:44%;width:calc(var(--nb)*.23);height:calc(var(--nb)*.43);border:solid #fff;border-width:0 calc(var(--nb)*.13) calc(var(--nb)*.13) 0;transform:translate(-50%,-55%) rotate(42deg)}
 .g-pop.is-won .pp-jar{animation:pp-dance .4s ease-in-out infinite alternate}
 @keyframes pp-dance{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-3%)}}
 /* 格盤 */
@@ -24,7 +29,7 @@
 .g-pop .pp-tile{margin:4%;border-radius:28%;background:var(--a);box-shadow:inset 0 3px 0 #2F3A680f}
 .g-pop .pp-tile.is-odd{background:color-mix(in srgb,var(--f) 18%,var(--a))}
 .g-pop .pp-layer{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
-.g-pop .pp-candy{position:absolute;left:0;top:0;width:var(--u);height:var(--u);will-change:transform}
+.g-pop .pp-candy{position:absolute;left:0;top:0;width:var(--u);height:var(--u);transform-origin:50% 92%;will-change:transform}
 .g-pop .pp-img{position:absolute;inset:5%;display:grid;place-items:center;transform-origin:50% 92%}
 .g-pop .pp-special{overflow:visible}
 .g-pop .pp-img>*{width:100%;height:100%;font-size:calc(var(--u)*.72);display:grid;place-items:center;filter:drop-shadow(0 2.5px 0 #2F3A6830)}
@@ -32,6 +37,9 @@
 .g-pop .pp-img.is-wide>*{rotate:-26deg}
 .g-pop .is-next>.pp-img>*{animation:pp-call .9s ease-in-out infinite alternate}
 @keyframes pp-call{from{transform:none}to{transform:scale(1.09) translateY(-3%)}}
+/* 長長的橘子糖本來就頂到格子邊，小小動就好 */
+.g-pop .is-next>.pp-img.is-wide>*{animation-name:pp-call-wide}
+@keyframes pp-call-wide{from{transform:none}to{transform:scale(1.02) translateY(-5%)}}
 .g-pop .is-special{z-index:2}
 .g-pop .is-special>.pp-img{animation:pp-special .7s ease-in-out infinite alternate}
 @keyframes pp-special{from{rotate:-7deg}to{rotate:7deg}}
@@ -46,3 +54,9 @@
 .g-pop .pp-wow>:nth-child(2){animation-delay:.1s}
 .g-pop .pp-wow>:nth-child(3){animation-delay:.2s}
 @keyframes pp-star{0%{transform:scale(0) rotate(-140deg)}35%{transform:scale(1.15) rotate(8deg)}50%,78%{transform:none;opacity:1}100%{transform:translateY(-40%) scale(.6);opacity:0}}
+/* 收尾：露比大吃一口 */
+.g-pop .pp-ruby{position:absolute;z-index:4;left:50%;bottom:0;width:min(74%,calc(var(--u)*4));aspect-ratio:1;display:grid;place-items:center;font-size:calc(var(--u)*2.4);transform:translateX(-50%);transform-origin:50% 100%;animation:pp-ruby .5s cubic-bezier(.3,1.5,.5,1);filter:drop-shadow(0 5px 0 #2F3A6826)}
+.g-pop .pp-ruby>.art{width:100%;height:100%;animation:pp-munch .3s .45s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes pp-ruby{from{transform:translate(-50%,100%) scale(.7,1.1)}}
+@keyframes pp-munch{to{transform:scale(1.04,.95)}}
+@media (prefers-reduced-motion:reduce){.g-pop *,.g-pop *::before,.g-pop *::after{animation:none!important}}

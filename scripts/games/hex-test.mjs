@@ -5,7 +5,7 @@ import vm from 'node:vm';
 const read=p=>readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 const ctx=vm.createContext({GAMES:{},Math});
 vm.runInContext(read('js/games/hex.js'),ctx);
-const {hexLevel,hexCells,hexRun,hexNext,hexFlip,hexRipe,hexPlay,hexBest,hexDeal,hexWand,GAMES}=ctx;
+const {hexLevel,hexCells,hexRun,hexNext,hexFlip,hexRipe,hexPlay,hexBest,hexDeal,hexWand,hexFit,hexFor,GAMES}=ctx;
 assert.equal(typeof GAMES.hex,'function');
 assert.ok(GAMES.hex.lines.length>0);
 const rng=seed=>{let s=seed;return ()=>((s=s*16807%2147483647)/2147483647)};
@@ -29,6 +29,12 @@ for(let L=2;L<=12;L++)for(const cols of hexLevel(L).boards){
     for(const j of c.near){assert.ok(cells[j].near.includes(i));assert.ok(Math.abs(Math.hypot(c.x-cells[j].x,c.y-cells[j].y)-Math.sqrt(3))<.01)}
   });
 }
+// 每種螢幕都有一個格子夠大的蜂巢（手指好點），而且放得下
+for(const [W,H] of [[296,466],[351,565],[366,742],[744,922],[643,273]])for(let L=2;L<=14;L++){
+  const lv=hexLevel(L),fits=lv.boards.map(b=>hexFit(b,lv.goal,W,H)),R=Math.max(...fits.map(f=>f.R));
+  assert.ok(R*1.56*.82>=34&&R*1.8>=44,`${W}x${H} L${L}: cell radius ${R}`);
+  for(const f of fits)assert.ok(f.R>18&&f.R*f.bw<=W,`${W}x${H} L${L} fits`);
+}
 const seven=hexCells([2,3,2]);
 assert.equal(seven.filter(c=>c.near.length===6).length,1);
 // 基本規則：同色翻過去、翻到整疊同色的那邊、疊夠高就開花
@@ -38,6 +44,9 @@ const m0=hexNext(b0,seven);
 assert.deepEqual([m0.from,m0.to,m0.n,m0.c],[mid,side,2,1]);
 assert.equal(hexNext(seven.map((_,i)=>i===mid?[0]:i===side?[1]:[]),seven),null);
 assert.equal(hexPlay(b0.map((p,i)=>i===mid?[]:p),seven,3,mid,[0,1,1]).cleared,1);
+// 只點空格：挑得到最適合那一格的一疊；托盤空了就沒有
+assert.equal(hexFor(seven.map((_,i)=>i===mid?[0,0,0]:[]),seven,5,[[1,1],[0,0],null],side),1);
+assert.equal(hexFor(seven.map(()=>[]),seven,5,[null,null,null],side),-1);
 assert.equal(hexWand([[0],[0,1,0],[],[1,1,1,1]]),1);
 // 亂放：翻飛一定會停、片數不變；滿了魔法棒一定救得回來
 let placed=0,wands=0;

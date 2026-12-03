@@ -8,6 +8,7 @@
 .pour-awning path{stroke:#2F3A68;stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .pour-guests{position:absolute;left:0;right:0;bottom:0;top:calc(var(--aw)*.62);display:grid;grid-template-columns:repeat(var(--cols),1fr);border-radius:0 0 16px 16px;overflow:hidden}
 .pour-guest{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:clamp(14px,calc(var(--pet)*.2),26px)}
+.pour-guests.pair .pour-guest:last-child{grid-column:1/-1}
 /* 櫃台 */
 .pour-guest::after{content:'';position:absolute;left:0;right:0;bottom:0;height:clamp(18px,calc(var(--pet)*.26),34px);background:linear-gradient(#FFD9AE 0 5px,#F2B683 5px);border-top:3px solid #2F3A68}
 .pour-pet{position:relative;width:var(--pet);height:var(--pet);display:grid;place-items:center;font-size:calc(var(--pet)*.84);animation:pour-sway 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.7s);transform-origin:50% 100%}

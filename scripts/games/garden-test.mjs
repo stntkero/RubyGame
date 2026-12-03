@@ -27,6 +27,12 @@ assert.deepEqual({...gardenLevel(12)},{...gardenLevel(40)},'curve is capped');
   assert.ok(v.max<=2&&v.cross>=12);
   assert.ok(p.every(g=>g.way==='walk')&&p.slice(0,-1).every(g=>g.hp===1)&&p.at(-1).hp===3);
 }
+// 季節：顏色都寫對（連夜晚）
+{
+  const S=vm.runInContext('GARDEN_SCENES',ctx),N=vm.runInContext('GARDEN_NIGHT',ctx);
+  assert.ok(S.length>=4&&N.every(s=>s.night)&&S.every(s=>!s.night));
+  for(const s of [...S,...N]){assert.equal(s.sky.length+s.grass.length+s.bloom.length+s.sun.length,12);for(const c of [...s.sky,...s.hill,...s.grass,...s.road,...s.bloom,...s.sun,s.blade,...s.hedge])assert.match(c,/^#[0-9A-F]{6}([0-9A-F]{2})?$/i)}
+}
 // 名單：數量對、相鄰顏色不同、大隻／洞／傘的數量對
 for(let seed=1;seed<=300;seed++){
   const v=gardenLevel(2+seed%13),p=gardenPlan(v,rng(seed*91+7));

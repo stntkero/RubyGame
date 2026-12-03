@@ -1,5 +1,93 @@
-/* 大小 */
-.scale-hint{display:flex;align-items:flex-end;gap:10px;font-size:calc(var(--s)*.55)}
-.scale-hint .arrow{font-size:.6em;opacity:.7;padding-bottom:.2em}
-.scale-hint .arrow.emoji{font-family:inherit;line-height:normal}
-.scale-hint .small-hint{font-size:.45em}
+/* 大小排排站：台階、架子、疊羅漢；位置大小都由 sizeLayout 算好 */
+.g-size{position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;touch-action:none;color:#2F3A68;isolation:isolate}
+.g-size>*{position:absolute}
+.g-size svg{display:block;overflow:visible;pointer-events:none}
+.g-size .sz-scene{position:fixed;inset:0;z-index:-2;pointer-events:none;clip-path:inset(calc(80px + env(safe-area-inset-top,0px)) 0 0)}
+@supports selector(:has(a)){
+  .g-size .sz-scene{clip-path:none}
+  #game:has(.g-size) .bar{z-index:2}
+}
+.sz-bg-stairs{background:linear-gradient(#BFE6FF,#E9F6FF 60%,#CDEFC0)}
+.sz-bg-stairs.sz-look1{background:linear-gradient(#FFD6E8,#FFF3E2 60%,#CDEFC0)}
+.sz-bg-stairs.sz-look2{background:linear-gradient(#DCD6FF,#FBEFFF 60%,#CDEFC0)}
+.sz-bg-shelf{background:repeating-linear-gradient(90deg,#FFDCE8 0 30px,#FFE9F0 30px 60px)}
+.sz-bg-shelf.sz-look1{background:repeating-linear-gradient(90deg,#D6EBFF 0 30px,#E6F4FF 30px 60px)}
+.sz-bg-shelf.sz-look2{background:repeating-linear-gradient(90deg,#D9F3DF 0 30px,#E9FAEC 30px 60px)}
+.sz-bg-tower{background:linear-gradient(#FFD0DE,#FFE4C4)}
+.sz-bg-tower.sz-look1{background:linear-gradient(#BFE3FF,#FFE9CF)}
+.sz-bg-tower.sz-look2{background:linear-gradient(#D9CCFF,#FFE4D6)}
+.g-size .sz-deco{inset:0;z-index:-1;pointer-events:none}
+.g-size .sz-deco>svg{position:absolute;overflow:hidden}
+.g-size .sz-deco>.sz-sun{width:80px;height:80px}
+.sz-cloud{animation:sz-drift 7s ease-in-out infinite alternate;animation-delay:var(--dl)}
+@keyframes sz-drift{from{transform:translateX(-12px)}to{transform:translateX(16px)}}
+.sz-sun{animation:sz-nod 3.600s ease-in-out infinite}
+@keyframes sz-nod{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg) scale(1.04)}}
+/* 露比指揮 */
+.g-size .sz-ruby{z-index:1;cursor:pointer}
+.g-size .sz-ruby[hidden]{display:none}
+.sz-ruby::before{content:"";position:absolute;left:14%;right:14%;bottom:-3%;height:10%;border-radius:50%;background:#2F3A6830}
+.sz-ruby.on-cloud::before{display:none}
+.sz-ruby .sz-perch{position:absolute;left:-8%;width:116%;bottom:-20%;display:none}
+.sz-ruby.on-cloud .sz-perch{display:block}
+.g-size .sz-ruby.on-cloud{animation:sz-float 4.600s ease-in-out infinite}
+@keyframes sz-float{50%{transform:translateY(-7px)}}
+.sz-rb{position:absolute;inset:0;transform-origin:50% 100%}
+.sz-rb>*{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:50% 100%;animation:sz-baton 1.800s ease-in-out infinite}
+.sz-rb>:last-child,.is-cheer .sz-rb>:first-child{visibility:hidden}
+.is-cheer .sz-rb>:last-child{visibility:visible}
+.is-party .sz-rb{animation:sz-dance .46s ease-in-out infinite}
+@keyframes sz-baton{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) scale(1.01,.985)}}
+@keyframes sz-dance{0%,100%{transform:translateY(0) scale(1.06,.92)}50%{transform:translateY(-12%) scale(.96,1.05)}}
+/* 台階 */
+.g-size .sz-step{z-index:1;border:4px solid #2F3A68;border-bottom:0;border-radius:12px 12px 0 0;margin:0 -2px;padding:0;background:linear-gradient(#ffffffb0 0 9px,#ffffff00 9px),linear-gradient(90deg,#ffffff5c,#ffffff00 30%,#ffffff00 70%,#2F3A6814),var(--c);transition:filter .2s;overflow:hidden}
+.g-size .sz-step[hidden]{display:none}
+.g-size .sz-step>i{position:absolute;left:50%;top:17px;width:min(26px,46%);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#ffffff8c;pointer-events:none}
+.g-size .sz-step.is-lit{filter:brightness(1.08) saturate(1.200);box-shadow:0 0 18px #FFF3B0}
+.g-size .sz-step.is-lit>i{background:#FFE27A;box-shadow:0 0 12px #FFE27A}
+/* 台階前面的草 */
+.g-size .sz-grass{left:0;right:0;z-index:2;height:16px;pointer-events:none}
+.g-size .sz-grass[hidden]{display:none}
+/* 疊羅漢的台子 */
+.g-size.is-tower .sz-step{border:4px solid #2F3A68;border-radius:18px;background:repeating-linear-gradient(115deg,#FF9CC0 0 18px,#FFF3F8 18px 36px);box-shadow:0 8px 0 #2F3A6830,inset 0 8px 0 #ffffffa0}
+.g-size.is-tower .sz-step>i{display:none}
+/* 影子格 */
+.g-size .sz-slot{z-index:2;display:grid;place-items:center;transform-origin:50% 100%;transition:scale .14s}
+.g-size .sz-slot::after{content:"";position:absolute;inset:-6px}
+.g-size .sz-slot.drop-over{outline:0;scale:1.1}
+.sz-shadow,.sz-item,.sz-in{position:absolute;inset:0}
+.sz-shadow>*,.sz-item>*,.sz-in>*{position:absolute;inset:0;width:100%;height:100%;display:block;translate:0 var(--sink)}
+.sz-shadow>.emoji,.sz-item>.emoji,.sz-in>.emoji{display:grid;place-items:center;font-size:calc(var(--s)*.82)}
+.sz-shadow>*{filter:brightness(0) invert(24%) sepia(40%) saturate(1500%) hue-rotate(212deg) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff);opacity:.5}
+.g-size .sz-shadow{animation:sz-wait 2.200s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes sz-wait{50%{transform:scale(1.03)}}
+.g-size .drop-over .sz-shadow>*{opacity:.62}
+.g-size .sz-ring{position:absolute;left:0;right:0;bottom:0;height:var(--vh);border-radius:30%;border:4px dashed #2F3A68a0;background:#ffffff8c;animation:sz-wait 2.200s ease-in-out infinite;transform-origin:50% 100%}
+.g-size .drop-over .sz-ring{background:#FFF3B0}
+.g-size .sz-paw{position:absolute;left:50%;bottom:4px;width:calc(34px + var(--m)*.1);height:calc(34px + var(--m)*.1);transform:translateX(-50%);font-size:calc(30px + var(--m)*.1);opacity:.6;filter:drop-shadow(0 2px 0 #fff)}
+.g-size .sz-paw>*{width:100%;height:100%}
+.g-size .drop-over .sz-paw{opacity:1}
+.g-size .sz-slot.is-full>:not(.sz-item){visibility:hidden}
+.g-size .sz-item{transform-origin:50% 100%}
+.g-size .sz-item>*,.g-size .sz-in>*{filter:drop-shadow(0 3px 0 #2F3A6833)}
+.g-size .sz-item>*{animation:sz-sway 2.800s ease-in-out infinite;animation-delay:var(--dl);transform-origin:50% 100%}
+@keyframes sz-sway{0%,100%{transform:rotate(-1.800deg)}50%{transform:rotate(1.800deg) scale(1.012,.988)}}
+/* 盤子和還沒放的 */
+.g-size .sz-tray{border-radius:28px;border:4px solid #2F3A68;background:radial-gradient(ellipse at 50% 30%,#FFFDF7,#FBF0E0 85%);box-shadow:inset 0 0 0 7px #FFE08A,inset 0 0 0 10px #2F3A6820,inset 0 14px 16px #2F3A681c,0 7px 0 #2F3A68}
+.g-size .sz-tray::after{content:"";position:absolute;inset:2.500px;border-radius:24px;border:2.500px dashed #ffffffd9;pointer-events:none}
+.g-size .sz-piece{z-index:3;pointer-events:none;touch-action:none;cursor:grab;transition:transform .34s cubic-bezier(.3,1.5,.5,1)}
+.g-size .sz-piece::before{content:"";position:absolute;left:14%;right:14%;bottom:-4%;height:13%;border-radius:50%;background:#2F3A682e}
+/* 碰得到的只有看得見的那一塊（圖的上面是透明的，不可以蓋住別隻），小的至少 62 */
+.g-size .sz-piece::after{content:"";position:absolute;left:min(-8px,calc((var(--s) - 62px)/2));right:min(-8px,calc((var(--s) - 62px)/2));bottom:-8px;height:max(62px,calc(var(--vh) + 16px));pointer-events:auto;touch-action:none}
+.g-size .sz-in{transform-origin:50% 100%;animation:sz-breathe 2.400s ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes sz-breathe{0%,100%{transform:none}40%{transform:scale(1.035,.955)}70%{transform:scale(.985,1.025)}}
+.g-size .sz-piece.dragging{z-index:40;transition:none;cursor:grabbing}
+.g-size .sz-piece.dragging::before{opacity:0}
+.g-size .sz-piece.dragging .sz-in{animation:sz-held .5s ease-in-out infinite;transform-origin:50% 50%;filter:drop-shadow(0 12px 6px #2F3A6850)}
+@keyframes sz-held{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.g-size .sz-piece.placed{visibility:hidden}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .sz-scene::before{content:"";position:absolute;inset:0;background:#232a63;opacity:.42}
+  :root:not([data-theme="light"]) .sz-deco>*{filter:brightness(.82)}
+}
+@media (prefers-reduced-motion:reduce){.g-size *,.g-size *::before,.g-size *::after{animation:none!important}}

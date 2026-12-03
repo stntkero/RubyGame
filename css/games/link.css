@@ -39,7 +39,8 @@
 /* 泡泡 */
 .g-link .lk-b{position:absolute;z-index:1;left:0;top:0;width:var(--u);height:var(--u);will-change:transform}
 .g-link .lk-in{position:absolute;inset:1.5%;transform-origin:50% 88%}
-.g-link .lk-in>*{position:absolute;inset:0;width:100%;height:100%;font-size:calc(var(--u)*.66);display:grid;place-items:center;overflow:visible;filter:drop-shadow(0 3px 0 #2F3A6826)}
+.g-link .lk-in>*{position:absolute;inset:0;width:100%;height:100%;font-size:calc(var(--u)*.66);display:grid;place-items:center;overflow:visible}
+.g-link .lk-in::before{content:"";position:absolute;left:13%;right:13%;bottom:-2.5%;height:13%;border-radius:50%;background:#2F3A6830}
 .g-link .lk-orb{border-radius:50%;background:var(--c)}
 .g-link .lk-in>*{transition:opacity .18s}
 .g-link .is-off>.lk-in>*{opacity:.5}

@@ -20,17 +20,17 @@ const JAM_SMALL=['h2','v2','h2','v2','one'],JAM_MID=['h2','v2','h2','v2','sq','l
 /* ---------- 關卡表 ---------- */
 // short×long：盤子大小（直的手機直放、橫的橫放）；n：幾塊；hues：幾種顏色；locked：一開始至少幾塊出不去；moves：最少要推幾次
 function jamLevel(L){
-  if(L<3)return {short:3,long:4,n:2,hues:2,locked:0,moves:2,pool:JAM_SMALL,straight:true};
-  if(L<4)return {short:4,long:4,n:3,hues:3,locked:0,moves:3,pool:JAM_SMALL,straight:true};
-  if(L<5)return {short:4,long:5,n:3,hues:3,locked:1,moves:3,pool:JAM_MID};
-  if(L<6)return {short:4,long:5,n:4,hues:3,locked:1,moves:4,pool:JAM_MID};
-  if(L<7)return {short:5,long:5,n:4,hues:4,locked:2,moves:4,pool:JAM_MID};
-  if(L<8)return {short:5,long:6,n:5,hues:4,locked:2,moves:5,pool:JAM_BIG};
-  if(L<9)return {short:5,long:6,n:5,hues:5,locked:2,moves:6,pool:JAM_BIG};
+  if(L<3)return {short:4,long:4,n:3,hues:3,locked:0,moves:3,pool:JAM_SMALL,straight:true};
+  if(L<4)return {short:4,long:5,n:4,hues:3,locked:0,moves:4,pool:JAM_SMALL,straight:true};
+  if(L<5)return {short:4,long:5,n:4,hues:4,locked:1,moves:4,pool:JAM_MID};
+  if(L<6)return {short:4,long:5,n:5,hues:4,locked:1,moves:5,pool:JAM_MID};
+  if(L<7)return {short:5,long:5,n:5,hues:4,locked:2,moves:5,pool:JAM_MID};
+  if(L<8)return {short:5,long:6,n:6,hues:5,locked:2,moves:6,pool:JAM_BIG};
+  if(L<9)return {short:5,long:6,n:6,hues:5,locked:2,moves:7,pool:JAM_BIG};
   if(L<10)return {short:5,long:6,n:6,hues:5,locked:3,moves:7,pool:JAM_BIG};
-  if(L<11)return {short:5,long:7,n:6,hues:6,locked:3,moves:7,pool:JAM_BIG};
-  if(L<12)return {short:5,long:7,n:7,hues:6,locked:3,moves:8,pool:JAM_BIG};
-  return {short:5,long:7,n:7,hues:7,locked:4,moves:9,pool:JAM_BIG};
+  if(L<11)return {short:5,long:7,n:7,hues:6,locked:3,moves:8,pool:JAM_BIG};
+  if(L<12)return {short:5,long:7,n:7,hues:6,locked:3,moves:9,pool:JAM_BIG};
+  return {short:5,long:7,n:8,hues:7,locked:4,moves:10,pool:JAM_BIG};
 }
 
 /* ---------- 規則（純函式） ---------- */
@@ -134,12 +134,13 @@ function jamTry(lv,tall,rand){
 const jamStraight=(m,path)=>path.every((p,k)=>k<2||p-path[k-1]===path[1]-path[0]);
 function jamMake(lv,tall=true,rand=Math.random){
   let best=null,top=-1;
-  for(let t=0;top<3&&(t<400||!best);t++){
+  // 找越久標準越低：慢的手機也不會等太久
+  for(let t=0;top<(t<40?3:t<120?2.75:2.4)&&(t<400||!best);t++){
     const m=jamTry(lv,tall,rand);if(!m)continue;
     const locked=m.blocks.filter((b,i)=>![...jamReach(m,m.start,i).keys()].some(p=>jamDoor(m,i,p%m.w,Math.floor(p/m.w)))).length;
-    if(locked<lv.locked&&best)continue;
-    const plan=jamSolve(m,1200);if(!plan)continue;
-    if(lv.straight&&(locked||!plan.every(v=>jamStraight(m,v.path)&&v.path.length>1)))continue;
+    if(locked<lv.locked&&best||lv.straight&&locked)continue;
+    const plan=jamSolve(m,400);if(!plan)continue;
+    if(lv.straight&&!plan.every(v=>jamStraight(m,v.path)&&v.path.length>1))continue;
     const v=(lv.locked?Math.min(1,locked/lv.locked):1)+Math.min(1,plan.length/lv.moves)+(plan.length<=lv.moves+2?1:.5);
     if(v>top){top=v;best=m}
   }
@@ -205,6 +206,8 @@ function jamSvg(b,id){
     `<g transform="translate(0 -4)"><path d="${d}" fill="url(#${id}g)"/><g clip-path="url(#${id})"><path d="${d}" fill="none" stroke="#fff" stroke-width="17" opacity=".7" transform="translate(2 5)"/><path d="${d}" fill="none" stroke="${h.d}" stroke-width="12" opacity=".3" transform="translate(-1 -4)"/></g>`+
     `<path d="${d}" fill="none" stroke="#2F3A68" stroke-width="6" stroke-linejoin="round"/>${studs}<g transform="translate(${cx} ${cy}) scale(${k})"><g class="jm-emblem">${jamMark(h)}<g transform="translate(0 2)" fill="#2F3A68">${jamFace}</g></g></g></g></svg>`;
 }
+// 還沒回家的窗戶：窗裡淡淡的圖案，一看就知道是誰的房間
+const jamGhost=hue=>`<svg class="jm-ghost" viewBox="-54 -54 108 108"><path d="${JAM_HUES[hue].p}" fill="${JAM_HUES[hue].c}" stroke="#fff" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 // 回到家的小臉
 const jamMini=hue=>`<svg viewBox="-54 -54 108 108"><path d="${JAM_HUES[hue].p}" fill="${JAM_HUES[hue].c}" stroke="#2F3A68" stroke-width="7" stroke-linejoin="round"/><g transform="scale(1.1) translate(0 3)" fill="#2F3A68">${jamFace}</g></svg>`;
 // 盤子的顏色；no：跟這些積木顏色太像，有這些積木時就不用這個盤子
@@ -224,8 +227,8 @@ GAMES.jam=function(stage,L,done){
   const lv=jamLevel(L),m=jamMake(lv,stage.clientHeight>=stage.clientWidth),theme=jamPickTheme(m);
   const root=div('g-jam'),house=div('jm-house'),board=div('jm-board'),floor=div('jm-floor');
   root.style.cssText=`--f:${theme.f};--fl:${theme.l};--fd:${theme.d};--a:${theme.a};--b:${theme.b}`;
-  house.innerHTML=`<svg class="jm-roof" viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M46 8Q48 3 54 3H246Q252 3 254 8L292 60Q296 67 288 67H12Q4 67 8 60Z" fill="${theme.f}" stroke="#2F3A68" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="M36 26H264M24 46H276" fill="none" stroke="${theme.d}" stroke-width="3" vector-effect="non-scaling-stroke" opacity=".7"/></svg><svg class="jm-heart" viewBox="-54 -54 108 108"><path d="${JAM_HUES[3].p}" fill="#FFF6F0" stroke="#2F3A68" stroke-width="9" stroke-linejoin="round"/></svg><i class="jm-chimney"></i><div class="jm-wall"></div>`;
-  const windows=m.blocks.map(()=>{const w=div('jm-window');house.querySelector('.jm-wall').append(w);return w});house.style.setProperty('--n',windows.length);
+  house.innerHTML=`<svg class="jm-roof" viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M46 8Q48 3 54 3H246Q252 3 254 8L292 60Q296 67 288 67H12Q4 67 8 60Z" fill="${theme.f}" stroke="#2F3A68" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="M36 26H264M24 46H276" fill="none" stroke="${theme.d}" stroke-width="3" vector-effect="non-scaling-stroke" opacity=".7"/></svg><svg class="jm-heart" viewBox="-54 -54 108 108"><path d="${JAM_HUES[3].p}" fill="#FFF6F0" stroke="#2F3A68" stroke-width="9" stroke-linejoin="round"/></svg><i class="jm-chimney"></i><div class="jm-wall"><div class="jm-rooms"></div></div>`;
+  const rooms=house.querySelector('.jm-rooms'),windows=m.blocks.map(b=>{const w=div('jm-window');w.innerHTML=jamGhost(b.hue);rooms.append(w);return w});
   for(let i=0;i<m.w*m.h;i++){const c=div('jm-cell');if((i%m.w+Math.floor(i/m.w))%2)c.classList.add('is-odd');floor.append(c)}
   floor.style.gridTemplateColumns=`repeat(${m.w},1fr)`;
   board.append(floor);root.append(house,board);
@@ -247,6 +250,8 @@ GAMES.jam=function(stage,L,done){
     return o;
   });
   const doorOf=hue=>doors.find(d=>d.hue===hue);
+  // 這一塊放在 (x,y) 的話，會進哪一扇門
+  const doorAt=(b,x,y)=>{const d=jamDoor(m,b.i,x,y);return d&&doors.find(o=>o.hue===d.hue&&o.side===d.side&&o.at===d.at)};
 
   /* ---------- 版面 ---------- */
   const px=(el,x,y,w,h)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';el.style.height=h+'px'};
@@ -256,13 +261,19 @@ GAMES.jam=function(stage,L,done){
     // 外框厚度跟著格子走，門會比外框再凸出來一點（out）
     const thick=c=>Math.max(21,Math.min(46,c*.44)),lip=.36,wide=W>H*1.15;
     const fit=(w,h)=>{let c=40;for(let t=0;t<6;t++){const f=thick(c)*(2+lip*2);c=Math.min((w-f)/m.w,(h-f)/m.h)}return Math.min(150,c)};
-    const hw=wide?Math.min(200,W*.27):Math.min(W-24,460),low=Math.max(84,Math.min(130,H*.18)),sky=14;
+    let hw=wide?Math.min(200,W*.27):Math.min(W-24,460);
+    const low=Math.max(84,Math.min(130,H*.18)),sky=14;
     cell=wide?fit(W-hw-52,H-28):fit(W-10,H-low-28-sky);frame=thick(cell);
     const out=frame*lip,bw=m.w*cell+frame*2,bh=m.h*cell+frame*2,gap=(wide?18:6)+out,hh=wide?H-34-sky:Math.max(low,Math.min(H*.28,H-bh-gap-out-28-sky));
     const ox=wide?(W-hw-gap-bw)/2+hw+gap:(W-bw)/2,oy=wide?(H-bh)/2-4:(H-16-out-sky-hh-gap-bh)/2+sky+hh+gap;
+    if(!wide)hw=Math.min(W-24,Math.max(hw,bw*.9));
     root.classList.toggle('is-wide',wide);
     px(board,ox,oy,bw,bh);px(floor,frame,frame,m.w*cell,m.h*cell);
     px(house,wide?ox-gap-hw:(W-hw)/2,wide?sky+4:oy-gap-hh,hw,hh);
+    // 窗戶排成一排或兩三排，挑窗戶最大的那一種
+    let win=0,per=1;
+    for(let rows=1,n=windows.length;rows<=3;rows++){const c=Math.ceil(n/rows),v=Math.min((hh*(wide?.74:.62)-20-(rows-1)*6)/rows-2,(hw*.9-24)/c-6,110);if(v>win){win=v;per=c}}
+    house.style.setProperty('--win',win+'px');rooms.style.width=per*(win+6)+'px';
     board.style.setProperty('--cell',cell+'px');board.style.setProperty('--frame',frame+'px');
     for(const d of doors){
       const long=d.len*cell,deep=frame+out-3,at=d.at*cell,flat=d.side==='t'||d.side==='b';
@@ -325,7 +336,7 @@ GAMES.jam=function(stage,L,done){
   function grab(b,e){
     drop();
     const p=local(e);
-    held=b;b.state='held';b.id=e.pointerId;b.gx=p.x-b.x;b.gy=p.y-b.y;b.tx=b.x;b.ty=b.y;b.moved=false;b.at=cellOf(b);b.stuck=0;b.detour=null;b.hit=hitFor(b);
+    held=b;b.state='held';b.walk=null;b.id=e.pointerId;b.gx=p.x-b.x;b.gy=p.y-b.y;b.tx=b.x;b.ty=b.y;b.moved=false;b.at=cellOf(b);b.stuck=0;b.detour=null;b.hit=hitFor(b);
     b.el.classList.add('is-held');sfx.pop();buzz(12);FX.pop(b.in,1.08,200);
     doorOf(b.hue).el.classList.add('is-call');
     refresh();
@@ -363,8 +374,8 @@ GAMES.jam=function(stage,L,done){
     if(bump!==-2&&went>.05&&performance.now()-bumpAt>160)knock(b,bump);
     const at=cellOf(b);
     if(at!==b.at){b.at=at;tone(420+Math.random()*60,.035,'triangle',0,.07);buzz(5)}
-    const d=jamDoor(m,b.i,Math.round(b.x),Math.round(b.y));
-    if(d&&Math.abs(b.x-Math.round(b.x))<.3&&Math.abs(b.y-Math.round(b.y))<.3&&b.hit(Math.round(b.x),Math.round(b.y))===-2)enter(b,doors.find(o=>o.hue===d.hue&&o.side===d.side&&o.at===d.at));
+    const rx=Math.round(b.x),ry=Math.round(b.y),d=doorAt(b,rx,ry);
+    if(d&&Math.abs(b.x-rx)<.3&&Math.abs(b.y-ry)<.3&&b.hit(rx,ry)===-2)enter(b,d);
   }
   // 撞到別的積木或牆：被撞的人縮一下
   function knock(b,who){
@@ -373,9 +384,29 @@ GAMES.jam=function(stage,L,done){
     else FX.pop(floor,1.006,160);
   }
 
+  // 只點一下：自己一格一格走過去（新位置先佔好，畫面慢慢跟上；途中被抓住就停）
+  function walk(b,v){
+    const pts=v.path.map(p=>[p%m.w,Math.floor(p/m.w)]),[x,y]=pts.at(-1),d=v.exit&&doorAt(b,x,y),from=[b.sx,b.sy],long=pts.length-1;
+    b.x=x;b.y=y;
+    if(d){b.state='out';b.el.classList.add('is-home');b.el.style.zIndex=80;d.el.classList.add('is-call')}
+    const me=b.walk={};let t=0,at=0;
+    sfx.slide();FX.pop(b.in,1.1,240);refresh();
+    FX.loop(dt=>{
+      if(b.walk!==me)return false;
+      t=Math.min(1,t+dt*1000/(reduceMotion?60:140+long*95));
+      const k=FX.ease.inOut(t)*long,i=Math.min(Math.floor(k),Math.max(0,long-1)),p=i?pts[i]:from,q=pts[i+1]||pts[i];
+      b.sx=p[0]+(q[0]-p[0])*(k-i);b.sy=p[1]+(q[1]-p[1])*(k-i);paint(b);
+      if(Math.round(k)!==at){at=Math.round(k);tone(420+at*25,.04,'triangle',0,.08);buzz(5)}
+      if(t<1)return;
+      b.walk=null;b.sx=x;b.sy=y;
+      if(d)enter(b,d);else{tone(300,.06,'triangle',0,.12);FX.squash(b.in,220)}
+      return false;
+    });
+  }
   /* ---------- 回家 ---------- */
   function enter(b,d){
-    held=null;b.state='out';b.el.classList.remove('is-held','is-next');b.el.classList.add('is-home');b.el.style.zIndex=90;
+    if(held===b)held=null;
+    b.state='out';b.el.classList.remove('is-held','is-next');b.el.classList.add('is-home');b.el.style.zIndex=90;
     b.x=Math.round(b.x);b.y=Math.round(b.y);
     d.el.classList.add('is-open');d.el.classList.remove('is-call');
     sfx.whoosh();buzz(25);
@@ -402,7 +433,7 @@ GAMES.jam=function(stage,L,done){
         sfx.snap();d.el.classList.remove('is-open');
         if(!d.left){d.el.classList.add('is-done');d.mark.innerHTML=jamMark(hue)+`<g transform="translate(0 2)" fill="#2F3A68">${jamFace}</g>`}
       });
-      const w=windows[n];
+      const w=windows[b.i];
       FX.fly(jamMini(b.hue),d.el,w,{size:Math.max(34,cell*.6),arc:60,ms:560,spin:360,toScale:.9,then(){
         w.innerHTML=jamMini(b.hue);w.classList.add('is-lit');FX.squash(w);FX.burst(w,{n:10,colors:['#FFE38A','#FFF6D0',hue.c],speed:170,size:5});sfx.sparkle();
         if(windows.every(x=>x.classList.contains('is-lit')))finish();
@@ -416,7 +447,7 @@ GAMES.jam=function(stage,L,done){
     if(!reduceMotion)[...floor.querySelectorAll('.jm-cell')].forEach((c,i)=>c.animate([{scale:1},{scale:.55,background:theme.f,offset:.45},{scale:1.08,offset:.8},{scale:1}],{duration:420,delay:(i%m.w+Math.floor(i/m.w))*55,easing:'ease-in-out'}));
     windows.forEach((w,i)=>FX.after(i*90,()=>{FX.squash(w);FX.burst(w,{n:8,shape:'heart',colors:['#FF8FB8','#FFD0E1'],speed:200,size:6})}));
     doors.forEach((d,i)=>FX.after(120+i*80,()=>{FX.pop(d.el,1.2);FX.burst(d.el,{n:8,colors:[JAM_HUES[d.hue].c,JAM_HUES[d.hue].l],speed:230})}));
-    FX.after(150,()=>{FX.squash(house,420);const c=FX.center(house);FX.ring([c.x,c.y],{r:c.w*.6,w:12})});
+    FX.after(150,()=>{FX.pop(house,1.05,420);const c=FX.center(house);FX.ring([c.x,c.y],{r:c.w*.5,w:12})});
     FX.after(1100,done);
   }
 
@@ -461,8 +492,12 @@ GAMES.jam=function(stage,L,done){
       if(b===held)drop();
       return;
     }
-    // 只點一下：積木跳一下，它的門也跳一下
-    drop();FX.squash(b.in);sfx.bubble();
+    // 只點一下：有路就自己走回家；普通難度連「先讓開」也會自己走
+    drop();
+    const next=diff===1?nextMove():null,v=wayHome(b)||(next?.i===b.i?next:null);
+    if(v){walk(b,v);return}
+    // 走不了：積木跳一下，它的門也跳一下
+    FX.squash(b.in);sfx.bubble();
     const d=doorOf(b.hue);FX.squash(d.el);FX.ring(d.el,{color:JAM_HUES[b.hue].c,r:cell*.7,w:6});
     if(diff===1)hintNow(b.el);
   };
@@ -472,7 +507,7 @@ GAMES.jam=function(stage,L,done){
   }
   board.addEventListener('pointerup',release);board.addEventListener('pointercancel',release);
   root.addEventListener('pointerdown',e=>{if(e.target!==root)return;sfx.drip();FX.ring([e.clientX,e.clientY],{color:theme.d,r:36,w:5})});
-  house.addEventListener('pointerdown',()=>{sfx.pop();FX.squash(house,300);const c=house.querySelector('.jm-chimney');FX.burst(c,{n:5,shape:'heart',colors:['#FF8FB8','#FFD0E1'],speed:110,size:7,g:-120,up:60})});
+  house.addEventListener('pointerdown',()=>{sfx.pop();FX.pop(house,1.04,300);const c=house.querySelector('.jm-chimney');FX.burst(c,{n:5,shape:'heart',colors:['#FF8FB8','#FFD0E1'],speed:110,size:7,g:-120,up:60})});
 
   stage.append(root);
   if(!reduceMotion)blocks.forEach((b,i)=>b.in.animate([{scale:0,rotate:'-12deg'},{scale:1.12,rotate:'4deg',offset:.7},{scale:1,rotate:'0deg'}],{duration:380,delay:80+i*70,fill:'backwards',easing:'ease-out'}));
@@ -481,7 +516,7 @@ GAMES.jam=function(stage,L,done){
     if(held&&held.moved)chase(held,dt);
     // 畫面位置追著真正的位置，對齊格線時才會滑順
     for(const b of blocks){
-      if(b.state==='out'||(b.sx===b.x&&b.sy===b.y))continue;
+      if(b.state==='out'||b.walk||(b.sx===b.x&&b.sy===b.y))continue;
       const k=1-Math.exp(-dt*(b===held?38:20));
       b.sx+=(b.x-b.sx)*k;b.sy+=(b.y-b.sy)*k;
       if(Math.abs(b.sx-b.x)+Math.abs(b.sy-b.y)<.002){b.sx=b.x;b.sy=b.y}

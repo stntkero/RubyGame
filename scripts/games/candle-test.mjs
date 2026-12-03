@@ -4,13 +4,13 @@ import vm from 'node:vm';
 // 插蠟燭的純邏輯：關卡不變簡單、轉動連續、亂射一定插得滿、照提示射全部插在奶油花上
 const ctx=vm.createContext({GAMES:{},Math});
 vm.runInContext(readFileSync(new URL('../../js/games/candle.js',import.meta.url),'utf8'),ctx);
-const {candleLevel,candleAngle,candleDiff,candleNear,candleGap,candleSlots,candleHit,GAMES}=ctx,TAU=Math.PI*2;
+const {candleLevel,candleAngle,candleDiff,candleNear,candleGap,candleSlots,candleHit,candleKinds,GAMES}=ctx,TAU=Math.PI*2;
 assert.equal(typeof GAMES.candle,'function');
 assert.ok(GAMES.candle.lines.length>0);
 const rng=s=>()=>((s=s*16807%2147483647)/2147483647);
 
 // 關卡表
-{const v=candleLevel(2);assert.ok(v.n===4&&v.pre===0&&v.wave===0&&v.speed<=.5&&v.guide)}
+{const v=candleLevel(2);assert.ok(v.n===5&&v.pre===0&&v.wave===0&&v.speed<=.5&&v.guide)}
 assert.equal(candleLevel(12).n,10);
 let prev=null;
 for(let L=2;L<=20;L++){
@@ -21,6 +21,9 @@ for(let L=2;L<=20;L++){
 }
 assert.deepEqual({...candleLevel(12)},{...candleLevel(40)},'curve is capped');
 assert.ok(candleLevel(9).wave>1,'reverses later');
+
+// 收尾要點亮的蠟燭：每一關至少三根，一定點得完
+for(let L=2;L<=14;L++){const v=candleLevel(L),k=candleKinds(v.n,L);assert.equal(k.length,v.n);assert.ok(k.filter(x=>x==='candle').length>=3,`L${L} has candles to light`)}
 
 // 角度工具
 assert.ok(Math.abs(candleDiff(.1,TAU-.1)-.2)<1e-9);assert.ok(Math.abs(candleDiff(-50,-50+TAU*9))<1e-9);
