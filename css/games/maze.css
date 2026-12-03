@@ -1,14 +1,52 @@
-/* ---------- 警車走迷宮 ---------- */
-.maze-game{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
-.maze-car{width:84px;height:72px}
-.maze-car .art,.maze-car .emoji{width:100%;height:100%;font-size:60px}
-.maze-board{position:relative;width:var(--board,300px);height:var(--board,300px);display:grid;grid-template-columns:repeat(var(--n),1fr);grid-template-rows:repeat(var(--n),1fr);background:#F4FBEF;border:6px solid #3E9150;border-radius:18px;touch-action:none;box-shadow:0 6px 0 var(--ink)}
-.maze-cell{position:relative;display:grid;place-items:center;min-width:0;min-height:0}
-.maze-walls{position:absolute;inset:0;z-index:2;pointer-events:none}
-.maze-walls svg{display:block;width:100%;height:100%;overflow:visible}
-.maze-walls path{fill:none;stroke:#3E9150;stroke-width:7px;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.maze-cell.visited::after{content:'';position:absolute;width:30%;height:30%;border-radius:50%;background:#FFB3CF;opacity:.7}
-.maze-home,.maze-bone{width:80%;height:80%;font-size:calc(var(--board,300px)/var(--n)*.6)}
-.maze-pup{position:absolute;left:0;top:0;width:calc(100%/var(--n));height:calc(100%/var(--n));transform:translate(calc(var(--x)*100%),calc(var(--y)*100%));transition:transform .18s ease-out;display:grid;place-items:center;pointer-events:none;z-index:3}
-.maze-pup .art,.maze-pup .emoji{width:88%;height:88%;font-size:calc(var(--board,300px)/var(--n)*.7)}
-.maze-pup.home{animation:boing .7s}
+/* maze 警車走迷宮：公園（雪地、沙灘、夜晚…）鋪滿螢幕；天空延伸到上排按鈕後面 */
+.g-maze{position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;touch-action:none}
+.g-maze-view{position:fixed;inset:0;overflow:hidden;pointer-events:none;clip-path:inset(calc(80px + env(safe-area-inset-top,0px)) 0 0)}
+@supports selector(:has(a)){
+  .g-maze-view{clip-path:none}
+  #game:has(.g-maze) .bar{z-index:2}
+}
+.g-maze-back,.g-maze-back>svg{position:absolute;inset:0;display:block}
+.g-maze-board{position:absolute;isolation:isolate}
+.g-maze-ground,.g-maze-ground>svg{position:absolute;inset:0;display:block}
+.g-maze-ground>svg{overflow:visible}
+.g-maze-prints{position:absolute;inset:0}
+.g-maze-print{position:absolute;width:var(--cell);height:var(--cell);display:grid;place-items:center;animation:maze-print .25s ease-out}
+.g-maze-print svg{width:38%;height:38%;rotate:var(--r);fill:#FF7AA8;opacity:.62}
+.is-night .g-maze-print svg{fill:#FFE08A}
+.is-candy .g-maze-print svg{fill:#9B6BFF}
+@keyframes maze-print{from{transform:scale(.3);opacity:0}}
+/* 狗屋 */
+.g-maze-home{position:absolute;width:var(--cell);height:var(--cell);display:grid;place-items:center;transform-origin:50% 90%;animation:maze-home 1.5s ease-in-out infinite}
+.g-maze-home>i{position:absolute;inset:4%;border-radius:50%;background:radial-gradient(#FFE89A 20%,#FFE89A00 70%);animation:maze-glow 1.5s ease-in-out infinite alternate}
+.g-maze-home>:last-child{position:relative;width:88%;height:88%;font-size:calc(var(--cell)*.68);display:grid;place-items:center}
+@keyframes maze-home{0%,100%{transform:scale(1)}50%{transform:scale(1.05,.97)}}
+@keyframes maze-glow{from{opacity:.45;transform:scale(.9)}to{opacity:1;transform:scale(1.05)}}
+.g-maze-home.is-full{animation:maze-full .4s ease-in-out infinite alternate}
+@keyframes maze-full{from{transform:rotate(-3deg)}to{transform:rotate(3deg) scale(1.06)}}
+/* 骨頭 */
+.g-maze-bone{position:absolute;width:var(--cell);height:var(--cell);display:grid;place-items:center;animation:maze-bone 1.1s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.3s)}
+.g-maze-bone>*{width:62%;height:62%;font-size:calc(var(--cell)*.5);filter:drop-shadow(0 4px 0 #2F3A6833)}
+@keyframes maze-bone{from{transform:translateY(5%) rotate(-12deg)}to{transform:translateY(-7%) rotate(8deg)}}
+/* 小狗和警車 */
+.g-maze-pup,.g-maze-car{position:absolute;left:0;top:0;width:var(--cell);height:var(--cell);will-change:transform}
+.g-maze-shade{position:absolute;left:22%;right:22%;bottom:8%;height:13%;border-radius:50%;background:#2F3A68;opacity:.2}
+.g-maze-hop,.g-maze-ride{position:absolute;inset:0;transform-origin:50% 88%}
+.g-maze-face{position:absolute;inset:0;display:grid;place-items:center}
+.g-maze-face>.art,.g-maze-face>.emoji{width:88%;height:88%;font-size:calc(var(--cell)*.7);display:grid;place-items:center}
+.g-maze-pup .g-maze-face>*{animation:maze-breathe 1.4s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes maze-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03,.97)}}
+.g-maze-pup.is-home .g-maze-hop{animation:maze-joy .42s ease-in-out infinite alternate}
+@keyframes maze-joy{from{translate:0 6%;rotate:-8deg}to{translate:0 -14%;rotate:8deg}}
+.g-maze-face>b{position:absolute;left:26%;top:8%;width:26%;height:26%;border-radius:50%;background:radial-gradient(#4FA8FF,#4FA8FF00 70%);animation:maze-lamp .56s steps(2,jump-none) infinite alternate}
+.g-maze-face>b+b{left:46%;background:radial-gradient(#FF5A6A,#FF5A6A00 70%);animation-direction:alternate-reverse}
+@keyframes maze-lamp{from{opacity:0}to{opacity:1}}
+/* 吃到的骨頭 */
+.g-maze-hud{position:absolute;display:flex;gap:3px;padding:4px 9px;border-radius:99px;background:#FFFDF7E6;border:3px solid #2F3A68;box-shadow:0 4px 0 #2F3A6860}
+.g-maze-hud.is-wide{flex-direction:column;align-items:center;padding:8px 4px}
+.g-maze-slot{width:calc(var(--b)*.74);height:calc(var(--b)*.6);display:grid;place-items:center}
+.g-maze-slot>*{width:calc(var(--b)*.78);height:calc(var(--b)*.78);max-width:none;margin:-20%;font-size:calc(var(--b)*.5);filter:grayscale(1) opacity(.28);transition:filter .3s}
+.g-maze-slot.is-on>*{filter:none}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .g-maze-back::after{content:"";position:absolute;inset:0;background:#1d2350;opacity:.34}
+  :root:not([data-theme="light"]) :is(.g-maze-ground){filter:brightness(.9)}
+}

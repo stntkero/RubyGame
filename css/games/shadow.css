@@ -1,1 +1,91 @@
-/* 找影子 */
+/* ---------- 找影子：貓耳朵影子戲台 ---------- */
+.g-shadow{position:relative;flex:1;width:100%;min-height:0;touch-action:none;
+  --drape:#FF7FA9;--drape2:#D94D83;--drape3:#FFA9C6;--lit:#FFFBE6;--mid:#FFE7A6;--deep:#F6C069}
+.g-shadow.sc-sunset{--drape:#B48AF0;--drape2:#8A5CD0;--drape3:#D3B7FF;--lit:#FFEBB8;--mid:#FFC59A;--deep:#FB9DA8;--hue:252deg}
+.g-shadow.sc-moon{--drape:#7F8CF0;--drape2:#5560C9;--drape3:#AEB7FF;--lit:#F8F2FF;--mid:#DAD2FF;--deep:#B6B4F7;--hue:216deg}
+.g-shadow.sc-garden{--drape:#6CCB93;--drape2:#3FA06C;--drape3:#A5E9BE;--lit:#FDFFE6;--mid:#E0F6C9;--deep:#B5E6BD;--hue:180deg}
+.g-shadow.sc-sea{--drape:#FF9F7A;--drape2:#E5714E;--drape3:#FFC4A6;--lit:#EAFDFB;--mid:#B8EFF1;--deep:#83D6E6;--hue:192deg}
+/* 戲台的框 */
+.shadow-house{position:absolute;z-index:2;border-radius:24px 24px 18px 18px;border:4px solid #2F3A68;
+  background:linear-gradient(90deg,#ffffff66 0 5px,transparent 5px calc(100% - 5px),#8a4b1c38 calc(100% - 5px)),repeating-linear-gradient(90deg,#a05a2212 0 2px,transparent 2px 23px),linear-gradient(#FFDDA0,#F4B267 60%,#DC8F49);
+  box-shadow:inset 0 -6px 0 #C07838,0 6px 0 #2F3A68,0 14px 16px rgba(47,58,104,.28)}
+.shadow-ear{position:absolute;width:var(--ear);top:calc(-1*var(--earup) + 2px);height:calc(var(--ear)*.75);z-index:-1;transform-origin:50% 100%}
+.shadow-ear.l{left:4%}
+.shadow-ear.r{right:4%}
+.shadow-ear.r svg{transform:scaleX(-1)}
+.shadow-ear svg{display:block;width:100%;height:100%;transform-origin:50% 100%;pointer-events:none}
+.shadow-pelmet{position:absolute;z-index:6;transform-origin:50% 0;filter:drop-shadow(0 5px 3px rgba(47,58,104,.28))}
+.shadow-pelmet svg{display:block;overflow:visible;pointer-events:none}
+/* 布幕：後面有一盞大燈 */
+.shadow-screen{position:absolute;z-index:1;overflow:hidden;border-radius:8px;border:4px solid #2F3A68;touch-action:none;
+  background:radial-gradient(ellipse at 50% 56%,var(--lit) 0 22%,var(--mid) 66%,var(--deep) 108%);box-shadow:inset 0 0 26px rgba(120,70,30,.35)}
+.shadow-bg{position:absolute;inset:0;pointer-events:none}
+.shadow-bg svg{display:block;width:100%;height:100%}
+.shadow-screen::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 60%,rgba(80,40,70,.2) 108%);animation:shadow-lamp 3.6s ease-in-out infinite}
+/* 兩邊的布簾，開場時拉開 */
+.shadow-drape{position:absolute;top:0;bottom:0;width:51%;z-index:5;pointer-events:none;
+  background:linear-gradient(transparent 70%,rgba(47,20,70,.22)),repeating-linear-gradient(90deg,var(--drape2) 0 8px,var(--drape) 15px 24px,var(--drape3) 30px,var(--drape) 38px,var(--drape2) 46px);transition:transform .62s cubic-bezier(.3,.9,.3,1)}
+.shadow-drape.l{left:0;transform-origin:0 0}
+.shadow-drape.r{right:0;transform-origin:100% 0}
+.g-shadow.open .shadow-drape{transform:scaleX(var(--open,.1))}
+.shadow-drape::after{content:'';position:absolute;top:0;bottom:0;width:calc(4px/var(--open,.1));background:#2F3A68;opacity:0;transition:opacity .3s .25s}
+.shadow-drape.l::after{right:-2px}
+.shadow-drape.r::after{left:-2px}
+.g-shadow.open .shadow-drape::after{opacity:1}
+/* 燈泡：放對一個亮一顆 */
+.shadow-sill{position:absolute;left:0;right:0;bottom:0;height:var(--sill);display:flex;align-items:center;justify-content:center;gap:clamp(6px,2.4%,18px);touch-action:none;padding-bottom:5px}
+.shadow-bulb{width:calc(var(--sill)*.6);height:calc(var(--sill)*.6);flex-shrink:0;border-radius:50%;border:3px solid #2F3A68;background:radial-gradient(circle at 36% 30%,#FFF6E4 0 14%,#C99A6A 46%,#A8764A);pointer-events:none;transition:background .2s}
+.shadow-bulb.on{background:radial-gradient(circle at 36% 30%,#fff 0 18%,#FFF0A0 46%,#FFC93C);box-shadow:0 0 12px 4px #FFE98Acc}
+/* 影子 */
+.shadow-cell{position:absolute;width:var(--cs);height:var(--cs);z-index:2;touch-action:none}
+.shadow-cell.lit{z-index:3}
+.shadow-cell.front{z-index:4}
+.shadow-halo{position:absolute;inset:-9%;border-radius:50%;background:radial-gradient(circle,#ffffffd9 0 30%,#ffffff70 52%,transparent 70%);pointer-events:none;transition:scale .2s cubic-bezier(.3,1.6,.5,1),opacity .2s;opacity:.75}
+.shadow-turn,.shadow-dark,.shadow-act{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cs)*.94);pointer-events:none}
+.shadow-turn.spin{transition:transform .34s cubic-bezier(.3,1.5,.5,1)}
+/* 皮影戲的影子會輕輕晃 */
+.shadow-dark{transform-origin:50% 96%;animation:shadow-sway 3.4s ease-in-out var(--d) infinite;transition:opacity .35s,translate .35s}
+.shadow-dark .art,.shadow-dark .emoji{filter:brightness(0) invert(17%) sepia(34%) saturate(2100%) hue-rotate(var(--hue,222deg)) brightness(.82)}
+.shadow-act{opacity:0;transform-origin:50% 94%}
+.shadow-act .art,.shadow-act .emoji{filter:drop-shadow(0 4px 2px rgba(47,30,80,.3));transform-origin:50% 96%}
+.shadow-cell.lit .shadow-act{opacity:1}
+.shadow-cell.lit .shadow-act .art,.shadow-cell.lit .shadow-act .emoji{animation:shadow-breathe 2.6s ease-in-out var(--d) infinite}
+.shadow-cell.lit .shadow-dark{opacity:.16;translate:6% 4%}
+.shadow-cell.lit .shadow-halo{opacity:1;background:radial-gradient(circle,#FFFDEB 0 32%,#FFF2A6b0 54%,transparent 71%)}
+.shadow-cell.guest .shadow-act{animation:shadow-in .4s cubic-bezier(.3,1.6,.5,1)}
+/* 東西拖到上面：燈變亮、影子放大 */
+.shadow-cell.hot .shadow-halo{opacity:1;scale:1.22;background:radial-gradient(circle,#fff 0 34%,#FFF3A6 56%,transparent 72%)}
+.shadow-cell.hot .shadow-dark{scale:1.07}
+.shadow-cell.help .shadow-halo{animation:shadow-help .7s ease-in-out infinite;background:radial-gradient(circle,#fff 0 34%,#FFE86B 56%,transparent 72%)}
+/* 聚光燈 */
+.shadow-beams{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .4s}
+.shadow-beams i{position:absolute;top:-12%;width:56%;height:130%;transform-origin:50% 0;background:linear-gradient(#fff,#ffffff00 92%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:.7}
+.shadow-beams i:first-child{left:-4%}
+.shadow-beams i:last-child{right:-4%}
+.g-shadow.party .shadow-beams{opacity:1}
+.g-shadow.party .shadow-beams i:first-child{animation:shadow-beam 1s ease-in-out infinite alternate}
+.g-shadow.party .shadow-beams i:last-child{animation:shadow-beam 1s ease-in-out -.5s infinite alternate-reverse}
+.g-shadow.party .shadow-bulb{animation:shadow-bulb .4s ease-in-out infinite alternate}
+.g-shadow.party .shadow-bulb:nth-child(2n){animation-delay:-.4s}
+/* 舞台地板 */
+.shadow-floor{position:absolute;z-index:1;border-radius:20px;border:4px solid #2F3A68;touch-action:none;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0,#fff6d8b8,transparent 68%),repeating-linear-gradient(90deg,#a8632e2e 0 3px,transparent 3px 46px),repeating-linear-gradient(90deg,#ffffff1f 0 46px,transparent 46px 92px),linear-gradient(#F8CB8C,#E9A763 70%,#D78F4C);box-shadow:inset 0 5px 0 #FFE6BC,inset 0 -7px 0 #B9702F,0 6px 0 #2F3A68}
+.shadow-ruby{position:absolute;left:50%;bottom:2%;height:min(94%,220px);aspect-ratio:1;transform:translateX(-50%);display:grid;place-items:center;container-type:size;pointer-events:none}
+.shadow-ruby .art,.shadow-ruby .emoji{font-size:98cqh;width:98cqh;height:98cqh;transform-origin:50% 96%;animation:shadow-jump .62s ease-in-out .6s infinite}
+/* 拖的東西 */
+.shadow-item{position:absolute;left:0;top:0;transition-property:none;width:var(--is);height:var(--is);z-index:10;touch-action:none;cursor:grab;will-change:transform}
+.shadow-item.fly{z-index:30}
+.shadow-item.drag{z-index:60;cursor:grabbing}
+.shadow-pic{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--is)*.96);transform-origin:50% 60%;pointer-events:none}
+.shadow-pic .art,.shadow-pic .emoji{transform-origin:50% 96%;filter:drop-shadow(0 3px 2px rgba(70,35,10,.28));animation:shadow-breathe 3s ease-in-out var(--d) infinite}
+.shadow-item.drag .shadow-pic .art,.shadow-item.drag .shadow-pic .emoji{animation:none;filter:drop-shadow(0 12px 6px rgba(47,30,80,.3))}
+.shadow-shade{position:absolute;left:50%;bottom:calc(2% + var(--is)*var(--foot,0));width:70%;height:13%;border-radius:50%;background:rgba(84,44,14,.36);transform:translateX(-50%);transition:opacity .15s;pointer-events:none}
+.shadow-item.drag .shadow-shade,.shadow-item.fly .shadow-shade{opacity:0}
+@keyframes shadow-sway{0%,100%{rotate:-1.6deg}50%{rotate:1.6deg}}
+@keyframes shadow-breathe{0%,100%{scale:1 1}50%{scale:1.025 .972}}
+@keyframes shadow-lamp{0%,100%{opacity:1}50%{opacity:.6}}
+@keyframes shadow-help{50%{scale:1.32;opacity:1}}
+@keyframes shadow-in{0%{scale:.6}100%{scale:1}}
+@keyframes shadow-beam{0%{transform:rotate(-16deg)}100%{transform:rotate(18deg)}}
+@keyframes shadow-bulb{0%{scale:.86;filter:brightness(.9)}100%{scale:1.16;filter:brightness(1.12)}}
+@keyframes shadow-jump{0%,100%{transform:scale(1.04,.96)}45%{transform:translateY(-7%) scale(.97,1.03)}}

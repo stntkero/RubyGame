@@ -1,46 +1,102 @@
-/* 商店 */
-.request{display:flex;align-items:center;gap:10px;background:var(--tile);color:var(--tile-ink);border:3px solid var(--tile-edge);border-radius:18px;
-  padding:6px 16px;box-shadow:0 4px 0 var(--tile-edge);font-size:calc(var(--s)*.34)}
-.request .emoji,
-.request .art{font-size:calc(var(--s)*.6)}
-.request .coin.sm{display:inline-block;margin:0 2px;vertical-align:middle}
-.shelf{display:flex;flex-wrap:wrap;max-width:100%;gap:6px 8px;justify-content:center;padding:10px 10px 0;border-bottom:12px solid #A86B43;border-radius:8px 8px 4px 4px;background:rgba(255,255,255,.35)}
-.shelf-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding-bottom:8px}
-.shelf-item>.emoji,
-.shelf-item>.art{font-size:calc(var(--s)*.86)}
-.ptag{display:flex;align-items:center;gap:2px;background:var(--tile);color:var(--tile-ink);border:2px solid var(--tile-edge);border-radius:8px;padding:2px 6px;font-size:calc(var(--s)*.26)}
-.ptag .coin.sm{width:calc(var(--s)*.16);height:calc(var(--s)*.16);border-width:1.5px}
-.ptag b{font-weight:400;margin-left:4px}
-.tray .goods{font-size:calc(var(--s)*.75)}
-.tray .placeholder{opacity:.45;font-size:calc(var(--s)*.55)}
-.bought{animation:boing .7s}
-.counter{display:flex;align-items:center;gap:14px}
-.goods{font-size:calc(var(--s)*1.15)}
-.goods.bought{animation:boing .7s}
-.tag{display:flex;flex-wrap:wrap;gap:4px;max-width:calc(var(--s)*1.9);background:var(--paper);border:3px solid var(--ink);
-  border-radius:14px;padding:8px;box-shadow:0 4px 0 var(--ink)}
-.coin{border-radius:50%;border:4px solid #2F3A68;
-  background:radial-gradient(circle at 34% 30%,#FFF6C8 0 12%,transparent 13%),radial-gradient(circle,#FFC93C 0 54%,#E0A21B 55% 63%,#FFC93C 64%)}
-.coin.sm{width:calc(var(--s)*.32);height:calc(var(--s)*.32);border-width:2px}
-.piece.coin{width:calc(var(--s)*.72);height:calc(var(--s)*.72);border-radius:50%}
-.tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-width:calc(var(--s)*2.2);
-  min-height:calc(var(--s)*.95);max-width:100%;padding:10px 14px;background:#C98B5A;border:4px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink)}
-.coin-slot{width:calc(var(--s)*.6);height:calc(var(--s)*.6);border-radius:50%;border:3px dashed rgba(47,58,104,.55);background:rgba(255,255,255,.25)}
-.coin-slot.coin,.tray .coin.mini{width:calc(var(--s)*.6);height:calc(var(--s)*.6);border-style:solid;animation:pop .3s}
-.shop-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:28px;flex-shrink:0}
-.shop-bag{min-height:calc(var(--s)*.5);gap:4px}
-.shop-bag .art,.shop-bag .emoji{font-size:calc(var(--s)*.45)}
-.shop-counter{display:flex;align-items:center;justify-content:center;gap:10px;max-width:100%}
-.shop-checkout[hidden]{display:grid;visibility:hidden}
-.shop-wallet.waiting{opacity:.5;filter:saturate(.5)}
-.shop-wallet{transition:opacity .3s,filter .3s}
-/* 小小商店：購物車＋總價，一次結帳 */
-.shelf-item.in-cart{opacity:.35;transform:scale(.9)}
-.shop-total{display:flex;align-items:center;gap:3px;min-height:calc(var(--s)*.4);font-size:calc(var(--s)*.3)}
-.shop-total:not(:empty){background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:2px 12px;box-shadow:0 3px 0 var(--ink)}
-.shop-total b{font-weight:400;margin-left:6px}
-.shop-total .coin.sm{width:calc(var(--s)*.22);height:calc(var(--s)*.22)}
-.shelf.shop-closed{opacity:.5;pointer-events:none}
-.tray .coin-slot{width:calc(var(--s)*.45);height:calc(var(--s)*.45)}
-.shop-wallet{align-items:center;background:rgba(255,253,247,.55);border:3px dashed var(--dash);border-radius:24px;padding:8px 10px}
-.shop-wallet .wallet-purse{font-size:calc(var(--s)*.7);margin-right:4px}
+/* 小小商店：場景用 SVG 畫滿整個螢幕，位置都由 shopLayout 算好 */
+.g-shop{position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;overflow:hidden;isolation:isolate;touch-action:none;color:#2F3A68}
+.g-shop>*{position:absolute}
+.g-shop svg{display:block;overflow:visible;pointer-events:none}
+.g-shop .sp-layer{inset:0;overflow:hidden}
+.g-shop .sp-layer>svg{overflow:hidden}
+.g-shop .sp-wall{z-index:0}
+.g-shop .sp-ruby{z-index:2;transform-origin:45% 100%}
+.g-shop .sp-hat{position:absolute;left:35.500%;top:-5%;width:28%;height:auto;rotate:13deg}
+.g-shop .sp-counter{z-index:3;pointer-events:none}
+.g-shop .sp-awning{z-index:8;transform-origin:50% 0}
+.g-shop .sp-awning>svg{overflow:hidden;filter:drop-shadow(0 5px 0 #2F3A6826)}
+.g-shop .sp-awning.is-wind{animation:sp-wind .7s ease-in-out}
+@keyframes sp-wind{25%{transform:scaleY(1.060)}55%{transform:scaleY(.96)}80%{transform:scaleY(1.020)}}
+/* 貨架上的東西和價錢 */
+.g-shop .sp-ghost{z-index:1;pointer-events:none;opacity:0;transition:opacity .3s;filter:brightness(0);display:grid;place-items:center}
+.g-shop .sp-ghost.on{opacity:.1}
+.g-shop .sp-ghost>*{width:100%;height:100%}
+.g-shop .sp-tag{z-index:5;display:flex;align-items:center;justify-content:center;gap:3px;padding:0 3px;background:linear-gradient(#fff,#FFF4DC);border:3px solid #2F3A68;border-radius:calc(var(--t)*.4);box-shadow:0 3px 0 #2F3A68;pointer-events:none;transition:opacity .25s,filter .25s,rotate .25s;transform-origin:50% 0}
+.g-shop .sp-tag b{font-weight:400;font-size:calc(var(--t)*.72);line-height:1;color:#D83A76}
+.g-shop .sp-tag span,.g-shop .sp-screen span{display:grid;grid-template-columns:repeat(3,auto);gap:1.500px;justify-content:center}
+.g-shop .sp-tag i,.g-shop .sp-screen i{width:var(--dot);height:var(--dot);border-radius:50%;background:radial-gradient(circle at 36% 32%,#FFF6C8 0 16%,#FFC93C 22%);border:1.500px solid #2F3A68}
+.g-shop .sp-tag.is-sold{opacity:.4}
+.g-shop .sp-tag.is-dear{filter:grayscale(1);opacity:.6}
+.g-shop .sp-item{z-index:6;left:0;top:0;touch-action:none;will-change:transform;transition:opacity .25s}
+.g-shop .sp-item.is-dear{opacity:.55}
+.g-shop .sp-item.in-cart{z-index:10;opacity:1}
+.g-shop .sp-item.is-fly,.g-shop .sp-item.is-top{z-index:22}
+.g-shop .sp-item.is-held{z-index:23}
+.g-shop .sp-item::after,.g-shop .sp-coin::after{content:"";position:absolute;inset:-6%}
+.g-shop .tk-in{width:100%;height:100%;display:grid;place-items:center;transform-origin:50% 92%}
+.g-shop .tk-in>*{width:100%;height:100%;display:grid;place-items:center}
+.g-shop .sp-item .tk-in>*{filter:drop-shadow(0 5px 0 #2F3A6830)}
+.g-shop .sp-item .tk-in{animation:sp-sway 3.200s ease-in-out infinite;animation-delay:var(--dl)}
+.g-shop .sp-item.is-want .tk-in{animation:sp-want 1.500s ease-in-out infinite}
+.g-shop .sp-item.in-cart .tk-in{animation:none}
+@keyframes sp-want{0%,40%,100%{transform:none}52%{transform:scale(1.070,.92)}68%{transform:translateY(-9%) scale(.96,1.050)}84%{transform:scale(1.040,.96)}}
+.g-shop .sp-item.is-held .tk-in>*{filter:drop-shadow(0 15px 5px #2F3A6850)}
+@keyframes sp-sway{0%,70%,100%{transform:rotate(0)}77%{transform:rotate(-4deg) scale(1.030,.97)}85%{transform:rotate(4deg)}92%{transform:rotate(-2deg)}}
+.g-shop.is-pay .sp-item:not(.in-cart):not(.is-top):not(.is-fly){opacity:.5}
+.g-shop .is-gone{visibility:hidden}
+/* 露比要買的東西（跑腿） */
+.g-shop .sp-note{z-index:7;display:flex;align-items:center;justify-content:center;gap:0;padding:0 6px;background:linear-gradient(#fff,#FFF6E8);border:4px solid #2F3A68;border-radius:20px;box-shadow:0 4px 0 #2F3A68;transform-origin:0 70%}
+.g-shop .sp-note::before{content:"";position:absolute;left:-10px;top:52%;width:15px;height:15px;background:#FFFAF2;border-left:4px solid #2F3A68;border-bottom:4px solid #2F3A68;transform:rotate(45deg) skew(6deg,6deg)}
+.g-shop .sp-note i{position:relative;width:var(--s);height:var(--s);display:grid;place-items:center;font-style:normal;font-size:calc(var(--s)*.78)}
+.g-shop .sp-note i>*{width:86%;height:86%}
+.g-shop .sp-note i::after{content:"";position:absolute;right:0;bottom:0;width:42%;aspect-ratio:1;border-radius:50%;background:#4CC38A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.500l3.500 3.500 6.500-7' fill='none' stroke='white' stroke-width='3.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/84% no-repeat;border:2.500px solid #2F3A68;scale:0;transition:scale .25s cubic-bezier(.3,1.700,.5,1)}
+.g-shop .sp-note i.on::after{scale:1}
+.g-shop.is-pay .sp-note,.g-shop.is-done .sp-note{scale:0;transition:scale .3s}
+/* 收銀機 */
+.g-shop .sp-reg{z-index:7;transform-origin:50% 95%}
+.g-shop .sp-reg>svg{width:100%;height:100%}
+.g-shop .sp-drawer{transition:transform .26s cubic-bezier(.3,1.800,.5,1)}
+.g-shop .is-open .sp-drawer{transform:translateY(21px)}
+.g-shop .sp-paper{transition:transform .5s cubic-bezier(.3,1.300,.5,1)}
+.g-shop .is-paper .sp-paper{transform:translateY(-22px)}
+.g-shop .sp-screen{position:absolute;left:18.500%;top:6.500%;width:63%;height:23%;display:flex;align-items:center;justify-content:center;gap:5%;border-radius:8%/22%;color:#BFFFE3;--dot:calc(var(--rw)*.062)}
+.g-shop .sp-screen span{grid-template-columns:repeat(5,auto);gap:1px}
+.g-shop .sp-screen i{border-width:1px}
+.g-shop .sp-screen b{font-weight:400;font-size:calc(var(--rw)*.2);line-height:1}
+.g-shop .sp-screen:empty::before{content:"";width:12%;aspect-ratio:1;border-radius:50%;background:#BFFFE3;opacity:.5;animation:sp-blink 1.600s ease-in-out infinite}
+@keyframes sp-blink{50%{opacity:.1}}
+/* 購物車 */
+.g-shop .sp-cart{transform-origin:50% 92%;pointer-events:none;transition:scale .18s}
+.g-shop .sp-cart>svg{width:100%;height:100%}
+.g-shop .sp-cart-b{z-index:9}
+.g-shop .sp-cart-f{z-index:11}
+.g-shop .sp-cart-b.is-hot,.g-shop .sp-cart-b.is-hot~.sp-cart-f{scale:1.080}
+.g-shop .sp-cart-b.is-hot>svg{filter:drop-shadow(0 0 9px #FFE27A) drop-shadow(0 0 4px #FFD35C)}
+.g-shop.is-pick .sp-cart{animation:sp-roll 4.400s ease-in-out infinite}
+@keyframes sp-roll{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-2.500deg)}90%{transform:rotate(2.500deg)}95%{transform:rotate(-1deg)}}
+/* 付錢的盤子 */
+.g-shop .sp-plate{z-index:8;transform-origin:50% 70%;transition:scale .18s}
+.g-shop .sp-plate.is-hot{scale:1.040}
+.g-shop .sp-plate.is-hot>svg{filter:drop-shadow(0 0 9px #FFE27A)}
+.g-shop:not(.is-pick) .sp-mark{opacity:0}
+.g-shop .sp-holes{z-index:8;left:0;top:0;pointer-events:none}
+.g-shop .sp-hole{position:absolute;border-radius:50%;border:3px dashed #A63C6BB0;background:#ffffff70;animation:sp-hole 1.400s ease-in-out infinite}
+.g-shop .sp-hole.on{opacity:0;animation:none}
+@keyframes sp-hole{50%{scale:1.080}}
+.g-shop .sp-bell{z-index:8;display:grid;place-items:center;transform-origin:50% 90%;animation:sp-bell 2.800s ease-in-out infinite;transition:scale .3s cubic-bezier(.3,1.500,.5,1)}
+.g-shop .sp-bell>*{width:100%;height:100%;filter:drop-shadow(0 4px 0 #2F3A6830)}
+.g-shop .sp-bell.is-off{scale:0;pointer-events:none}
+@keyframes sp-bell{0%,78%,100%{transform:rotate(0)}82%{transform:rotate(-9deg)}87%{transform:rotate(8deg)}92%{transform:rotate(-6deg)}96%{transform:rotate(4deg)}}
+/* 錢包和金幣：還沒輪到付錢時是暗的 */
+.g-shop .sp-purse{z-index:8;transform-origin:50% 100%}
+.g-shop .sp-purse>svg{filter:drop-shadow(0 6px 0 #2F3A6830)}
+.g-shop .sp-coin{z-index:12;left:0;top:0;touch-action:none;will-change:transform}
+.g-shop .sp-coin.in-dish{z-index:9}
+.g-shop .sp-coin.is-fly{z-index:24}
+.g-shop .sp-coin.is-held{z-index:25}
+.g-shop .sp-coin .tk-in>*{transition:filter .35s;filter:hue-rotate(-16deg) saturate(.7) brightness(.72)}
+.g-shop .sp-coin.is-on .tk-in>*{filter:drop-shadow(0 4px 0 #2F3A6850)}
+.g-shop .sp-coin.is-on:not(.in-dish):not(.is-held) .tk-in{animation:sp-coin 2.400s ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes sp-coin{0%,74%,100%{transform:rotate(0)}80%{transform:rotate(-8deg) translateY(-4%)}88%{transform:rotate(8deg)}}
+.g-shop .sp-bag{z-index:21;transform-origin:50% 100%;pointer-events:none;display:grid;place-items:center}
+.g-shop .sp-bag>*{width:100%;height:100%}
+/* 晚上：牆、遮雨棚、櫃台變暗，商品、金幣、露比一樣清楚 */
+.g-shop .fd-dusk{fill:#232a63;opacity:0}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .g-shop .fd-dusk{opacity:.4}
+}

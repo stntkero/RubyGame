@@ -1,12 +1,65 @@
-.grid{display:grid;gap:12px;justify-content:center;align-content:center;flex:1}
-.card{width:var(--s);height:var(--s);perspective:700px}
-.card .in{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
-.card.up .in{transform:rotateY(180deg)}
-.card .face{position:absolute;inset:0;border:4px solid var(--ink);border-radius:24%;display:grid;place-items:center;
-  backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 6px 0 var(--ink)}
-.card .back{background:radial-gradient(circle,rgba(255,255,255,.55) 0 18%,transparent 19%) 0 0/28% 28%,var(--berry)}
-.card .front{background:var(--tile);transform:rotateY(180deg)}
-.card .front .emoji,
-.card .front .art{font-size:calc(var(--s)*.6)}
-.card.matched .front{background:var(--sun)}
-.card.matched{animation:pop .45s}
+/* ---------- 翻翻樂 ---------- */
+.g-memory{position:relative;flex:1;width:100%;min-height:0;touch-action:none}
+/* 遊戲墊：車縫線＋小格子 */
+.memory-mat{position:absolute;border:4px solid #2F3A68;border-radius:30px;box-shadow:0 4px 0 #2F3A68,0 10px 18px rgba(47,58,104,.2);
+  background:repeating-conic-gradient(var(--mat2) 0 25%,var(--mat1) 0 50%) 0 0/56px 56px}
+.memory-mat::after{content:'';position:absolute;inset:3px;border-radius:23px;border:2.5px dashed #fff;pointer-events:none;opacity:.9}
+.memory-spot{position:absolute;width:var(--w);height:var(--h);border-radius:calc(var(--m)*.17);background:rgba(255,255,255,.5);box-shadow:inset 0 3px 6px rgba(47,58,104,.14);display:grid;place-items:center}
+.memory-spot svg{width:calc(var(--m)*.44);opacity:.5}
+/* 露比和收藏繩 */
+.memory-ruby{position:absolute;z-index:40;touch-action:none}
+.memory-ruby-in{position:absolute;inset:0;transform-origin:50% 96%;animation:memory-breathe 2.6s ease-in-out infinite;filter:drop-shadow(0 3px 2px rgba(47,58,104,.25))}
+.memory-ruby .art,.memory-ruby .emoji{position:absolute;inset:0;font-size:1em;width:100%;height:100%;display:grid;place-items:center}
+.memory-ruby .memory-joy,.memory-ruby.joy .memory-calm{opacity:0}
+.memory-ruby.joy .memory-joy{opacity:1}
+.memory-ruby.joy .memory-ruby-in{animation:memory-hooray .42s ease-in-out infinite}
+.memory-rope{position:absolute;pointer-events:none;transform-origin:50% 0}
+.memory-rope svg{display:block;overflow:visible}
+.memory-slot{position:absolute;border-radius:24%;border:2.5px dashed rgba(47,58,104,.5);background:rgba(255,255,255,.62);display:grid;place-items:center;transition:opacity .3s}
+.memory-slot svg{width:62%;opacity:.95;filter:drop-shadow(0 0 1px rgba(47,58,104,.55))}
+.memory-slot.full,.g-memory.won .memory-slot{opacity:0}
+.memory-peg{position:absolute;z-index:96;pointer-events:none;visibility:hidden;filter:drop-shadow(0 2px 1px rgba(47,58,104,.3))}
+.memory-peg svg{display:block;width:100%}
+.memory-peg.on{visibility:visible;animation:memory-peg .35s cubic-bezier(.3,1.8,.5,1)}
+.g-memory.won .memory-peg{visibility:hidden}
+/* 卡片：立體厚邊，翻的時候看得到側面 */
+.memory-card{position:absolute;left:0;top:0;width:var(--w);height:var(--h);perspective:820px;cursor:pointer;touch-action:none}
+.memory-in{position:absolute;inset:0;transform-style:preserve-3d}
+.memory-card.up .memory-in{transform:rotateY(180deg)}
+.memory-face{position:absolute;inset:0;border:3.5px solid #2F3A68;border-radius:calc(var(--m)*.17);backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;overflow:hidden}
+.memory-back{transform:translateZ(5px);background:var(--tile-img) center/calc(var(--m)*.46) calc(var(--m)*.46),linear-gradient(160deg,var(--a),var(--b) 78%)}
+.memory-front{transform:rotateY(180deg) translateZ(5px);background:radial-gradient(circle at 50% 46%,#fff 0 34%,#FFFBEF 60%,#FFF1D6)}
+/* 下緣的厚度 */
+.memory-in::before,.memory-in::after{content:'';position:absolute;left:0;right:0;top:6px;bottom:-6px;border-radius:calc(var(--m)*.17);border:3.5px solid #2F3A68;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 5px 7px rgba(47,58,104,.25)}
+.memory-in::before{background:var(--deep);transform:translateZ(1px)}
+.memory-in::after{background:#E7C98D;transform:rotateY(180deg) translateZ(1px)}
+.memory-edge{display:none;position:absolute;inset:0;border-radius:calc(var(--m)*.17);background:#2F3A68}
+.memory-edge:nth-of-type(2){background:#FFE9BE;transform:translateZ(2px)}
+.memory-edge:nth-of-type(3){background:#FFE9BE;transform:translateZ(-2px)}
+.memory-card.spin{z-index:120!important}
+.memory-card.spin .memory-edge{display:block}
+/* 卡背：花邊框、貓耳圓牌、光澤 */
+.memory-back::before{content:'';position:absolute;inset:calc(var(--m)*.045);border-radius:calc(var(--m)*.12);border:calc(var(--m)*.022 + 1px) dashed var(--trim);opacity:.95}
+.memory-back::after{content:'';position:absolute;inset:0;background:linear-gradient(128deg,rgba(255,255,255,.62) 0 13%,rgba(255,255,255,.16) 13% 26%,transparent 27% 72%,rgba(255,255,255,.2) 73% 79%,transparent 80%)}
+.memory-badge{width:calc(var(--m)*.72);filter:drop-shadow(0 3px 2px rgba(47,58,104,.3));transition:scale .12s}
+.memory-badge svg{display:block;width:100%}
+.memory-card:active .memory-badge{scale:.88}
+/* 牌面 */
+.memory-front::before{content:'';position:absolute;inset:calc(var(--m)*.04);border-radius:calc(var(--m)*.12);border:calc(var(--m)*.018 + 1.5px) solid var(--a);opacity:.85}
+.memory-front .art,.memory-front .emoji{position:relative;font-size:calc(var(--m)*.8);filter:drop-shadow(0 3px 2px rgba(47,58,104,.22))}
+.memory-card.magic .memory-front{background:radial-gradient(circle,#fff 0 22%,#FFF4C2 48%,#FFD76A)}
+.memory-card.magic .memory-front::before{border-color:#F3AC1E}
+/* 光澤掃過 */
+.memory-front::after{content:'';position:absolute;top:-20%;bottom:-20%;left:0;width:46%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);transform:translateX(-160%) skewX(-18deg);opacity:0}
+.memory-front.flash::after{animation:memory-shine .62s .18s ease-out}
+.memory-card.hit .memory-front{border-color:#E79A10;box-shadow:inset 0 0 0 4px #FFD35C}
+.memory-card.hit .memory-front .art,.memory-card.hit .memory-front .emoji{animation:memory-dance .5s ease-in-out infinite}
+.memory-card.oops .memory-front .art,.memory-card.oops .memory-front .emoji{filter:saturate(.55) drop-shadow(0 3px 2px rgba(47,58,104,.22))}
+.memory-card.moving .memory-back{box-shadow:inset 0 0 0 5px #FFD35C}
+.memory-stamp{position:absolute;width:40px;height:40px;margin:-20px;pointer-events:none;z-index:5;animation:memory-stamp .7s ease-out forwards}
+@keyframes memory-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025,.975)}}
+@keyframes memory-hooray{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9%) rotate(4deg)}}
+@keyframes memory-shine{0%{opacity:1;transform:translateX(-160%) skewX(-18deg)}100%{opacity:1;transform:translateX(320%) skewX(-18deg)}}
+@keyframes memory-peg{0%{transform:translateY(-14px) scale(1.5)}100%{transform:none}}
+@keyframes memory-dance{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.06)}}
+@keyframes memory-stamp{0%{transform:scale(1.6);opacity:0}25%{transform:scale(.92);opacity:.75}40%{transform:scale(1);opacity:.7}100%{transform:scale(1);opacity:0}}

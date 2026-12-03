@@ -1,20 +1,78 @@
-/* ---------- 救護車貼 OK 繃 ---------- */
-.bandage-game{flex:1;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-around}
-.bandage-patient{position:relative;width:var(--pet,300px);height:var(--pet,300px);touch-action:none}
-.bandage-patient>.bandage-animal{width:100%;height:100%;font-size:calc(var(--pet,300px)*.8)}
-.bandage-patient.healed-all>.bandage-animal{animation:boing .7s}
-/* 傷口：中心對準算好的位置（用 margin 置中，動畫的 transform 才不會把它推歪） */
-.bandage-cut{position:absolute;width:calc(var(--pet,300px)*.2);height:calc(var(--pet,300px)*.2);margin:calc(var(--pet,300px)*-.1) 0 0 calc(var(--pet,300px)*-.1);
-  display:grid;place-items:center;pointer-events:none}
-.bandage-cut>.art,.bandage-cut>.emoji{width:100%;height:100%;font-size:calc(var(--pet,300px)*.15);animation:cut-throb 1.6s ease-in-out infinite}
-@keyframes cut-throb{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-.bandage-cut.healed>.art,.bandage-cut.healed>.emoji{width:150%;height:150%;max-width:none;flex:none;rotate:var(--r,0deg);animation:pop .35s}
-.bandage-fly{position:fixed;z-index:60;pointer-events:none;transition:transform .4s cubic-bezier(.3,.8,.4,1)}
-.bandage-fly>.art,.bandage-fly>.emoji{width:100%;height:100%;font-size:calc(var(--s)*.6)}
-.bandage-heart{position:absolute;left:35%;top:2%;width:30%;height:30%;animation:boing .8s;pointer-events:none}
-.bandage-heart .art{width:100%;height:100%}
-.bandage-bay{gap:12px;align-items:flex-end;flex-wrap:nowrap}
-.bandage-amb,.bandage-kit{width:var(--s);height:var(--s);display:grid;place-items:center;flex:none}
-.bandage-amb .art,.bandage-amb .emoji,.bandage-kit .art,.bandage-kit .emoji{width:100%;height:100%;font-size:calc(var(--s)*.8)}
-.bandage-kit{width:calc(var(--s)*1.15);height:calc(var(--s)*1.15)}
-.bandage-pad{border-radius:24%}
+/* bandage 救護車 OK 繃：診療室鋪滿螢幕（用螢幕座標排）；牆壁延伸到上排按鈕後面 */
+.g-bandage{position:relative;flex:1;align-self:stretch;min-height:0;margin:-6px -12px -16px;touch-action:none}
+.g-bandage-view{position:fixed;inset:0;overflow:hidden;pointer-events:none;clip-path:inset(calc(80px + env(safe-area-inset-top,0px)) 0 0)}
+@supports selector(:has(a)){
+  .g-bandage-view{clip-path:none}
+  #game:has(.g-bandage) .bar{z-index:2}
+}
+.g-bandage-back,.g-bandage-back>svg{position:absolute;inset:0;display:block}
+.g-bandage-view>*{position:absolute}
+/* 窗戶和救護車 */
+.g-bandage-win>svg{display:block;overflow:visible;filter:drop-shadow(0 5px 0 #2F3A6830)}
+.g-bandage-lamp{opacity:0}
+.is-on .g-bandage-lamp{animation:bandage-lamp .5s steps(2,jump-none) infinite alternate}
+@keyframes bandage-lamp{from{opacity:0}to{opacity:.75}}
+/* 氣球 */
+.g-bandage-balloon{animation:bandage-float calc(2.4s + var(--i)*.5s) ease-in-out infinite alternate;transform-origin:50% 100%}
+.g-bandage-balloon svg{display:block;width:100%;height:auto;filter:drop-shadow(0 4px 2px #2F3A6828)}
+.g-bandage-balloon.is-popped{opacity:0}
+@keyframes bandage-float{from{transform:translateY(3px) rotate(-4deg)}to{transform:translateY(-8px) rotate(5deg)}}
+/* 小病人 */
+.g-bandage-patient.is-away{visibility:hidden}
+.g-bandage-body,.g-bandage-pose{position:absolute;inset:0;transform-origin:50% 92%}
+.g-bandage-pose{filter:drop-shadow(0 6px 3px #2F3A6838)}
+.g-bandage-pose>.art,.g-bandage-pose>.emoji{position:absolute;inset:0;width:100%;height:100%;font-size:calc(var(--pet)*.8);display:grid;place-items:center}
+.g-bandage-sad{animation:bandage-sad 2.6s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes bandage-sad{0%,100%{transform:scale(1)}50%{transform:scale(1.012,.985)}}
+.g-bandage-happy{opacity:0}
+.is-happy .g-bandage-happy{opacity:1}
+.is-happy .g-bandage-sad:not(:last-child){opacity:0}
+.g-bandage-patient:not(:has(.g-bandage-happy)) .g-bandage-sad{opacity:1!important}
+.is-well .g-bandage-pose{animation:bandage-dance .42s ease-in-out infinite alternate}
+@keyframes bandage-dance{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(4deg) translateY(-5%)}}
+/* 傷口：中心對準算好的位置，淡淡的，沒有框也沒有光圈 */
+.g-bandage-cut{position:absolute;width:calc(var(--pet)*.2);height:calc(var(--pet)*.2);margin:calc(var(--pet)*-.1) 0 0 calc(var(--pet)*-.1);display:grid;place-items:center;transition:scale .18s cubic-bezier(.3,1.6,.5,1)}
+.g-bandage-cut.is-near{scale:1.25}
+.g-bandage-sore{grid-area:1/1;width:100%;height:100%;display:grid;place-items:center}
+.g-bandage-sore>*{width:100%;height:100%;font-size:calc(var(--pet)*.15);animation:bandage-throb 1.6s ease-in-out infinite}
+@keyframes bandage-throb{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.g-bandage-dirt{grid-area:1/1;width:104%;z-index:1;transition:opacity .15s}
+.g-bandage-dirt svg{display:block;width:100%;height:auto}
+.g-bandage-dirt.is-gone{opacity:0!important;transition:opacity .25s}
+.g-bandage-cut.healed>.g-bandage-strip{width:calc(var(--pet)*.3);max-width:none;rotate:var(--r,0deg);animation:bandage-stick .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bandage-stick{0%{transform:scale(1.7);opacity:.4}55%{transform:scale(.86,.92);opacity:1}100%{transform:scale(1)}}
+.g-bandage-strip{display:block;width:100%;height:auto;overflow:visible}
+/* 想要哪一種 OK 繃 */
+.g-bandage-bubble{display:grid;place-items:center;background:#FFFDF7;border:4px solid #2F3A68;border-radius:46%;box-shadow:0 4px 0 #2F3A6840;visibility:hidden;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.g-bandage-bubble.is-on{visibility:visible;transform:scale(1)}
+.g-bandage-bubble>span{width:78%;rotate:-12deg}
+.g-bandage-bubble>i{position:absolute;border-radius:50%;background:#FFFDF7;border:3.5px solid #2F3A68}
+.g-bandage-bubble>i:nth-child(1){width:20%;aspect-ratio:1;left:2%;bottom:-14%}
+.g-bandage-bubble>i:nth-child(2){width:11%;aspect-ratio:1;left:-9%;bottom:-26%}
+/* 工具檯 */
+.g-bandage-tray{border:4px solid #2F3A68;border-radius:28px;background:linear-gradient(#ffffffb0,#ffffff00 26%),linear-gradient(var(--t0),var(--t1));box-shadow:0 5px 0 #2F3A68,inset 0 -8px 0 #2F3A6818}
+.g-bandage-tray::before{content:"";position:absolute;inset:9px;border-radius:20px;border:3px dashed #ffffffc0}
+.g-bandage-kit{display:grid;place-items:center;filter:drop-shadow(0 4px 0 #2F3A6830)}
+.g-bandage-kit>*{width:100%;height:100%}
+.g-bandage-stack{display:grid;place-items:center;scale:.9;transition:scale .25s cubic-bezier(.3,1.6,.5,1)}
+.g-bandage-stack.is-on{scale:1.1}
+.g-bandage-stack>i{position:absolute;left:4%;right:4%;bottom:2%;height:34%;border-radius:50%;background:#FFFDF7;border:3px solid #2F3A68;box-shadow:0 4px 0 #2F3A6850}
+.g-bandage-stack.is-on>i{background:#FFE89A}
+.g-bandage-stack>.g-bandage-strip{position:absolute;width:86%;left:7%;top:14%;rotate:-10deg;filter:drop-shadow(0 2px 0 #2F3A6830)}
+.g-bandage-stack>.g-bandage-strip:nth-of-type(1){translate:0 22%}
+.g-bandage-stack>.g-bandage-strip:nth-of-type(2){translate:0 8%}
+.g-bandage-stack>.g-bandage-strip:nth-of-type(3){translate:0 -6%}
+.g-bandage-stack{animation:bandage-in .4s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:calc(var(--i)*.09s)}
+@keyframes bandage-in{from{transform:scale(0)}}
+.g-bandage-stack.is-on>.g-bandage-strip:nth-of-type(3){animation:bandage-ready .7s ease-in-out infinite alternate}
+@keyframes bandage-ready{from{transform:translateY(0)}to{transform:translateY(-14%) rotate(3deg)}}
+.g-bandage-tool{left:0;top:0;display:grid;place-items:center;z-index:5;will-change:transform;filter:drop-shadow(0 6px 3px #2F3A6840)}
+.g-bandage-tool>*{width:100%;height:100%}
+.g-bandage-tool.is-strip.is-home{opacity:0}
+.g-bandage-tool .g-bandage-strip{height:auto}
+.g-bandage-merc{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(.12)}
+.g-bandage-tool.is-ok .g-bandage-merc{fill:#6FD08A}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .g-bandage-back::after{content:"";position:absolute;inset:0;background:#1d2350;opacity:.34}
+  :root:not([data-theme="light"]) :is(.g-bandage-win){filter:brightness(.9)}
+}

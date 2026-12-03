@@ -1,14 +1,55 @@
-/* Puzzle tiles share a square picture, including its transparent pink backing. */
-.puzzle-game{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
-.puzzle-frame{border:4px solid #2F3A68;border-radius:18px;background:#FFE5EF;box-shadow:0 5px 0 #2F3A68}
-.puzzle-board{position:relative;width:var(--s);height:var(--s);display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr)}
-.puzzle-picture{position:absolute;inset:0;background:var(--picture) center/100% 100% no-repeat;pointer-events:none;border-radius:14px}
-.puzzle-cell{position:relative;min-width:0;min-height:0;border:2px dashed rgba(47,58,104,.4);border-radius:12px;background-origin:border-box}
-.puzzle-cell.filled{background-image:var(--picture);background-color:#FFE5EF;border:3px solid #2F3A68;animation:pop .4s}
-.puzzle-tray{display:grid;grid-template-columns:repeat(var(--cols),calc(var(--s)/var(--cols)));gap:10px;padding-bottom:6px}
-.puzzle-tile{width:calc(var(--s)/var(--cols));height:calc(var(--s)/var(--rows));border:3px solid #2F3A68;border-radius:12px;background-color:#FFE5EF;background-image:var(--picture);background-origin:border-box;background-repeat:no-repeat;box-shadow:none}
-.puzzle-complete{display:none;background-color:#FFE5EF}
-.puzzle-finished .puzzle-complete{display:block;animation:puzzle-happy .7s ease-in-out}
-@keyframes puzzle-happy{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-12px) scale(1.04)}65%{transform:translateY(0) scale(.98)}}
-.piece.puzzle-tile.dragging{box-shadow:none}
-.puzzle-cell.drop-over{outline-offset:-5px;scale:1;background-color:rgba(255,211,92,.35)}
+/* ---------- 拼圖：凹凸拼片 ---------- */
+.g-puzzle{position:relative;flex:1;width:100%;min-height:0;touch-action:none}
+/* 畫框 */
+.puzzle-frame{position:absolute;z-index:2;border-radius:22px;transform-origin:50% 100%;
+  background:linear-gradient(135deg,#ffffff8c 0 8%,transparent 30% 72%,#b3326a40),linear-gradient(#FFB3CF,#FF86B0 55%,#EC5F95);box-shadow:inset 0 0 0 4px #2F3A68,inset 0 8px 0 #FFD6E6,0 6px 0 #2F3A68,0 12px 16px rgba(47,58,104,.26)}
+.puzzle-frame::before{content:'';position:absolute;inset:6px;border-radius:17px;border:2px dashed #ffffffb0;pointer-events:none}
+.puzzle-nail{position:absolute;top:-7px;width:20px;height:20px;border-radius:50%;border:3px solid #2F3A68;background:radial-gradient(circle at 36% 30%,#FFF8D6 0 18%,#FFD35C 55%,#E3A52C);z-index:3;pointer-events:none}
+.puzzle-nail.l{left:16%}
+.puzzle-nail.r{right:16%}
+.puzzle-board{position:absolute;inset:var(--edge,13px);border-radius:12px;overflow:hidden;background:#FFF6E8;box-shadow:0 0 0 3px #2F3A68;touch-action:none}
+.puzzle-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.puzzle-peek{opacity:0}
+.puzzle-board::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 4px 8px rgba(47,58,104,.28);pointer-events:none}
+/* 每一格洞的形狀 */
+.puzzle-holes{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.puzzle-holes path{fill:#FFD35C;fill-opacity:0;stroke:#fff;stroke-width:4;stroke-opacity:0;transition:fill-opacity .12s}
+.puzzle-holes path.hot{fill-opacity:.6;stroke-opacity:1}
+.puzzle-holes path.gone{opacity:0}
+.puzzle-holes path.no{animation:puzzle-no .36s}
+.puzzle-holes path.help{animation:puzzle-help .7s ease-in-out infinite}
+.puzzle-cell{position:absolute;pointer-events:none}
+/* 盤子 */
+.puzzle-tray{position:absolute;z-index:1;border-radius:24px;touch-action:none;background:
+  radial-gradient(circle,#ffffff9c 0 4px,transparent 4.5px) 0 0/30px 30px,radial-gradient(circle,#ffffff9c 0 4px,transparent 4.5px) 15px 15px/30px 30px,linear-gradient(#CFEFFF,#AEDDFB);box-shadow:inset 0 0 0 4px #2F3A68,inset 0 14px 12px -4px rgba(47,88,150,.36),0 6px 0 #2F3A68}
+/* 拼片：陰影畫在圖裡，拖動時不加任何 CSS 陰影 */
+.puzzle-piece{position:absolute;left:0;top:0;transition-property:none;z-index:10;touch-action:none;cursor:grab;will-change:transform;opacity:0}
+.g-puzzle.show .puzzle-piece{opacity:1}
+.puzzle-piece.fly{z-index:30}
+.puzzle-piece.drag{z-index:60;cursor:grabbing}
+.puzzle-face{position:absolute;display:block}
+.g-puzzle:not(.open) .puzzle-board::after{opacity:0}
+/* 光波、閃光 */
+.puzzle-wave{position:absolute;width:100px;height:100px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 38%,#ffffff 56%,#FFE98A 62%,transparent 70%);transform:translate(-50%,-50%) scale(0)}
+.puzzle-shine{position:absolute;top:-30%;bottom:-30%;left:0;width:46%;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,#ffffffd9 45%,#fff 52%,transparent);transform:translateX(-140%) rotate(18deg)}
+.puzzle-shine.go{animation:puzzle-shine .8s ease-in-out}
+/* 拼好以後：活起來的圖 */
+.puzzle-live{position:absolute;inset:0;opacity:0;transition:opacity .25s;pointer-events:none;overflow:hidden}
+.g-puzzle.done .puzzle-live{opacity:1}
+.g-puzzle.done .puzzle-frame{background:linear-gradient(135deg,#ffffff99 0 8%,transparent 30% 72%,#b36a0040),linear-gradient(#FFE89A,#FFC94A 55%,#F0A62E)}
+.puzzle-actor{position:absolute;display:grid;place-items:center;transform-origin:50% 96%}
+.puzzle-actor .art,.puzzle-actor .emoji{font-size:1em}
+.g-puzzle.done .puzzle-actor{animation:puzzle-hop .62s ease-in-out var(--d) infinite}
+.g-puzzle.done .mv-jump{animation:puzzle-jump .72s ease-in-out infinite}
+.g-puzzle.done .mv-float{animation:puzzle-float 1.1s ease-in-out var(--d) infinite}
+.g-puzzle.done .mv-swim{animation:puzzle-swim 1.1s ease-in-out infinite}
+.g-puzzle.done .mv-breathe{animation:puzzle-breathe 1.2s ease-in-out infinite}
+.g-puzzle.done .mv-still{animation:none}
+@keyframes puzzle-no{0%{fill:#FF9D9D;fill-opacity:.6;transform:translateX(0)}25%{transform:translateX(-7px)}50%{fill:#FF9D9D;fill-opacity:.5;transform:translateX(6px)}75%{transform:translateX(-4px)}}
+@keyframes puzzle-help{50%{fill-opacity:.75;stroke-opacity:1}}
+@keyframes puzzle-shine{0%{transform:translateX(-140%) rotate(18deg);opacity:1}100%{transform:translateX(300%) rotate(18deg);opacity:1}}
+@keyframes puzzle-jump{0%,100%{transform:scale(1.06,.94)}45%{transform:translateY(-11%) scale(.97,1.04)}}
+@keyframes puzzle-hop{0%,100%{transform:scale(1.08,.92)}45%{transform:translateY(-18%) scale(.95,1.06)}}
+@keyframes puzzle-float{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12%) rotate(6deg)}}
+@keyframes puzzle-swim{0%,100%{transform:translateY(3%) rotate(-5deg)}50%{transform:translateY(-8%) rotate(5deg) scale(1.03)}}
+@keyframes puzzle-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.05,.97)}}
