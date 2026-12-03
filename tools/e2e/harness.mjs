@@ -30,9 +30,10 @@ export async function launch({width = 375, height = 667, dark = false, reduced =
   const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--disable-extensions', '--mute-audio', '--hide-scrollbars',
     '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', 'about:blank'], {stdio: 'ignore'});
   const portFile = join(dir, 'DevToolsActivePort');
-  for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
-  await sleep(150);
-  const port = readFileSync(portFile, 'utf8').split('\n')[0].trim();
+  // 電腦忙的時候瀏覽器可能要很久才開好，檔案也可能剛好被占用
+  let port = '';
+  for (let i = 0; i < 400 && !port; i++) { await sleep(100); try { port = readFileSync(portFile, 'utf8').split('\n')[0].trim(); } catch { /* not ready */ } }
+  if (!port) throw new Error('browser did not start');
   let target;
   for (let i = 0; i < 50 && !target; i++) {
     try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page'); } catch { /* not ready */ }
@@ -99,16 +100,18 @@ export async function launch({width = 375, height = 667, dark = false, reduced =
       for(const e of document.querySelectorAll('#stage button,#stage .piece,#stage [data-tap]')){if(!vis(e))continue;const r=e.getBoundingClientRect();if(Math.min(r.width,r.height)<40)out.push('small-target '+e.className+' '+Math.round(r.width)+'x'+Math.round(r.height))}
       const st=document.querySelector('#stage');if(st.scrollHeight>st.clientHeight+3)out.push('stage-overflow '+st.scrollHeight+'>'+st.clientHeight);
       return [...new Set(out)].slice(0,12)})()`),
-    async close() { try { ws.close(); } catch { /* closed */ } proc.kill(); server.close(); await sleep(300); try { rmSync(dir, {recursive: true, force: true}); } catch { /* locked */ } }
+    async close() { try { await Promise.race([send('Browser.close'), sleep(1500)]); ws.close(); } catch { /* closed */ } proc.kill(); server.close(); await sleep(400); try { rmSync(dir, {recursive: true, force: true}); } catch { /* locked */ } }
   };
   return page;
 }
 
 // 用遊戲自己給的「下一步」（idleHint）以真的觸控玩到過關。回傳 {done,moves,ms,stuck}
-export async function playRound(page, {timeout = 90000, verbose = false} = {}) {
+export async function playRound(page, {timeout = 90000, verbose = false, midShot = ''} = {}) {
   const t0 = Date.now(), startStars = await page.eval('stars');
   let moves = 0, idle = 0, lastKey = '', same = 0;
   while (Date.now() - t0 < timeout) {
+    // 兩步之間截圖，不會干擾觸控座標
+    if (midShot && Date.now() - t0 > 2500) { await page.shot(midShot); midShot = ''; }
     if (await page.eval('stars') > startStars) return {done: true, moves, ms: Date.now() - t0};
     const m = await page.eval(`(()=>{const h=window.__hint;if(!h||h.gen!==gen)return null;let p;try{p=h.next()}catch(e){return {err:String(e)}}
       if(!p)return null;const c=e=>{const r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]};

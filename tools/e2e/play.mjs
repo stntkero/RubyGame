@@ -17,13 +17,16 @@ try {
       await sleep(350);
       const audit = await page.audit();
       if (shots) await page.shot(join(shots, `${game}-d${diff}-r${r + 1}-start.png`));
-      const mid = shots ? sleep(2500).then(() => page.shot(join(shots, `${game}-d${diff}-r${r + 1}-mid.png`)).catch(() => {})) : null;
-      const res = await playRound(page, {verbose: a.includes('--verbose'), timeout: +opt('timeout', 90000)});
-      await mid;
+      const res = await playRound(page, {verbose: a.includes('--verbose'), timeout: +opt('timeout', 90000), midShot: shots && join(shots, `${game}-d${diff}-r${r + 1}-mid.png`)});
       report.runs.push({diff, round: r + 1, ...res, ...(audit.length ? {audit} : {})});
       if (!res.done) { if (shots) await page.shot(join(shots, `${game}-d${diff}-r${r + 1}-STUCK.png`)); break; }
-      // 等慶祝動畫；滿五關會出現獎勵畫面，點「再玩一次」
-      for (let i = 0; i < 80; i++) { await sleep(100); if (await page.eval("!document.querySelector('#endPanel').hidden")) { await sleep(500); await page.eval("document.querySelector('.end-again').click()"); break; } if (await page.eval("document.querySelector('#cheer').hidden&&window.__hint&&window.__hint.gen===gen")) break; }
+      // 等歡呼出現 → 消失 → 下一關（滿五關是獎勵畫面，點「再玩一次」）
+      const g0 = await page.eval('gen');
+      for (let i = 0; i < 150; i++) {
+        await sleep(100);
+        if (await page.eval("!document.querySelector('#endPanel').hidden")) { await sleep(500); await page.eval("document.querySelector('.end-again').click()"); await sleep(400); break; }
+        if (await page.eval(`gen!==${g0}&&document.querySelector('#cheer').hidden&&window.__hint&&window.__hint.gen===gen`)) break;
+      }
     }
   }
   report.errors = [...new Set(page.errors)];

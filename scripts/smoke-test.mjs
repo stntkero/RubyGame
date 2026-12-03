@@ -95,8 +95,8 @@ const gamesContext=vm.createContext({GAMES:{}});
 for(const script of scripts.filter(p=>p.startsWith('js/games/')))vm.runInContext(read(script),gamesContext);
 for(const g of CATALOG)assert.equal(typeof gamesContext.GAMES[g.id],'function',`Unregistered game: ${g.id}`);
 for(const file of ['index.html',...scripts]){
-  for(const m of read(file).matchAll(/(?:data-art="|\bart\(')([a-z0-9_]+)(?:"|')/g))
-    assert.ok(ASSETS[m[1]],`Unknown asset ${m[1]} in ${file}`);
+  for(const m of read(file).matchAll(/(?:data-art="([a-z0-9_]+)"|\bart\('([a-z0-9_]+)'(?!\s*\+))/g))
+    assert.ok(ASSETS[m[1]||m[2]],`Unknown asset ${m[1]||m[2]} in ${file}`);
 }
 ASSETS.dog.img='assets/img/dog.webp';
 assert.match(art('dog','goods'),/^<img class="art goods".*alt="" draggable="false".*onerror="artFallback\(this\)">$/);

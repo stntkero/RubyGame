@@ -75,7 +75,7 @@ const FX=(()=>{
       const g=gen;let id=0,prev=0,off=false;
       const step=now=>{
         if(off||g!==gen)return;
-        const dt=prev?Math.min(.034,(now-prev)/1000):.016;prev=now;
+        const dt=prev?Math.min(.05,(now-prev)/1000):.016;prev=now; // 慢手機最低 20fps 才會慢動作
         if(fn(dt,now/1000)===false){off=true;return}
         id=requestAnimationFrame(step);
       };
