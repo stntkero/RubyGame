@@ -79,7 +79,7 @@ for(const reduced of [false,true]){
   const t=setup(),screens=Object.fromEntries(['home','game','house','progress','cheer','cheerEmoji','starCount'].map(k=>['#'+k,new Element()]));
   Object.assign(t.ctx,{$:s=>s==='#stage'?t.stage:screens[s],resetHomeRubyIdle(){},stopRoomRuby(){},paintHomeRuby(){},
     renderStaticArt(){},stars:0,store:{set(){}},say(){},hushVoice(){},sfx:{win(){}},pick:a=>a.slice(0,1),PRAISE:['yay'],
-    gameInfo:()=>({cat:'brain'}),gameLevel:(r,d)=>r+d*2+2,remember(){},endParty(){},hideEnd(){},endLaunch(){},closeHomeShop(){},lobbyLeave(){},lobbyEnter(){},flyProgress(){},reduceMotion:true,comfortPeek:null,showEnd(){},partyNext(){},buildLobby(){},party:null,FX:{sweep(){}},document:{body:t.body,createElement:()=>new Element()},
+    gameInfo:()=>({cat:'brain'}),gameLevel:(r,d)=>r+d*2+2,remember(){},endParty(){},hideEnd(){},endLaunch(){},closeHomeShop(){},gachaReset(){},lobbyLeave(){},lobbyEnter(){},flyProgress(){},reduceMotion:true,comfortPeek:null,showEnd(){},partyNext(){},buildLobby(){},party:null,FX:{sweep(){}},document:{body:t.body,createElement:()=>new Element()},
     requestAnimationFrame:fn=>t.setTimeout(fn,16),art:()=>'',confetti(){}});
   const main=read('js/main.js');
   vm.runInContext(main.slice(main.indexOf('/* ---------- 流程'),main.indexOf("document.querySelectorAll('.home-btn")),t.ctx);

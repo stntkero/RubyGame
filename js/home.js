@@ -87,7 +87,7 @@ function homeItemButton(it,shop=false){
   });return b;
 }
 function renderHouse(){
-  stopRoomRuby();
+  stopRoomRuby();gachaReset();
   $('#houseStars').textContent=stars;
   document.querySelectorAll('[data-house-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.houseTab===houseTab)));
   const content=$('#houseContent');content.replaceChildren();
@@ -100,23 +100,7 @@ function renderHouse(){
     // 換裝會整個重畫：圖同步解碼才不會閃一下
     content.querySelectorAll('img').forEach(i=>{i.decoding='sync'});
   }else if(houseTab==='room'){renderRoom(content);content.querySelectorAll('img').forEach(i=>{i.decoding='sync'})}
-  else{
-    const album=div('album');album.setAttribute('aria-label','貼紙簿');
-    const stickers=store.get('stickers',[]);
-    if(!stickers.length)album.innerHTML=art('sticker_album','empty-album');
-    stickers.slice().reverse().forEach(st=>{
-      const id=EMOJI_IDS[st.e];
-      if(id)album.insertAdjacentHTML('beforeend',art(id,st.big?'big':''));
-      else {const e=document.createElement('span');e.className='emoji'+(st.big?' big':'');e.textContent=st.e;album.append(e)}
-    });
-    // 摸摸貼紙：跳一下、唱一個音
-    album.addEventListener('click',e=>{
-      const i=[...album.children].findIndex(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom}),el=album.children[i];
-      if(!el||!stickers.length)return;
-      sfx.note(i%10);buzz(10);FX.pop(el,1.35,420);FX.burst(el,{n:6,size:6,speed:170});
-    });
-    content.append(album);
-  }
+  else renderStickers(content);
 }
 function renderRoom(content){
   const scene=div('room-scene');scene.id='roomScene';scene.setAttribute('aria-label','露比的房間');
@@ -313,12 +297,11 @@ function initRubyHome(){
   homeState={stars,owned:Array.isArray(owned)?[...new Set(owned.filter(id=>homeItem(id)))]:[],worn:{},room:[]};
   WEARABLES.forEach(it=>{if(worn&&(worn[it.id]===true||worn[it.slot]===it.id)&&homeState.owned.includes(it.id))homeState.worn[it.id]=true});
   if(Array.isArray(room))room.forEach(p=>{if(p)homePlace(homeState,p.id,p.x,p.y)});
-  const icons={wardrobe:'pink_bow',room:'room_bed',stickers:'rainbow'},labels={wardrobe:'衣櫃',room:'房間',stickers:'貼紙'};
+  const icons={wardrobe:'pink_bow',room:'room_bed',stickers:'gacha_icon'},labels={wardrobe:'衣櫃',room:'房間',stickers:'扭蛋機'};
   document.querySelectorAll('[data-house-tab]').forEach(b=>{
-    // 貼紙簿是舊版留下的：現在不再發貼紙，只有舊存檔裡有貼紙才顯示
-    if(b.dataset.houseTab==='stickers')b.hidden=!store.get('stickers',[]).length;
     b.innerHTML=art(icons[b.dataset.houseTab]);b.onclick=()=>{
       sfx.pop();houseTab=b.dataset.houseTab;renderHouse();
+      if(houseTab==='stickers')say(homeState.stars>=GACHA_PRICE?'轉轉看！':'星星不夠，再去玩遊戲吧');
       if(houseTab==='room')say(ROOM_ITEMS.some(it=>homeState.owned.includes(it.id))?'把家具拖進房間':'去商店買家具吧');
     };
   });

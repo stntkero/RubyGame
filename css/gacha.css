@@ -1,0 +1,68 @@
+/* 扭蛋機＋貼紙簿（js/gacha.js）。機器圖上的搖桿、出口位置用變數，換圖時只要調這幾個數字 */
+.gacha{--crank-x:49.7%;--crank-y:69.6%;--crank-size:26%;--chute-x:49.7%;--chute-y:86.4%;--price-y:54.3%;
+  flex:1;min-height:0;width:100%;max-width:760px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.gacha-stage{position:relative;flex:1;min-height:0;width:100%;display:grid;place-items:center;container-type:size}
+.gacha-machine{position:relative;width:min(100cqw,100cqh);height:min(100cqw,100cqh);background:none;border:0;padding:0;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.gacha-machine .gacha-body{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;font-size:min(40vh,70vw);line-height:1}
+.gacha-crank{position:absolute;left:var(--crank-x);top:var(--crank-y);width:var(--crank-size);aspect-ratio:1;translate:-50% -50%;pointer-events:none;display:grid;place-items:center}
+.gacha-crank .art,.gacha-crank .emoji{width:100%;height:100%;object-fit:contain;font-size:min(9vh,16vw)}
+.gacha-chute{position:absolute;left:var(--chute-x);top:var(--chute-y);width:14%;aspect-ratio:1;translate:-50% -50%;pointer-events:none}
+.gacha-price{position:absolute;left:50%;top:var(--price-y);translate:-50% -50%;display:flex;gap:2px;padding:3px 8px;border-radius:999px;background:#FFFDF7;border:3px solid #2F3A68;box-shadow:0 3px 0 #2F3A68;pointer-events:none;font-size:min(4.2vh,7vw)}
+.gacha-price .art{width:1em;height:1em}
+/* 可以轉的時候搖桿輕輕晃，邀請小孩來轉 */
+.gacha.can-spin .gacha-crank .art,.gacha.can-spin .gacha-crank .emoji{animation:gacha-invite 2.4s ease-in-out infinite}
+@keyframes gacha-invite{0%,70%,100%{rotate:0deg}78%{rotate:-14deg}86%{rotate:12deg}94%{rotate:-5deg}}
+.gacha:not(.can-spin) .gacha-price{opacity:.75}
+/* 扭蛋 */
+.gacha-capsule{position:absolute;width:clamp(64px,13vh,96px);aspect-ratio:1;translate:-50% -50%;border:0;padding:0;background:none;cursor:pointer;z-index:2;filter:drop-shadow(0 4px 0 #2F3A6855);animation:gacha-bob 1.6s .8s ease-in-out infinite}
+.gacha-capsule i{position:absolute;left:0;right:0;height:50%;border:4px solid #2F3A68;box-sizing:border-box;transition:transform .32s ease-out,opacity .32s}
+.gacha-capsule .cap-top{top:0;border-radius:999px 999px 0 0;border-bottom-width:2px;background:radial-gradient(circle at 32% 34%,#fff 0 12%,#ffffffaa 13% 18%,transparent 19%),var(--c1)}
+.gacha-capsule .cap-bot{bottom:0;border-radius:0 0 999px 999px;border-top-width:2px;background:linear-gradient(#ffffff80,transparent 60%),var(--c2)}
+.gacha-capsule.open{animation:none}
+.gacha-capsule.open .cap-top{transform:translate(-30%,-90%) rotate(-40deg);opacity:0}
+.gacha-capsule.open .cap-bot{transform:translate(30%,80%) rotate(30deg);opacity:0}
+@keyframes gacha-bob{0%,100%{transform:none}50%{transform:translateY(-8px) rotate(-6deg)}}
+/* 貼紙簿按鈕：下面的條是每一頁集了多少 */
+.gacha-book{flex-shrink:0;display:flex;align-items:center;gap:12px;padding:6px 16px 6px 8px;border-radius:24px;background:linear-gradient(#ffffff90,#fff0 55%),#FFD9E8;border:3px solid #2F3A68;box-shadow:0 4px 0 #2F3A68;cursor:pointer}
+.gacha-book .gacha-book-art{width:min(10vh,76px);height:min(10vh,76px);object-fit:contain;font-size:min(8vh,60px)}
+.gacha-bar{display:flex;gap:5px}
+.gacha-bar i{width:clamp(14px,4vw,22px);height:clamp(30px,6vh,44px);border:3px solid #2F3A68;border-radius:8px;background:linear-gradient(to top,#FF8FB9 calc(var(--p)*100%),#fff calc(var(--p)*100%))}
+.gacha-bar.shiny i{background:linear-gradient(to top,#FFD35C calc(var(--p)*100%),#fff calc(var(--p)*100%))}
+/* 打開扭蛋：大大的貼紙 */
+.gacha-reveal{position:absolute;inset:0;z-index:25;display:grid;place-items:center;background:#2F3A6866;cursor:pointer;overflow:hidden}
+.gacha-rays{position:absolute;width:160vmax;aspect-ratio:1;background:repeating-conic-gradient(#FFF3B0 0 10deg,#FFD9E8 10deg 20deg);opacity:.55;animation:gacha-spin 14s linear infinite;-webkit-mask:radial-gradient(circle,#000 10%,transparent 60%);mask:radial-gradient(circle,#000 10%,transparent 60%)}
+.gacha-reveal.shiny .gacha-rays{background:repeating-conic-gradient(#FFD35C 0 10deg,#FFF8D6 10deg 20deg);opacity:.8}
+@keyframes gacha-spin{to{rotate:360deg}}
+.gacha-sticker{position:relative;width:min(62vw,46vh);aspect-ratio:1;display:grid;place-items:center}
+.gacha-sticker .art{width:100%;height:100%;object-fit:contain}
+.gacha-sticker .emoji{font-size:min(44vw,34vh)}
+.gacha-reveal.shiny .gacha-sticker .art,.album-slot.shiny .art{filter:drop-shadow(0 0 6px #FFD35C) drop-shadow(0 0 14px #FFE98A) saturate(1.15)}
+.gacha-reveal.shiny .gacha-sticker::after,.album-slot.shiny::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(circle at 18% 22%,#fff 0 2.5%,transparent 3%),radial-gradient(circle at 82% 30%,#fff 0 2%,transparent 2.5%),radial-gradient(circle at 70% 84%,#fff 0 3%,transparent 3.5%);animation:gacha-twinkle 1.4s ease-in-out infinite}
+@keyframes gacha-twinkle{50%{opacity:.2;scale:.9}}
+/* 貼紙簿 */
+.album-sheet{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);
+  background:radial-gradient(circle at 20% 10%,#fff 0 2px,transparent 3px) 0 0/34px 34px,#FFE9F2;color:#2F3A68;animation:shop-in .26s ease-out}
+.album-head{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.album-tabs{flex:1;min-width:0;display:flex;gap:5px;padding:4px 2px 6px}
+.album-tab{position:relative;flex:1 1 0;min-width:0;max-width:64px;aspect-ratio:1;border-radius:16px;border:3px solid #2F3A68;padding:4px;cursor:pointer;
+  background:conic-gradient(#FF8FB9 calc(var(--p,0)*360deg),#fff 0);box-shadow:0 3px 0 #2F3A68}
+.album-tab .art,.album-tab .emoji{width:100%;height:100%;object-fit:contain;font-size:30px;background:#FFFDF7;border-radius:10px}
+.album-tab.full{background:conic-gradient(#FFD35C calc(var(--p,0)*360deg),#FF8FB9 0)}
+.album-tab.shiny{box-shadow:0 3px 0 #2F3A68,0 0 10px #FFD35C}
+.album-tab[aria-pressed="true"]{transform:translateY(-3px) scale(1.08);box-shadow:0 5px 0 #2F3A68,0 0 0 3px #fff}
+.album-page{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:10px;padding:12px;border-radius:24px;background:#FFFDF7;border:3px solid #2F3A68;box-shadow:0 5px 0 #2F3A68;touch-action:pan-y}
+.album-page.old{grid-template-rows:none;grid-auto-rows:minmax(80px,auto);grid-template-columns:repeat(auto-fill,minmax(80px,1fr));overflow:auto}
+.album-slot{position:relative;min-height:0;display:grid;place-items:center;border:3px dashed #2F3A6833;border-radius:18px;background:#FFF5F9;padding:4px;cursor:pointer}
+.album-slot.have{border-style:solid;border-color:#FFC3DA;background:#fff}
+.album-slot .art{width:100%;height:100%;object-fit:contain;min-height:0}
+.album-slot .emoji{font-size:clamp(40px,11vh,80px)}
+.album-slot:not(.have) .art,.album-slot:not(.have) .emoji{filter:brightness(0);opacity:.1}
+@media(orientation:landscape) and (max-height:600px){
+  .gacha{flex-direction:row;justify-content:center;align-items:stretch}
+  .gacha-book{flex-direction:column;padding:8px;align-self:center}
+  .gacha-bar{flex-wrap:wrap;justify-content:center;max-width:90px}
+  .gacha-bar i{height:22px}
+  .album-page{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.gacha-rays,.gacha-capsule,.gacha.can-spin .gacha-crank .art{animation:none!important}}

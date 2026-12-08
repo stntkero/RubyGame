@@ -4,7 +4,7 @@ const CACHE_PREFIX = 'ruby-pwa-';
 const CACHE_NAME = CACHE_PREFIX + SW_VERSION;
 const APP_SHELL = [
   './index.html', './manifest.webmanifest',
-  './css/style.css', './css/lobby.css', './css/games/shop.css', './css/games/shadow.css', './css/games/memory.css',
+  './css/style.css', './css/lobby.css', './css/gacha.css', './css/games/shop.css', './css/games/shadow.css', './css/games/memory.css',
   './css/games/color.css', './css/games/fire.css', './css/games/bandage.css', './css/games/maze.css', './css/games/feed.css',
   './css/games/puzzle.css', './css/games/pattern.css', './css/games/size.css', './css/games/hide.css', './css/games/pour.css',
   './css/games/screw.css', './css/games/merge.css', './css/games/mergeboard.css', './css/games/shelf.css', './css/games/pop.css',
@@ -20,7 +20,7 @@ const APP_SHELL = [
   './js/games/jam.js', './js/games/blocks.js', './js/games/hex.js', './js/games/slide.js', './js/games/tiles.js',
   './js/games/sleepy.js', './js/games/odd.js', './js/games/numball.js', './js/games/nummerge.js', './js/games/cards.js',
   './js/games/rocket.js', './js/games/hole.js', './js/games/tower.js', './js/games/candle.js', './js/games/garden.js',
-  './js/games/sea.js', './js/ruby.js', './js/home.js', './js/device.js', './js/lobby.js', './js/main.js'
+  './js/games/sea.js', './js/ruby.js', './js/home.js', './js/gacha.js', './js/device.js', './js/lobby.js', './js/main.js'
 ];
 
 const FONT_CSS = 'fonts.googleapis.com', FONT_FILES = 'fonts.gstatic.com';

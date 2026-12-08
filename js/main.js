@@ -61,7 +61,7 @@ function startGame(name,inParty=false){
 }
 var reloadOnHome=false; // 有新版待套用時，回首頁就重新整理
 function goHome(){
-  stopHints();gen++;FX.sweep();endParty();hideEnd();endLaunch();closeHomeShop();hushVoice();hidePeek();
+  stopHints();gen++;FX.sweep();endParty();hideEnd();endLaunch();closeHomeShop();gachaReset();hushVoice();hidePeek();
   current=null;relayout=null;$('#cheer').hidden=true;stage.innerHTML='';
   buildLobby();show('home');paintHomeRuby();lobbyEnter();
   if(reloadOnHome)location.reload();

@@ -52,6 +52,7 @@ document.addEventListener('click',()=>{try{if(!history.state)history.pushState({
 addEventListener('popstate',()=>{
   if(!$('#home').hidden)return;
   if(!$('#houseShop').hidden){closeHomeShop();trapBack();return}
+  if(albumOpen()){closeAlbum();trapBack();return}
   goHome();
 });
 
