@@ -25,7 +25,7 @@ function nextRound(){
   stopHints();gen++;won=false;relayout=null;FX.sweep();renderProgress();stage.innerHTML='';
   const g=gen,info=gameInfo(current);
   if(round>0&&info?.every)say(info.say);
-  relayout=GAMES[current](stage,round+diff*2,()=>{if(g===gen)roundDone()});
+  relayout=GAMES[current](stage,gameLevel(round,diff),()=>{if(g===gen)roundDone()});
   relayout();
   // 只淡入（不能縮放或移動：遊戲一開始就要量位置）
   if(!reduceMotion)stage.animate?.([{opacity:0},{opacity:1}],240);

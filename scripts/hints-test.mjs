@@ -42,16 +42,16 @@ function setup(diff=1,reduceMotion=false){
   vm.runInContext(hintCode,ctx);
   return {ctx,stage,body,observers,...time};
 }
-for(const diff of [1]){ // 普通：5 秒就示範
+for(const diff of [1]){ // 普通：8 秒就示範（第一關 5 秒）
   const t=setup(diff);let calls=0;
   const from=t.stage.firstElementChild,to=new Element();
   const stop=t.ctx.idleHint(()=>{calls++;return {from,to}});
-  t.advance(4999);assert.equal(calls,0);t.advance(1);assert.equal(calls,1);
+  t.advance(7999);assert.equal(calls,0);t.advance(1);assert.equal(calls,1);
   assert.equal(t.body.children.length,1);assert.equal(t.body.children[0].innerHTML,'hint_paw');
   assert.equal(t.body.children[0].style['--hx'],'120px');
   t.advance(7999);assert.equal(calls,1);t.advance(1);assert.equal(calls,2);
   t.stage.fire('pointerdown');assert.equal(t.body.children.length,0,'Input cancels a live demonstration');
-  t.advance(3000);t.stage.fire('pointerdown');t.advance(4999);assert.equal(calls,2);
+  t.advance(3000);t.stage.fire('pointerdown');t.advance(7999);assert.equal(calls,2);
   t.advance(1);assert.equal(calls,3);stop();stop();t.advance(30000);assert.equal(calls,3);
   assert.equal(t.timers.size,0);assert.equal(t.stage.events.pointerdown.size,0);
 }
@@ -79,13 +79,13 @@ for(const reduced of [false,true]){
   const t=setup(),screens=Object.fromEntries(['home','game','house','progress','cheer','cheerEmoji','starCount'].map(k=>['#'+k,new Element()]));
   Object.assign(t.ctx,{$:s=>s==='#stage'?t.stage:screens[s],resetHomeRubyIdle(){},stopRoomRuby(){},paintHomeRuby(){},
     renderStaticArt(){},stars:0,store:{set(){}},say(){},hushVoice(){},sfx:{win(){}},pick:a=>a.slice(0,1),PRAISE:['yay'],
-    gameInfo:()=>({cat:'brain'}),remember(){},endParty(){},hideEnd(){},endLaunch(){},closeHomeShop(){},lobbyLeave(){},lobbyEnter(){},flyProgress(){},reduceMotion:true,comfortPeek:null,showEnd(){},partyNext(){},buildLobby(){},party:null,FX:{sweep(){}},document:{body:t.body,createElement:()=>new Element()},
+    gameInfo:()=>({cat:'brain'}),gameLevel:(r,d)=>r+d*2+2,remember(){},endParty(){},hideEnd(){},endLaunch(){},closeHomeShop(){},lobbyLeave(){},lobbyEnter(){},flyProgress(){},reduceMotion:true,comfortPeek:null,showEnd(){},partyNext(){},buildLobby(){},party:null,FX:{sweep(){}},document:{body:t.body,createElement:()=>new Element()},
     requestAnimationFrame:fn=>t.setTimeout(fn,16),art:()=>'',confetti(){}});
   const main=read('js/main.js');
   vm.runInContext(main.slice(main.indexOf('/* ---------- 流程'),main.indexOf("document.querySelectorAll('.home-btn")),t.ctx);
   vm.runInContext(`GAMES={test(stage,L,done){stage.append(new Element());idleHint(()=>{hintCalls++;return {tap:stage.firstElementChild}});return ()=>{}}}`,Object.assign(t.ctx,{Element,hintCalls:0}));
   t.ctx.startGame('test');t.advance(16);t.ctx.roundDone();t.advance(3000);assert.equal(t.ctx.hintCalls,0);
-  t.advance(5000);assert.equal(t.ctx.hintCalls,1,'Next round gets a fresh timer');
+  t.advance(8000);assert.equal(t.ctx.hintCalls,1,'Next round gets a fresh timer');
   t.ctx.goHome();t.advance(30000);assert.equal(t.ctx.hintCalls,1);assert.equal(t.body.children.length,0);
   t.ctx.startGame('test');t.ctx.goHome();t.advance(30000);assert.equal(t.ctx.hintCalls,1,'Leaving before the first animation frame must cancel round creation');
 }

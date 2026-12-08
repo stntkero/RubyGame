@@ -21,6 +21,10 @@ for(const innerWidth of [320,375,667,768,1024])for(const lobbyTab of ['all','rel
   }
   assert.equal(x,0,`${n} games, ${cols} columns: the last row has a gap`);
 }
+// 難度：2026-12-09 整體往上推兩階（普通 4–8、挑戰 6–10、超級挑戰 8–12），每款遊戲的表都做到 L12
+{const c=vm.createContext({});vm.runInContext(read('js/catalog.js')+';this.gameLevel=gameLevel',c);
+  assert.deepEqual([1,2,3].map(d=>[0,4].map(r=>c.gameLevel(r,d))),[[4,8],[6,10],[8,12]]);
+  assert.ok(read('js/main.js').includes('gameLevel(round,diff)'));}
 // 商店的標題列樣式曾經在拆檔時不見（關閉鈕跑到左邊下一行）
 const css=read('css/style.css')+read('css/lobby.css');
 for(const cls of ['shop-header','shop-close','menu-sec','party-path','launch-disc','end-main'])assert.ok(css.includes('.'+cls+'{')||css.includes('.'+cls+','),'Missing style .'+cls);

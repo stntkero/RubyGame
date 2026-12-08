@@ -47,4 +47,6 @@ const CATALOG=[
   {id:'maze',n:'警車走迷宮',cat:'action',icon:'police_car',k:1.14,c:'#B5E3FF',say:''},
   {id:'hide',n:'找找看',cat:'action',icon:'kitten_peek_head_orange',k:1.15,c:'#D7C4FF',say:''}
 ];
+// 第幾關（round 0–4）在這個難度是 L 多少。2026-12-09 整體往上推兩階：普通 4–8、挑戰 6–10、超級挑戰 8–12
+function gameLevel(round,diff){return round+diff*2+2}
 const gameInfo=id=>CATALOG.find(g=>g.id===id);

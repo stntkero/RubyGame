@@ -220,7 +220,7 @@ const HINT_DELAY={2:20000,3:30000};
 function idleHint(getPair,{first,every=8000}={}){
   const wait=HINT_DELAY[diff];
   if(wait){first=wait;every=wait}
-  else if(first===undefined)first=typeof round==='number'&&round===0?3000:5000;
+  else if(first===undefined)first=typeof round==='number'&&round===0?5000:8000;
   const g=gen,anchor=stage.firstElementChild;
   // 自動試玩工具（tools/e2e）用同一份「下一步」來玩；計時遊戲可以另外給 getPair.auto
   if(typeof window!=='undefined')window.__hint={gen:g,next:getPair.auto||getPair};
