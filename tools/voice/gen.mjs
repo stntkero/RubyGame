@@ -11,8 +11,9 @@ const OUT = new URL('../../assets/voice/', import.meta.url);
 const MAP = new URL('../../js/voice-map.js', import.meta.url);
 const force = process.argv.includes('--force');
 
-const id = t => createHash('sha1').update(VOICE + JSON.stringify(PROSODY) + t).digest('hex').slice(0, 10);
 const spoken = t => PRONOUNCE.reduce((s, [a, b]) => s.split(a).join(b), t);
+// 檔名跟著實際念的字走，改了 PRONOUNCE 就會自動重產那幾句
+const id = t => createHash('sha1').update(VOICE + JSON.stringify(PROSODY) + spoken(t)).digest('hex').slice(0, 10);
 
 mkdirSync(OUT, {recursive: true});
 const lines = allLines();
