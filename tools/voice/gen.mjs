@@ -2,8 +2,10 @@
 // 用法：node gen.mjs        （加 --force 全部重產）
 import {MsEdgeTTS, OUTPUT_FORMAT} from 'msedge-tts';
 import {createHash} from 'node:crypto';
-import {createWriteStream, existsSync, mkdirSync, writeFileSync, readdirSync, unlinkSync} from 'node:fs';
-import {allLines, PRONOUNCE} from './lines.mjs';
+import {createWriteStream, existsSync, mkdirSync, writeFileSync, readdirSync, unlinkSync, renameSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {allLines, PRONOUNCE, STRETCH} from './lines.mjs';
 
 const VOICE = 'zh-TW-HsiaoYuNeural';
 const PROSODY = {rate: '-15%'};
@@ -13,7 +15,23 @@ const force = process.argv.includes('--force');
 
 const spoken = t => PRONOUNCE.reduce((s, [a, b]) => s.split(a).join(b), t);
 // 檔名跟著實際念的字走，改了 PRONOUNCE 就會自動重產那幾句
-const id = t => createHash('sha1').update(VOICE + JSON.stringify(PROSODY) + spoken(t)).digest('hex').slice(0, 10);
+const stretchOf = t => STRETCH.find(([pre]) => t.startsWith(pre))?.[1];
+const id = t => createHash('sha1').update(VOICE + JSON.stringify(PROSODY) + spoken(t) + (stretchOf(t) ? '|x' + stretchOf(t) : '')).digest('hex').slice(0, 10);
+
+// 拉長第一個字：找到第一段聲音後面的停頓，前段放慢（音高不變），停頓最多留 0.6 秒
+function stretchFirst(path, tempo) {
+  const file = fileURLToPath(path), tmp = file + '.tmp.mp3';
+  const log = spawnSync('ffmpeg', ['-hide_banner', '-i', file, '-af', 'silencedetect=noise=-35dB:d=0.05', '-f', 'null', '-'], {encoding: 'utf8'}).stderr;
+  const marks = [...log.matchAll(/silence_(start|end): ([\d.]+)/g)].map(m => [m[1], +m[2]]);
+  const start = marks.find(([k, v]) => k === 'start' && v > 0.2), end = start && marks.find(([k, v]) => k === 'end' && v > start[1]);
+  if (!start || !end) throw new Error('no pause found in ' + file);
+  const cut = Math.max(start[1], end[1] - 0.6);
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-v', 'error', '-y', '-i', file, '-filter_complex',
+    `[0]atrim=0:${start[1]},asetpts=PTS-STARTPTS,atempo=${tempo}[a];[0]atrim=start=${cut},asetpts=PTS-STARTPTS[b];[a][b]concat=n=2:v=0:a=1`,
+    '-ac', '1', '-ar', '24000', '-b:a', '48k', tmp]);
+  if (r.status) throw new Error('ffmpeg failed: ' + r.stderr);
+  renameSync(tmp, file);
+}
 
 mkdirSync(OUT, {recursive: true});
 const lines = allLines();
@@ -32,6 +50,7 @@ for (const text of lines) {
     audioStream.on('close', () => w.end(ok));
     audioStream.on('error', fail);
   });
+  if (stretchOf(text)) stretchFirst(path, stretchOf(text));
   made++;
   process.stdout.write('.');
 }
