@@ -301,7 +301,7 @@ function initRubyHome(){
   document.querySelectorAll('[data-house-tab]').forEach(b=>{
     b.innerHTML=art(icons[b.dataset.houseTab]);b.onclick=()=>{
       sfx.pop();houseTab=b.dataset.houseTab;renderHouse();
-      if(houseTab==='stickers')say(homeState.stars>=GACHA_PRICE?'轉轉看！':'星星不夠，再去玩遊戲吧');
+      if(houseTab==='stickers')gachaHello();
       if(houseTab==='room')say(ROOM_ITEMS.some(it=>homeState.owned.includes(it.id))?'把家具拖進房間':'去商店買家具吧');
     };
   });
