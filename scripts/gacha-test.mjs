@@ -47,6 +47,7 @@ for(const p of STICKER_PAGES.filter(p=>p.book===2)){
 assert.ok(BOOK1_IDS.every(id=>RARITY[id]===0));
 assert.equal(PACK_PRICE,5);assert.equal(PACK_SIZE,4);assert.ok(Math.abs(PACK_RATE.reduce((a,b)=>a+b,0)-1)<1e-9);
 {const st={stars:4,album:{}};assert.equal(packOpen(st,rand),null);assert.equal(st.stars,4);assert.deepEqual(st.album,{})}
+{const st={stars:5*60,album:{}},seen=new Set();for(let k=0;k<60;k++)seen.add(packOpen(st).color.join());assert.ok(seen.size>=4,'big capsules come in different colours')}
 // 稀有度機率：普通 70%、金色 24%、彩虹 6%（彩虹不是一定出）
 {
   const hits=[0,0,0],T=60000;for(let i=0;i<T;i++)hits[RARITY[packRoll(rand)]]++;

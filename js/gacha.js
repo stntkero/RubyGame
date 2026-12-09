@@ -81,7 +81,7 @@ function packOpen(state,rand=Math.random){
   return {pack:true,cards,rarity:top,
     pageDone:BOOK2.some(p=>!fullBefore.has(p)&&p.list.every(id=>album[id]>=1)),
     allDone:fullBefore.size<BOOK2.length&&BOOK2_IDS.every(id=>album[id]>=1),
-    color:top===2?['#B497F2','#FFD35C']:top===1?['#FFD35C','#FFF0B8']:['#B497F2','#DFD0FF']};
+    color:GACHA_COLORS[Math.floor(rand()*GACHA_COLORS.length)]};
 }
 function gachaCount(album,page,tier=1){return (page?page.list:STICKERS).filter(id=>album[id]>=tier).length}
 
