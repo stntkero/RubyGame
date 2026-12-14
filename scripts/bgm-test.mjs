@@ -35,7 +35,8 @@ const context=vm.createContext({
   localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},
   matchMedia:()=>({matches:false}),
   setTimeout(fn){const id=++timerId;timers.set(id,fn);return id},
-  clearTimeout(id){timers.delete(id)}
+  clearTimeout(id){timers.delete(id)},
+  setInterval(){return 0},performance:{now:()=>0},navigator:{}
 });
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 vm.runInContext(read('js/core.js').split('const buzz=')[0],context);

@@ -14,11 +14,65 @@ if(![1,2,3].includes(diff)){diff=1;store.set('diff',diff)}
 let ac,audioBus=null;
 function getAudioContext(){
   if(!ac){
-    ac=new (window.AudioContext||window.webkitAudioContext)();
+    const a=ac=new (window.AudioContext||window.webkitAudioContext)();
     // 來電或切 App 之後恢復：音樂接著放
-    ac.onstatechange=()=>{if(ac.state==='running'&&!document.hidden&&typeof bgmStart==='function'&&bgmWanted)bgmStart()};
+    a.onstatechange=()=>{if(a===ac&&a.state==='running'&&!audioAway&&typeof bgmStart==='function'&&bgmWanted)bgmStart()};
   }
   return ac;
+}
+/* iPhone 離開再回來（或鬧鐘、來電之後）聲音常常壞掉：顯示 running，時間卻不走，也沒有聲音，這時只叫 resume() 沒有用。
+   所以不看 state，看時間有沒有在走；壞了就先 suspend()、等它停好再 resume()；一直救不回來，才在點擊時整個換新的。
+   不要每次回來都換新的：新的在 iPhone 上要「點一下」才准出聲，用拖的不算 */
+let audioRan=false;                       // 現在這個真的響過（時間走過）
+let audioAway=document.hidden===true;     // 頁面在背景：不出聲，也不叫醒
+let audioFrozen=false,clockAt=-1,clockSeen=0; // 時間停住了；上次看到的時間、什麼時候看的
+let brokenAt=0,replaceWait=2500;          // 從什麼時候開始救；多久救不回來就換新的（每換一次等兩倍久）
+let reopening=0,reopenId=0;
+const audioOk=()=>ac.state==='running'&&!(audioFrozen&&ac.currentTime===clockAt);
+function watchAudio(){
+  if(!ac||audioAway||ac.state!=='running'){audioFrozen=false;clockAt=-1;return}
+  const t=ac.currentTime,now=performance.now();
+  if(t===clockAt){if(now-clockSeen>=700)audioFrozen=true;return}
+  if(clockAt>=0){brokenAt=0;replaceWait=2500}
+  if(t>0)audioRan=true;
+  audioFrozen=false;clockAt=t;clockSeen=now;
+}
+setInterval(watchAudio,1000);
+// 停好再重開。iOS 有時永遠不回答，最多等 1 秒就直接叫醒，之後也准許再試
+function reopenAudio(){
+  if(reopening)return;
+  const a=ac,id=++reopenId,done=()=>{if(id===reopenId){clearTimeout(reopening);reopening=0}};
+  const go=()=>{if(a===ac&&!audioAway)return a.resume()};
+  reopening=setTimeout(()=>{done();try{go()?.catch?.(()=>{})}catch(e){}},1000);
+  try{Promise.resolve(a.suspend()).then(go,go).catch(()=>{}).then(done)}catch(e){done()}
+}
+function repairAudio(){
+  const a=getAudioContext();
+  if(audioAway||a.state==='closed'||audioOk())return;
+  // 還沒響過、或正被系統打斷：suspend() 會一直不回答，只能 resume()
+  if(a.state==='interrupted'||!audioRan&&a.state!=='running')a.resume()?.catch?.(()=>{});
+  else reopenAudio();
+}
+// 整個換新的：一定要在點擊當下呼叫，而且先關舊的再開新的
+function replaceAudio(){
+  const old=ac;
+  stopVoice();if(typeof bgmReset==='function')bgmReset();
+  ac=audioBus=null;audioMuted=false;audioEnds=[];voiceBuf.clear();
+  reopenId++;clearTimeout(reopening);reopening=0;audioRan=audioFrozen=false;clockAt=-1;
+  if(old){old.onstatechange=null;try{old.close()?.catch?.(()=>{})}catch(e){}}
+  getAudioContext().resume()?.catch?.(()=>{});
+}
+// 這個動作 iOS 准不准解鎖聲音（手指放開才算，拖曳不算）
+const canUnlock=e=>e.isTrusted!==false&&e.type!=='pointerdown'&&(navigator.userActivation?navigator.userActivation.isActive:true);
+function audioGesture(e){
+  if(!soundOn||audioAway)return;
+  const a=getAudioContext(),now=performance.now();
+  if(a.state==='running'&&!audioFrozen&&a.currentTime>0)audioRan=true;
+  if(audioOk())return;
+  const unlock=canUnlock(e);
+  if(unlock&&brokenAt&&now-brokenAt>=replaceWait){brokenAt=now;replaceWait=Math.min(20000,replaceWait*2);replaceAudio();return}
+  if(!brokenAt&&(unlock||audioRan))brokenAt=now;
+  repairAudio();
 }
 // 音效和配音的總出口：平常原音原量，很多聲音疊在一起才壓住，不會爆音（背景音樂走自己的路）
 function audioOut(){
@@ -36,18 +90,13 @@ function audioOut(){
 // 靜音：正在響的音效也馬上停
 let audioMuted=false;
 function audioMute(on){if(!audioBus||on===audioMuted)return;audioMuted=on;audioBus.gain.setTargetAtTime(on?0:1,ac.currentTime,.01)}
-// iOS 來電、切到別的 App 之後聲音會停在 suspended／interrupted：叫醒它
-function wakeAudio(){
-  const a=getAudioContext();
-  if(a.state!=='running'&&a.state!=='closed')a.resume()?.catch?.(()=>{});
-  return a;
-}
 // 同時最多幾個聲音；聲音還沒解鎖時只留最前面幾個，不會解鎖後一口氣全部響
 let audioEnds=[];
 function audioSlot(sec){
-  const a=wakeAudio(),now=a.currentTime;
+  if(audioAway)return false;
+  const a=getAudioContext(),now=a.currentTime;
   audioEnds=audioEnds.filter(t=>t>now);
-  if(audioEnds.length>=(a.state==='running'?40:3))return false;
+  if(audioEnds.length>=(audioOk()?40:3))return false;
   audioEnds.push(now+sec);return true;
 }
 function tone(freq,dur=.15,type='sine',delay=0,vol=.2){
@@ -100,31 +149,38 @@ function speak(text,id){
 let sayMutedUntil=0;
 function hushVoice(ms=1500){sayMutedUntil=Date.now()+ms;stopVoice()}
 function say(text){
-  if(!soundOn||Date.now()<sayMutedUntil)return;
+  if(!soundOn||audioAway||Date.now()<sayMutedUntil)return;
   stopVoice();
   const id=sayId,f=typeof VOICE_FILES!=='undefined'&&VOICE_FILES[text];
   if(!f){speak(text,id);return}
-  try{wakeAudio()}catch(e){speak(text,id);return}
+  try{getAudioContext()}catch(e){speak(text,id);return}
   loadVoice(f).then(buf=>{
     if(id!==sayId||!soundOn)return;
     const s=ac.createBufferSource();s.buffer=buf;s.connect(audioOut());audioMute(false);s.start();voiceSrc=s;duck(true);
     s.onended=()=>{if(voiceSrc===s){voiceSrc=null;duck(false)}};
   }).catch(()=>{if(id===sayId)speak(text,id)});
 }
-// 每次碰畫面都確認聲音是醒的（iOS 要在手指放開時才准解鎖，中斷後也要再解鎖一次）。配音檔由 main.js 在閒下來時存好
-['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,()=>{if(soundOn)try{wakeAudio()}catch(e){}},{capture:true,passive:true}));
-// 切到背景：聲音整個停下來，省電也不會一直念；回來再叫醒
-document.addEventListener('visibilitychange',()=>{
+// 每次碰畫面都確認聲音是好的（iOS 要在手指放開時才准解鎖）。配音檔由 main.js 在閒下來時存好
+['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,e=>{try{audioGesture(e)}catch(_){}},{capture:true,passive:true}));
+// 切到背景：聲音整個停下來，省電也不會一直念
+let backTimers=[];
+function audioLeave(){
+  audioAway=true;backTimers.forEach(clearTimeout);backTimers=[];
+  audioFrozen=false;clockAt=-1;brokenAt=0;replaceWait=2500;reopenId++;clearTimeout(reopening);reopening=0;
   if(!ac)return;
-  try{
-    if(document.hidden){stopVoice();ac.suspend()?.catch?.(()=>{});return}
-    if(!soundOn)return;
-    wakeAudio();
-    // iOS 偶爾顯示正在播卻沒有聲音（時間不走）：重開一次
-    const t=ac.currentTime;
-    setTimeout(()=>{if(!document.hidden&&ac.state==='running'&&ac.currentTime===t)ac.suspend().then(wakeAudio).catch(()=>{})},600);
-  }catch(e){}
-});
+  stopVoice();try{ac.suspend()?.catch?.(()=>{})}catch(e){}
+}
+// 回來：第一次不管顯示什麼都重開（切得很快時，剛才的 suspend 可能還沒生效）；後面兩次只在還沒好時再救
+function audioBack(){
+  if(!audioAway||document.hidden)return;
+  audioAway=false;
+  backTimers=[100,700,2000].map((ms,i)=>setTimeout(()=>{
+    if(!soundOn||!ac)return;
+    try{if(!i&&audioRan&&ac.state!=='interrupted')reopenAudio();else repairAudio()}catch(e){}
+  },ms));
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)audioLeave();else audioBack()});
+window.addEventListener?.('pagehide',audioLeave);window.addEventListener?.('pageshow',audioBack);
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 // 拖曳時 東西浮在手指上方，才不會被手指蓋住；移動不到 TAP_SLOP 算「點一下」
 const TAP_SLOP=10,DRAG_LIFT=22;

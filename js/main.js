@@ -80,7 +80,8 @@ function paintSound(){soundBtn.innerHTML=art(soundOn?'soundon':'soundoff');sound
 function paintMusic(){musicBtn.innerHTML=art(bgmEnabled?'music':'music_off');musicBtn.setAttribute('aria-pressed',String(bgmEnabled))}
 soundBtn.addEventListener('click',()=>{
   soundOn=!soundOn;store.set('sound',soundOn);paintSound();
-  if(soundOn)bgmStart();else{cancelSpeech();bgmStop()}
+  // 重新打開聲音時整個換新的：萬一手機怪怪的沒聲音，關掉再打開就會好
+  if(soundOn){try{replaceAudio()}catch(e){}bgmStart()}else{cancelSpeech();bgmStop()}
   sfx.pop();
 });
 musicBtn.addEventListener('click',()=>{bgmSetEnabled(!bgmEnabled);paintMusic()});

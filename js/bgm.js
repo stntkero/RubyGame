@@ -89,17 +89,15 @@ function bgmPause(){
   }
 }
 
+// The AudioContext is being replaced: drop every node, keep the place in the tune.
+function bgmReset(){bgmPause();bgmVoices.clear();bgmMaster=bgmFilter=bgmContext=null}
+
 function bgmStart(){
   bgmWanted=true;
-  if(!bgmUnlocked||!bgmEnabled||!soundOn||document.hidden||bgmRunning)return;
+  if(!bgmUnlocked||!bgmEnabled||!soundOn||audioAway||bgmRunning)return;
   try{
     bgmContext=getAudioContext();
-    if(bgmContext.state==='suspended'){
-      bgmContext.resume().then(()=>{
-        if(bgmWanted&&bgmContext.state==='running')bgmStart();
-      }).catch(()=>{});
-      return;
-    }
+    // Waking the context is core.js's job (audioGesture / audioBack); onstatechange calls back here.
     if(bgmContext.state!=='running')return;
     if(!bgmMaster){
       bgmMaster=bgmContext.createGain();bgmFilter=bgmContext.createBiquadFilter();

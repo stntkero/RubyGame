@@ -12,6 +12,8 @@ import './lobby-test.mjs';
 import './reactions-test.mjs';
 import './sw-test.mjs';
 import './gacha-test.mjs';
+import './audio-test.mjs';
+import './bgm-test.mjs';
 import {readdirSync} from 'node:fs';
 
 // 每款遊戲自己的測試：scripts/games/<id>-test.mjs

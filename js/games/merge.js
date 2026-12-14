@@ -33,6 +33,7 @@ const MERGE_CALLS=[
 function mergeCall(i){
   if(!soundOn)return;
   try{
+    if(!audioSlot(MERGE_CALLS[i].reduce((s,c)=>s+c[2]+.02,0)))return;
     const a=getAudioContext();let t=a.currentTime;
     for(const [f0,f1,dur,type,vol] of MERGE_CALLS[i]){
       const o=a.createOscillator(),k=a.createGain();
