@@ -1,5 +1,5 @@
 // Before every deploy run: node scripts/bump-sw.mjs
-const SW_VERSION = '20261214T095108619Z';
+const SW_VERSION = '20261215T123841384Z';
 const CACHE_PREFIX = 'ruby-pwa-';
 const CACHE_NAME = CACHE_PREFIX + SW_VERSION;
 const APP_SHELL = [
