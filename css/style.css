@@ -14,7 +14,7 @@
   --hole:rgba(255,255,255,.08);--dash:rgba(255,255,255,.35);--shade:brightness(0) invert(1) opacity(.35);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px);touch-action:manipulation} /* 點兩下不放大 */
 body{height:100%;margin:0;background:linear-gradient(var(--sky) 0 58%,var(--meadow) 58%);color:var(--ink);
   font-family:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
   position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;

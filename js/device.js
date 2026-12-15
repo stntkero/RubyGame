@@ -5,6 +5,25 @@
   ['gesturestart','gesturechange','gestureend','contextmenu','dragstart','selectstart'].forEach(t=>document.addEventListener(t,stop,{passive:false}));
   // 小孩常常整隻手放上去：兩指以上不要縮放或捲動頁面
   document.addEventListener('touchmove',e=>{if(e.touches.length>1)stop(e)},{passive:false});
+  // iPhone：第一根手指在滑的時候，touchmove 已經擋不住了，所以第二根手指一放上去就先擋
+  document.addEventListener('touchstart',e=>{if(e.touches.length>1)stop(e)},{passive:false});
+  // 萬一還是被放大了（iPhone 不一定聽話）：手指都放開後自己縮回來，不用大人來救
+  const vv=window.visualViewport,meta=document.querySelector('meta[name=viewport]');
+  if(!vv||!meta)return;
+  const normal=meta.getAttribute('content');
+  let fingers=0,timer=0,tries=0; // 縮不回來（例如系統的放大鏡）就試 3 次後放棄，等下次再碰
+  const zoomed=()=>vv.scale>1.02;
+  const unzoom=()=>{
+    timer=0;
+    if(fingers||!zoomed()||tries>=3)return;
+    tries++;
+    meta.setAttribute('content',normal+', minimum-scale=1, maximum-scale=1');
+    setTimeout(()=>{meta.setAttribute('content',normal);if(zoomed())later()},300);
+  };
+  const later=()=>{clearTimeout(timer);timer=setTimeout(unzoom,400)};
+  const count=e=>{fingers=e.touches.length;if(e.type==='touchstart')tries=0;if(!fingers&&zoomed())later()};
+  ['touchstart','touchend','touchcancel'].forEach(t=>document.addEventListener(t,count,{capture:true,passive:true}));
+  vv.addEventListener('resize',()=>{if(zoomed())later()});
 })();
 
 /* 小孩的手指：一隻手壓著螢幕、兩隻手指一起按，手機都不會送出 click，這裡幫忙補按一次（只管外殼的按鈕，不管遊戲裡的）。
